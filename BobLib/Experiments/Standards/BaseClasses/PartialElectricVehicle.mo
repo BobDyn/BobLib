@@ -3,6 +3,7 @@ within BobLib.Experiments.Standards.BaseClasses;
 partial model PartialElectricVehicle "FSAE EV plant, calibration, brake topology, and measurements"
 
   import Modelica.Units.SI;
+  import Modelica.Mechanics.MultiBody.Frames;
 
   // Vehicle record and initial state
   replaceable record VehicleRecord = BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBCStabar_DWBCStabarRecord
@@ -103,7 +104,13 @@ partial model PartialElectricVehicle "FSAE EV plant, calibration, brake topology
   output SI.Angle sideslip;
   output SI.Velocity velX;
   output SI.Velocity velY;
-  output SI.AngularVelocity yawVel;
+  output SI.AngularVelocity yawVel "Chassis angular velocity about its body z axis";
+  output SI.Velocity horizontalSpeed "Chassis reference-point speed projected onto world x-y";
+  output SI.Acceleration pathTangentialAcceleration "Reference-point horizontal acceleration along its velocity";
+  output SI.Acceleration pathNormalAcceleration "Reference-point horizontal acceleration to the left of its velocity";
+  output Real pathCurvature(unit = "1/m") "Signed reference-point trajectory curvature in world x-y, valid above 0.1 m/s";
+  output SI.AngularVelocity pathCourseRate "Rotation rate of the reference-point horizontal velocity direction";
+  output Boolean pathMotionValid "True when horizontal speed is at least 0.1 m/s";
 
   // Vehicle plant and controller subsystem selections
 
@@ -189,6 +196,16 @@ equation
   velX = chassis.bodyVelocity[1];
   velY = chassis.bodyVelocity[2];
   yawVel = chassis.bodyAngularVelocity[3];
+(
+    horizontalSpeed,
+    pathTangentialAcceleration,
+    pathNormalAcceleration,
+    pathCurvature,
+    pathCourseRate,
+    pathMotionValid) =
+    BobLib.Utilities.Mechanics.Functions.horizontalPathMotion(
+      Frames.resolve1(chassis.chassisFrame.R, chassis.bodyVelocity),
+      Frames.resolve1(chassis.chassisFrame.R, chassis.bodyAcceleration));
   sideslip = Modelica.Math.atan2(velY, velX);
   accX = chassis.bodyAcceleration[1];
   accY = chassis.bodyAcceleration[2];

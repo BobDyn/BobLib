@@ -132,3 +132,20 @@ CSV with the steering-only revision found no changed existing value outside
 and target inputs account for the new values. The driver adds a zero-valued
 `steadyStatePreviousTarget` input; its aggregate initialized values are unchanged.
 No baseline tolerances were changed.
+
+## Reference-path observables
+
+VehicleSim now additionally exposes horizontal speed, tangential and normal
+acceleration, curvature and course rate at the chassis reference point. These
+are calculated from inertial velocity and acceleration projected onto world x-y;
+body-axis yaw rate and the legacy steer-excess output retain their existing
+meaning. `pathMotionValid` is false below 0.1 m/s; zero placeholders must not be
+interpreted as measured straight-line motion. The projection is not a banked-road
+coordinate system. This addition measures the existing plant and does not alter
+its force laws, controller targets, or termination settings.
+
+The analytic fixture tests a rolled sensor frame, left/right turning, heading
+rotation, vertical motion and an undefined horizontal tangent. It demonstrates
+that body yaw divided by speed differs from path curvature even with a steady
+rolled orientation. Full-vehicle numerical comparison and initialization snapshot
+review remain required before merging this follow-up.
