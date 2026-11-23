@@ -26,6 +26,9 @@ def fixture(curve: str, split: float, tolerance: float) -> str:
         'reference': '',
         'continuous': ', clutch(mu_pos=[0,1;0.1,0.975;0.2,0.925;0.4,0.85;0.8,0.85], peak=1, smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)',
         'unity': ', pDifferential(slidingFrictionRatio=1)',
+        # Literature motivates testing the sign of the velocity gradient, not
+        # these unmeasured values. Keep the original breakaway drop for isolation.
+        'strengthening': ', clutch(mu_pos=[0,0.85;0.1,0.875;0.2,0.925;0.4,1;0.8,1], peak=1/0.85, smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)',
     }[curve]
     return f'''model FrictionRig
   model Differential
@@ -143,7 +146,7 @@ def run(output: Path, rig: str, splits: list[float], curves: list[str],
     output.mkdir(parents=True, exist_ok=False)
     report = {
         'scope': f'{rig} isolation; not a vehicle fidelity test',
-        'candidate': 'C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic',
+        'candidate': 'Uncalibrated diagnostic curves: continuous weakens from 1 to 0.85; strengthening rises from 0.85 to 1; both reach their plateau at 0.4 rad/s. Unity removes the breakaway drop.',
         'revision': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
         'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'wheel_inertia_scale': inertia_scale,
@@ -190,7 +193,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--rig', choices=('shaft', 'tire'), default='shaft')
     parser.add_argument('--splits', type=float, nargs='+', default=[0.02, 0.2, 2.0])
-    parser.add_argument('--curves', choices=('reference', 'continuous', 'unity'), nargs='+', default=['reference', 'continuous', 'unity'])
+    parser.add_argument('--curves', choices=('reference', 'continuous', 'unity', 'strengthening'), nargs='+', default=['reference', 'continuous', 'unity'])
     parser.add_argument('--inertia-scale', type=float, default=1)
     parser.add_argument('--relaxation-scale', type=float, default=1)
     args = parser.parse_args()

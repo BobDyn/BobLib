@@ -213,3 +213,44 @@ clutch dissipation within numerical tolerance, the unchanged high-slip torque
 limit and true static holding under unequal loads. These and the two parameter
 documentation tests passed; targeted Ruff checks passed. Full-vehicle
 correlation and a physically justified replacement calibration remain open.
+
+
+### Velocity-strengthening diagnostic
+
+Six additional tire-coupled rig runs used a C1 sliding curve increasing from
+0.85 at zero slip to 1 at 0.4 rad/s, while retaining peak=1/0.85 and therefore
+the original static capacity and 15% breakaway drop. All six had zero lock
+transitions in the final half-second at road-speed splits 0.4, 0.45 and 0.5
+rad/s, at both 1e-6 and 1e-7 tolerances. Results are in
+`Tests/review_results/differential_strengthening_study.json`.
+
+The direction of the friction-speed gradient is motivated by wet-clutch
+anti-shudder research ([Diemer et al., 2020](https://doi.org/10.4271/2020-01-0560));
+the table values and transition speeds are diagnostic assumptions, not a fit
+to that paper or the vehicle's hardware. No production friction default changed.
+
+```sh
+python Tests/investigate_differential_friction.py --rig tire --splits 0.4 0.45 0.5 --curves strengthening --output /tmp/friction-strengthening
+```
+
+
+Full-MBD diagnostics on the steering-only baseline (7eed2da) used the original
+12.5 m/s, 2 m/s2 case, unchanged native settling settings, DASSL, and 1 ms
+output with events. The first strengthening table passed the hold at 7.6 s
+physical time in 41.7 s wall time, but finished on its unity-capacity plateau.
+A fourfold wider table passed at 7.5 s in 43.9 s wall time at tolerance 1e-6;
+its final sliding/static capacity ratio was 0.894832, on the rising curve.
+The wider-table repeat at tolerance 1e-7 also passed at 7.5 s in 56.7 s wall
+time. The first timing overlapped focused test activity; these are exploratory
+local timings, not controlled performance benchmarks. The under-30-second
+objective remains unmet. The existing 0.1 m/s2 Ay tolerance was not tightened
+or relaxed for these comparisons.
+
+`Tests/review_results/strengthening_vehicle*_probe.json` retain commands,
+source patches, build scripts, overrides, binary and CSV hashes, and final
+measurements. These diagnostics leave the production differential unchanged.
+The native compiler recomputes all table speed coordinates from the diagnostic
+frictionSpeedScale parameter; the final measured friction coefficient also
+confirms operation below the plateau. No hardware correlation or all-case
+acceptance is implied. Further simulation/build work was paused at the user's
+request to free compute resources.

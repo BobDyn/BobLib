@@ -1,0 +1,151 @@
+{
+  "scope": "tire isolation; not a vehicle fidelity test",
+  "candidate": "C1 velocity-strengthening curve from 0.85 at zero slip to 1 at 0.4 rad/s; peak=1/0.85 retains original static capacity and breakaway drop; uncalibrated diagnostic.",
+  "revision": "e9dc3697efbd2213f10f39734c6eb13a17c6f2e6",
+  "script_sha256": "37df4e9962b20824482ad6da57fda70587f82e314cfaefaa83ce83ed8d9f6358",
+  "wheel_inertia_scale": 1,
+  "longitudinal_relaxation_scale": 1,
+  "omc_version": "v1.27.0-cmake",
+  "cases": [
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.4,
+      "tolerance": 1e-06,
+      "build_and_run_wall_s": 4.124082706053741,
+      "fixture_sha256": "188339184f895b6f1f28c949fabfedb7ef6df2b32f0d42fdb333b723557cc469",
+      "state_events": 5,
+      "native_simulation_s": 0.269276729,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.05536375706840602,
+        -0.0553552038438454
+      ],
+      "late_torque_range_Nm": [
+        22.46251991685594,
+        22.46257210789826
+      ],
+      "max_energy_residual_J": 1.263878922941331e-05,
+      "max_power_residual_W": 2.603428583825007e-11,
+      "min_clutch_loss_W": -2.603796467598347e-09,
+      "csv_sha256": "6f576bda24ce01f07edbc8c37a90531e2c9f4fa3e56f2559dd47a8a907c8b5a3"
+    },
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.4,
+      "tolerance": 1e-07,
+      "build_and_run_wall_s": 3.93986593792215,
+      "fixture_sha256": "d91e3d37fe91d681b328b606687895857a81dee4c5270e4158600ef4eb3af073",
+      "state_events": 5,
+      "native_simulation_s": 0.28244418799999993,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.05536387350375094,
+        -0.05535511470230858
+      ],
+      "late_torque_range_Nm": [
+        22.46251937293298,
+        22.46257281839125
+      ],
+      "max_energy_residual_J": 2.347344263853302e-06,
+      "max_power_residual_W": 2.398792275926098e-11,
+      "min_clutch_loss_W": -2.604906512742516e-10,
+      "csv_sha256": "e11b3e4859aaacdb72db788d4690f0359a916f37e475cb8620c68cbfc208d882"
+    },
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.45,
+      "tolerance": 1e-06,
+      "build_and_run_wall_s": 4.091836633044295,
+      "fixture_sha256": "568493013fbe85612396e1a4c8c0dc9de58de66bee3221e1f2760dcb9bf60243",
+      "state_events": 2,
+      "native_simulation_s": 0.266954925,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1004706336936181,
+        -0.1004647414869027
+      ],
+      "late_torque_range_Nm": [
+        22.78686838226202,
+        22.78692009030743
+      ],
+      "max_energy_residual_J": 1.457018370842889e-05,
+      "max_power_residual_W": 1.023181539494544e-12,
+      "min_clutch_loss_W": -0.0,
+      "csv_sha256": "414d83fafbeba88d3c761675be096d573d5d26a80373d1cadbdc111c613bf0fa"
+    },
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.45,
+      "tolerance": 1e-07,
+      "build_and_run_wall_s": 4.040053557953797,
+      "fixture_sha256": "103e776b5e9e60a7c41fb98d9257bf4ac7ff93f16ab7bcacb873b9a161cd3c0e",
+      "state_events": 2,
+      "native_simulation_s": 0.268186254,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.100470743638752,
+        -0.100464586680701
+      ],
+      "late_torque_range_Nm": [
+        22.78686702383055,
+        22.78692105521722
+      ],
+      "max_energy_residual_J": 6.506516484705571e-06,
+      "max_power_residual_W": 2.000888343900442e-11,
+      "min_clutch_loss_W": -0.0,
+      "csv_sha256": "bc4de2096d23f89379fe768a95c5848ada5c2f759bae335fef87ba8acf1feea9"
+    },
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.5,
+      "tolerance": 1e-06,
+      "build_and_run_wall_s": 3.9143369999947026,
+      "fixture_sha256": "5c631ac7021c5e2c105854e98e1dd6dd90c183ef3f1545cc47e5119ee0898207",
+      "state_events": 5,
+      "native_simulation_s": 0.271184831,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1427308415658928,
+        -0.1427271669467132
+      ],
+      "late_torque_range_Nm": [
+        23.29581041911601,
+        23.29586272638777
+      ],
+      "max_energy_residual_J": 1.930430732954846e-05,
+      "max_power_residual_W": 1.335820343228988e-12,
+      "min_clutch_loss_W": -2.604166482726806e-09,
+      "csv_sha256": "61a59ce1ed3bef6bdb3545f8bf322ab14794c1a038d6eb92d7bb4a13c5bf84c5"
+    },
+    {
+      "curve": "strengthening",
+      "wheel_speed_split_rad_s": 0.5,
+      "tolerance": 1e-07,
+      "build_and_run_wall_s": 4.131408849963918,
+      "fixture_sha256": "ba9a7225a71f1e3a8fd4d57558245843b6b040347f2aceebd175eedd6ef0cb75",
+      "state_events": 5,
+      "native_simulation_s": 0.2975459079999999,
+      "final_time_s": 1.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1427309347117358,
+        -0.1427270678319985
+      ],
+      "late_torque_range_Nm": [
+        23.29580900825312,
+        23.2958640523045
+      ],
+      "max_energy_residual_J": 5.994123938535267e-06,
+      "max_power_residual_W": 1.546140993013978e-11,
+      "min_clutch_loss_W": -2.604906512742778e-10,
+      "csv_sha256": "8102bc72bf0a9b31c67547eaba1971b54b2b1c24d1dd57cbdaf41353bea937cb"
+    }
+  ],
+  "motivation_source": "https://doi.org/10.4271/2020-01-0560",
+  "conclusion": "No lock transitions in the final 0.5 s in six rig cases. This supports testing friction-speed dependence; it does not identify a hardware calibration."
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Uncalibrated velocity-strengthening full-MBD diagnostic",
+  "base_revision": "7eed2da",
+  "command": [
+    "/home/rhorvath/.cache/vehiclesim-friction-review/full-vehicle/StrengtheningVehicle",
+    "-r=/home/rhorvath/.cache/vehiclesim-friction-review/full-vehicle/probe/result.csv",
+    "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/full-vehicle/probe/overrides.txt",
+    "-startTime=0",
+    "-stopTime=30",
+    "-stepSize=0.001",
+    "-s=dassl",
+    "-tolerance=1e-6",
+    "-lv=LOG_STATS",
+    "-variableFilter=steerExcess|handwheelAngle|leftSteerAngle|rightSteerAngle|accY|roll|sideslip|handwheelTorque|velX|velY|yawVel|steadyStateAyCommand|steadyStateAyError|steadyStateSpeedError|steadyStateSpeedRate|steadyStateSteerCmd|steadyStateConditionsMet|steadyStateAyRate|steadyStateYawRateDerivative|steadyStateSideslipRate|steadyStateRollRate|steadyStateHandwheelRate|vcu.driveTorqueCmd|vcu.mechanicalBrakeTorqueCmd|Fz_FL|Fz_FR|Fz_RL|Fz_RR|driveline.differential.dw|driveline.differential.T_lock|driveline.differential.locked|driveline.differential.lossPower|time|terminationStatus",
+    "-emit_protected",
+    "-jacobian=internalNumerical",
+    "-ls=totalpivot"
+  ],
+  "source_diff": "diff --git a/BobLib/Drivelines/Internal/Differential1D.mo b/BobLib/Drivelines/Internal/Differential1D.mo\nindex 820cfbe..0d0d0ab 100644\n--- a/BobLib/Drivelines/Internal/Differential1D.mo\n+++ b/BobLib/Drivelines/Internal/Differential1D.mo\n@@ -48,7 +48,7 @@ protected\n   Real lockingFraction;\n \n   Modelica.Mechanics.Rotational.Components.Clutch clutch(\n-    fn_max = 1, cgeo = 1, mu_pos = [0, frictionRatio], peak = 1/frictionRatio)\n+    fn_max = 1, cgeo = 1, mu_pos = [0, frictionRatio; 0.1, frictionRatio + (1-frictionRatio)/6; 0.2, (1+frictionRatio)/2; 0.4, 1; 0.8, 1], peak = 1/frictionRatio, smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)\n     if limitedSlip annotation(Placement(visible = limitedSlip, transformation(origin = {40, 0}, extent = {{-20, -20}, {20, 20}}, rotation = -90)));\n \n equation\n",
+  "executable_sha256": "08511f9e57ee0a72b661ac14cf780e6a6d95a9878b1d8cab2feab8d58451eec1",
+  "exit_code": 0,
+  "wall_s": 41.66241132491268,
+  "final": {
+    "time": 7.599999999999989,
+    "terminationStatus": 1.0,
+    "accY": 1.960209823236973,
+    "yawVel": 0.1568217108430218,
+    "velX": 12.49565836863543,
+    "driveline.differential.dw": -0.5321974519063986,
+    "steadyStateConditionsMet": 1.0,
+    "driveline.differential.T_lock": 24.31698362905665
+  },
+  "state_events": 7,
+  "convergence_failures": 0,
+  "csv_sha256": "3292d096c88514f7120e927102a62e33f8119eff702648b18c12eb979749923a",
+  "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/package.mo\");\nloadFile(\"StrengtheningVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(StrengtheningVehicle,stopTime=30,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+  "wrapper": "model StrengtheningVehicle\n extends BobLib.Experiments.Standards.VehicleSim;\nend StrengtheningVehicle;\n",
+  "overrides": "driver.useMode=3\ndriver.steadyStateAyRampRate=10.0\ndriver.steadyStateMaxHandwheel=3.141592653589793\ndriver.steadyStateAyGain=0.05\ndriver.steadyStateAyTi=1.0\nsteadyStateAyTolerance=0.1\nsteadyStateSpeedTolerance=0.2\nsteadyStateSettleTimeout=30.0\nenableLinearityTermination=false\ndriver.enableNormalLoadSteerLimiter=false\ndriver.velGain=100.0\ndriver.velTi=2.0\ninitialVel=12.5\ndriver.targetAy=2.0\n",
+  "interpretation": "Uncalibrated curve; unchanged native acceptance criterion. Not a real-vehicle validation or all-case benchmark. Final slip lies on unity-capacity plateau; concurrent tests limit timing comparison."
+}
