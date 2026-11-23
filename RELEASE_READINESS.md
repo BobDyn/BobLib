@@ -509,3 +509,71 @@ CSV diagnostics without retaining the whole trace in RAM. Its regression checks
 acceptance at a phase boundary and retains an unfinished final target as
 unaccepted even when a killed process leaves a partial CSV row. No production
 friction calibration or study default changed in these experiments.
+
+### Loaded full-vehicle corner initialization
+
+The chassis now permits separate initial hub-axis spin rates (FL, FR, RL, RR),
+and PowerLimitedMotor permits a nonzero initial actuated torque. Defaults retain
+straight free rolling and zero motor torque. These complement the halfshaft
+initialTwist control without changing continuous equations or calibration.
+
+A diagnostic fixture projects the original reference-friction trajectory at
+11.95 s into normal Modelica initialization: body pose/velocity, suspension
+angles/rates, frame twist, wheel and shaft speeds, shaft twist, motor torque,
+and steering/speed-controller states are supplied together. Transient tires
+retain their original quasistatic initial equations, so this is a near-steady
+trajectory-seeded start, not an exact trim solve. The chassis/driver redeclarations
+explicitly preserve the standard pose, calibration, normalization and sequence
+bindings. All 979 pVehicle calibration entries agree with the reference binary.
+
+At 15 m/s and requested Ay=2 m/s2, the initial Ay is 2.040602 versus 2.040998
+in the seed; four normal loads and body speeds agree. The same newly built
+binary gives:
+
+| Initialization | DASSL tolerance | Wall seconds | Outcome |
+|---|---|---|---|
+| Loaded corner, including shaft twist | 1e-6 | 8.83 | Accepted at t=13.2; zero lock transitions, zero convergence failures |
+| Same corner, only both shaft twists set to zero | 1e-6 | 90.02 budget | No accepted target; 36 lock transitions in the last half-second |
+| Loaded corner, including shaft twist | 1e-7 | 9.33 | Accepted at t=13.2; zero lock transitions, zero convergence failures |
+
+Each case starts at t=11.95 and evaluates only sequence index 2. A native
+completed-index value of 2 does not mean two targets were evaluated in these
+runs. The loaded cases evolve for 1.25 simulated seconds and pass unchanged
+native settling checks. Their final Ay values differ by 0.0000212 m/s2.
+The zero-twist control changes only the two initialTwist overrides; it isolates
+the shaft-loading contribution with the rest of the initialized corner held
+fixed. This is direct full-vehicle evidence for the halfshaft initialization
+capability. It is not a claim that all cold runs are now fast.
+
+Generating the full-state seed took 54.49 wall seconds, and compilation is also
+excluded from the table. Default cold starts and BobSim workflow remain
+unchanged. An independent trim solver, reusable initialized studies, wider speed
+and architecture validation, and the locked-to-sliding oscillation identified
+above remain open. Preserve approach history rather than silently substituting
+a descending solution for a failed ascending study.
+
+Reproduce the fixture with NumPy/SciPy available:
+
+```sh
+python Tests/prepare_loaded_vehicle.py \
+  ~/.cache/vehiclesim-friction-review/reference-checkpoint-seed/result.mat \
+  --output LoadedCornerVehicle.mo
+```
+
+`Tests/review_results/loaded_vehicle_initialization.json` includes the exact
+fixture, build/run commands, seed-generation recipe, binary/trace hashes and
+initial/final diagnostics. The generated fixture was compared byte-for-byte
+with the compiled fixture. Raw results remain in
+`~/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison`.
+An earlier fixture that lost inherited bindings was stopped and explicitly
+marked invalid; it is excluded from the comparison.
+
+A native `-iif`/`-iim=none` checkpoint shortcut was also rejected: its selected
+continuous states matched, but the initial acceleration did not and the run
+terminated at the tire-load limit. See `rejected_vehicle_checkpoint.json`.
+It must not be used to claim a speedup or promoted to a production restart path.
+
+Twelve focused regression checks pass: eight friction/halfshaft cases, two
+parameter-documentation checks, native loaded-motor torque/relaxation, and CSV
+phase/timeout bookkeeping. Ruff and whitespace checks pass. Initialization
+baselines were not regenerated. All native experiments have stopped.

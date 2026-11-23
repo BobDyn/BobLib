@@ -1,0 +1,31 @@
+{
+  "scope": "Rejected runtime checkpoint shortcut; never use this runtime as a speedup.",
+  "seed_sha256": "1b02586b4ff1d266a18ed99f2f00b532b91bb5140ef83a3f620e0a2b3c63921e",
+  "runtime": {
+    "command": [
+      "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+      "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-checkpoint-restart/result.csv",
+      "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-checkpoint-seed/overrides.txt",
+      "-startTime=11.95",
+      "-stopTime=13",
+      "-stepSize=0.001",
+      "-s=dassl",
+      "-tolerance=1e-6",
+      "-lv=LOG_STATS,LOG_INIT",
+      "-jacobian=internalNumerical",
+      "-ls=totalpivot",
+      "-emit_protected",
+      "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)",
+      "-iif=/home/rhorvath/.cache/vehiclesim-friction-review/reference-checkpoint-seed/result.mat",
+      "-iit=11.95",
+      "-iim=none"
+    ],
+    "scope": "Diagnostic checkpoint replay, skipping initial equations; requires trajectory agreement with uninterrupted source before use. Not a production equilibrium initializer.",
+    "exit_code": 0,
+    "wall_s": 1.8181995239574462
+  },
+  "seed_initial_Ay": 2.0409978743607597,
+  "restarted_initial_Ay": 1.114382098187161,
+  "outcome": "51 selected continuous states matched at restart, but accelerations did not; tire-load safety termination occurred at 11.960312 s. -iim=none/-iif is not a validated full-vehicle checkpoint mechanism.",
+  "runner_source": "import json,subprocess,time\nfrom pathlib import Path\nroot=Path(__file__).parent\nseed=root/'reference-checkpoint-seed'\nbuild=root/'loaded-full-vehicle'\nout=root/'reference-checkpoint-restart';out.mkdir(exist_ok=False)\ncommand=[str(build/'LoadedVehicle'),'-r='+str(out/'result.csv'),'-overrideFile='+str(seed/'overrides.txt'),'-startTime=11.95','-stopTime=13','-stepSize=0.001','-s=dassl','-tolerance=1e-6','-lv=LOG_STATS,LOG_INIT','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)','-iif='+str(seed/'result.mat'),'-iit=11.95','-iim=none']\nreport={'command':command,'scope':'Diagnostic checkpoint replay, skipping initial equations; requires trajectory agreement with uninterrupted source before use. Not a production equilibrium initializer.'}\nstart=time.monotonic()\nwith (out/'run.log').open('w') as log:\n try:report['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=60).returncode\n except subprocess.TimeoutExpired:report['timed_out']=True\nreport['wall_s']=time.monotonic()-start\n(out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\nprint(json.dumps(report),flush=True)\n"
+}

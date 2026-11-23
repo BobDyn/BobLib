@@ -22,6 +22,8 @@ model PowerLimitedMotor
       iconTransformation(origin = {100, 0}, extent = {{-10, -10}, {10, 10}})));
 
   parameter Boolean useSupport = false "Expose stator reaction" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
+  parameter SI.Torque initialTorque = 0
+    "Initial actuated shaft torque; coordinate with electrical command and driveline load for a loaded start" annotation(Dialog(group = "Initialization"));
 
   Modelica.Mechanics.Rotational.Interfaces.Support support(phi = supportAngle) if useSupport annotation(
     Placement(transformation(origin = {0, -100}, extent = {{-10, -10}, {10, 10}})));
@@ -63,7 +65,7 @@ protected
 
   Real P_allow;
   Real P_mech_limited;
-  SI.Torque tau_act(start = 0, fixed = true)
+  SI.Torque tau_act(start = initialTorque, fixed = true)
     "Actuated shaft torque";
   discrete Real shaftDirection(start = 1, fixed = true)
     "Latched shaft direction (+1 forward, -1 reverse)";

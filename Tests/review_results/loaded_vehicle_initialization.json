@@ -1,0 +1,470 @@
+{
+  "source_revision": "093d0493a32d2d6fc9aeccf7cf6e4f53d85e7080",
+  "binary_sha256": "9af3dab58b21c7cc2e6683503304f4e1553980d0e861f647d7bc246bf1caa38a",
+  "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-study/BobLib/package.mo\");\nloadFile(\"LoadedCornerVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(LoadedCornerVehicle,startTime=11.95,stopTime=16,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+  "scope": "Normal Modelica initialization with loaded corner pose, wheel/shaft speeds, motor torque and controller states sampled from a reference trajectory at 11.95 s. Tires retain quasistatic initial equations. This is a trajectory-seeded approximate trim, not an independently solved exact equilibrium. Sequence starts at point 2; only target 2 is newly evaluated. Zero-shaft case changes only the two shaft initial twists. Compile and seed generation costs excluded from runtime.",
+  "fixture": "model LoadedCornerVehicle\n model LoadedChassis\n extends BobLib.Chassis.DoubleWishbone(cgFreeMotion(r_rel_a(start={89.285842756026312,105.50131001047613,0.0001564938468516013}), angles_start={-0.0022597049475423514,0.0025631137621518404,1.9622770340263707}, w_rel_a_start={1.9081896057555374e-05,-3.9925707871209004e-05,0.13605530336122823}, v_rel_a(start={-5.7702943643317104,13.849697355406771,2.3790899924553212e-06})),frAxleDW(leftTire(wheelModel(hubAxis(phi(start=866.18200084619002)))),leftWishboneUprightLoop(lowerJoint_i(w(start=4.3800061540302823e-05))),rightTire(wheelModel(hubAxis(phi(start=877.90198700757833)))),rightWishboneUprightLoop(lowerJoint_i(w(start=6.5992354451042628e-05)))),rrAxleDW(leftTire(wheelModel(hubAxis(phi(start=870.53227433177517)))),leftWishboneUprightLoop(lowerJoint_i(w(start=5.4587679300816014e-05))),rightTire(wheelModel(hubAxis(phi(start=877.75959243378873)))),rightWishboneUprightLoop(lowerJoint_i(w(start=5.869224438910572e-05)))),initialWheelAngularVelocities={72.964495928330635,73.777296812712521,73.356338705635352,73.72910362396378},spaceFrame(torsionalRevolute(phi(start=0.00016375448036570013,fixed=true),w(start=-1.3418093290829369e-06))));\n end LoadedChassis;\n model LoadedDriver\n extends BobLib.Drivers.StandardDriver(steadyStateAyIntegral(start=1.476969726205718),steadyStateSteerCmd(start=0.071948260838746406),steadyStateSteerDemand(start=0.071831426199353843),steadyStateSteerRequest(start=0.071728251575648605),steadyStateIntegralCandidate(start=1.476969726205718),speedPI(y_start=46.053069851911708));\n end LoadedDriver;\n extends BobLib.Experiments.Standards.VehicleSim(\nredeclare LoadedChassis chassis(redeclare record ChassisRecord = VehicleRecord.ChassisRecord,pChassis=pVehicle.chassis,chassisReferencePosition=pInitialization.chassisReferencePosition,chassisReferenceAngles=pInitialization.chassisReferenceAngles,fixInitialSuspensionAngles=true,initialFrontLeftLowerArmAngle=pInitialization.frontLeftLowerArmAngle,initialFrontRightLowerArmAngle=pInitialization.frontRightLowerArmAngle,initialRearLeftLowerArmAngle=pInitialization.rearLeftLowerArmAngle,initialRearRightLowerArmAngle=pInitialization.rearRightLowerArmAngle),\npInitialization(frontLeftLowerArmAngle=0.0081790388224744198,frontRightLowerArmAngle=-0.016242582441923,rearLeftLowerArmAngle=0.0039488448827059474,rearRightLowerArmAngle=-0.012003310317068616),\ndriveline(initialOutputAngularVelocity=73.542724100859076,leftHalfshaft(initialTwist=-0.0026267218846669493,initialAngularVelocity=73.356341485897985,transport(articulationAngle(start=9.2500537267110614e-05))),rightHalfshaft(initialTwist=0.00032475684020027984,initialAngularVelocity=73.729106715820166,transport(articulationAngle(start=-6.3978614662732729e-05)))),\nredeclare LoadedDriver driver(targetVel=initialVel,steadyStateTarget=if enableSteadyStateSequence then steadyStateTargets[steadyStatePointIndex] else driver.targetAy,steadyStatePreviousTarget=if enableSteadyStateSequence then steadyStatePreviousTarget else 0,steadyStateTargetStart=if enableSteadyStateSequence then steadyStatePointStart else driver.steerStart,driveTorqueCapacity=pVehicle.controller.tau_max*pVehicle.controller.finalDriveRatio,brakeTorqueCapacity=pVehicle.controller.mechanicalBrakeTorqueLimit),\nmotor(motor(initialTorque=10.4306355734336),rotor(phi(start=2893.4268964529388))),\nsteadyStatePointIndex(start=2),\nsteadyStatePreviousTarget(start=4),\nsteadyStatePointStart(start=7.8));\nend LoadedCornerVehicle;\n",
+  "cases": [
+    {
+      "name": "loaded",
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected/LoadedCornerVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded/overrides.txt",
+        "-startTime=11.95",
+        "-stopTime=20",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|velY|yawVel|Fz_.*|chassis.*hubAxis.w|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "2",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2"
+      },
+      "wall_budget_s": 90,
+      "exit_code": 0,
+      "wall_s": 8.834375904989429,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=2 time=13.2 target=2"
+      ],
+      "final": {
+        "time": 13.2,
+        "terminationStatus": 1.0,
+        "accY": 2.017586956236169,
+        "velX": 15.0016220265801,
+        "yawVel": 0.1344992399147895,
+        "steadyStateCompletedPoints": 2.0,
+        "steadyStatePointIndex": 2.0,
+        "driveline.differential.dw": -0.3638277727830825
+      },
+      "late_lock_transitions": 0,
+      "accepted": true,
+      "state_events": 1,
+      "convergence_failures": 0,
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded/result.csv",
+        "sha256": "afb994d6de5bf294c6cf6abfaa2f98221a3fcb8cc8ee9d3f1a12c6a1cc142d02",
+        "final": {
+          "time": 13.2,
+          "steadyStatePointIndex": 2.0,
+          "steadyStateCompletedPoints": 2.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 2.017586956236169,
+          "velX": 15.0016220265801,
+          "yawVel": 0.1344992399147895,
+          "driveline.differential.dw": -0.3638277727830825,
+          "driveline.differential.T_lock": 22.14093774719355,
+          "driveline.differential.lossPower": 8.055488067890309
+        },
+        "phases": [
+          {
+            "index": 2,
+            "start_time": 11.95,
+            "lock_transitions": 0,
+            "accepted_time": 13.2,
+            "last_time": 13.2,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                2.017586956236169,
+                2.024676541237894
+              ],
+              "velX": [
+                15.0016220265801,
+                15.0022731217494
+              ],
+              "yawVel": [
+                0.1344992399147895,
+                0.1349704479400845
+              ],
+              "driveline.differential.dw": [
+                -0.3665558165876064,
+                -0.3638277727830825
+              ],
+              "driveline.differential.T_lock": [
+                22.13865478133831,
+                22.14093774719355
+              ],
+              "driveline.differential.lossPower": [
+                8.055488067890309,
+                8.115136239109844
+              ]
+            }
+          }
+        ]
+      },
+      "initial": {
+        "time": 11.95,
+        "accY": 2.04060226534297,
+        "velX": 15.00358974417128,
+        "velY": 0.04935729904774955,
+        "yawVel": 0.1360544677733108,
+        "Fz_FL": 662.1231882715723,
+        "Fz_FR": 763.5499703478893,
+        "Fz_RL": 656.1263728409547,
+        "Fz_RR": 787.7221845560043,
+        "driveline.differential.dw": -0.3727652299221802
+      },
+      "sequence_context_targets": [
+        4,
+        2
+      ],
+      "evaluated_target": 2,
+      "initial_sequence_index": 2,
+      "accepted_points_in_this_run": 1
+    },
+    {
+      "name": "zero-shaft-twist",
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected/LoadedCornerVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/zero-shaft-twist/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/zero-shaft-twist/overrides.txt",
+        "-startTime=11.95",
+        "-stopTime=20",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|velY|yawVel|Fz_.*|chassis.*hubAxis.w|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "2",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "driveline.leftHalfshaft.initialTwist": "0",
+        "driveline.rightHalfshaft.initialTwist": "0"
+      },
+      "wall_budget_s": 90,
+      "timed_out": true,
+      "wall_s": 90.02190666599199,
+      "point_markers": [],
+      "final": {
+        "time": 14.348,
+        "terminationStatus": 0.0,
+        "accY": 2.009308494712098,
+        "velX": 15.00081581027648,
+        "yawVel": 0.1340279891344403,
+        "steadyStateCompletedPoints": 0.0,
+        "steadyStatePointIndex": 2.0,
+        "driveline.differential.dw": 1.10730979940854e-10
+      },
+      "late_lock_transitions": 36,
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/zero-shaft-twist/result.csv",
+        "sha256": "0b9be2cbd6d4ccdc735bf30ed5bea16a92773f8f24496c26217bac5ef1d44927",
+        "final": {
+          "time": 14.348,
+          "steadyStatePointIndex": 2.0,
+          "steadyStateCompletedPoints": 0.0,
+          "terminationStatus": 0.0,
+          "driveline.differential.locked": 1.0,
+          "accY": 2.009308494712098,
+          "velX": 15.00081581027648,
+          "yawVel": 0.1340279891344403,
+          "driveline.differential.dw": 1.10730979940854e-10,
+          "driveline.differential.T_lock": 25.45131734350425,
+          "driveline.differential.lossPower": -2.818249310231878e-09
+        },
+        "phases": [
+          {
+            "index": 2,
+            "start_time": 11.95,
+            "lock_transitions": 173,
+            "accepted_time": null,
+            "last_time": 14.348,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 36,
+            "tail_ranges": {
+              "accY": [
+                2.003895482938723,
+                2.012818648838069
+              ],
+              "velX": [
+                15.00076130362762,
+                15.00118976872781
+              ],
+              "yawVel": [
+                0.1328086212439065,
+                0.1347936300373833
+              ],
+              "driveline.differential.dw": [
+                -1.066621249640974,
+                1.405737748427782e-10
+              ],
+              "driveline.differential.T_lock": [
+                20.17433251997684,
+                25.95523759326995
+              ],
+              "driveline.differential.lossPower": [
+                -3.64855792335718e-09,
+                23.6368038190028
+              ]
+            }
+          }
+        ]
+      },
+      "initial": {
+        "time": 11.95,
+        "accY": 2.040648561126425,
+        "velX": 15.00358974417128,
+        "velY": 0.04935729904774955,
+        "yawVel": 0.1360544677733108,
+        "Fz_FL": 662.1231882715723,
+        "Fz_FR": 763.5499703478893,
+        "Fz_RL": 656.1263728409547,
+        "Fz_RR": 787.7221845560043,
+        "driveline.differential.dw": -0.3727652299221802
+      },
+      "sequence_context_targets": [
+        4,
+        2
+      ],
+      "evaluated_target": 2,
+      "initial_sequence_index": 2,
+      "accepted_points_in_this_run": 0
+    },
+    {
+      "name": "loaded-tight",
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected/LoadedCornerVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded-tight/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded-tight/overrides.txt",
+        "-startTime=11.95",
+        "-stopTime=20",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-7",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|velY|yawVel|Fz_.*|chassis.*hubAxis.w|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "2",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2"
+      },
+      "wall_budget_s": 90,
+      "exit_code": 0,
+      "wall_s": 9.33440018503461,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=2 time=13.2 target=2"
+      ],
+      "final": {
+        "time": 13.2,
+        "terminationStatus": 1.0,
+        "accY": 2.017608125465222,
+        "velX": 15.00179355946931,
+        "yawVel": 0.1344995983537137,
+        "steadyStateCompletedPoints": 2.0,
+        "steadyStatePointIndex": 2.0,
+        "driveline.differential.dw": -0.3639209040497065
+      },
+      "late_lock_transitions": 0,
+      "accepted": true,
+      "state_events": 1,
+      "convergence_failures": 0,
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/corner-initialization-corrected-comparison/loaded-tight/result.csv",
+        "sha256": "aaa0d057b194dd89808fa25cc08fa5af0e2f1c3f326413d05e7f25b7d415f954",
+        "final": {
+          "time": 13.2,
+          "steadyStatePointIndex": 2.0,
+          "steadyStateCompletedPoints": 2.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 2.017608125465222,
+          "velX": 15.00179355946931,
+          "yawVel": 0.1344995983537137,
+          "driveline.differential.dw": -0.3639209040497065,
+          "driveline.differential.T_lock": 22.13735785116668,
+          "driveline.differential.lossPower": 8.056247282468446
+        },
+        "phases": [
+          {
+            "index": 2,
+            "start_time": 11.95,
+            "lock_transitions": 0,
+            "accepted_time": 13.2,
+            "last_time": 13.2,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                2.017608125465201,
+                2.024706436501927
+              ],
+              "velX": [
+                15.00179355946931,
+                15.002420957948
+              ],
+              "yawVel": [
+                0.1344995983537137,
+                0.1349709794632484
+              ],
+              "driveline.differential.dw": [
+                -0.3666257468147762,
+                -0.3639209040497065
+              ],
+              "driveline.differential.T_lock": [
+                22.13625050794682,
+                22.13740951635586
+              ],
+              "driveline.differential.lossPower": [
+                8.056247282468421,
+                8.115725950326945
+              ]
+            }
+          }
+        ]
+      },
+      "initial": {
+        "time": 11.95,
+        "accY": 2.04060226534297,
+        "velX": 15.00358974417128,
+        "velY": 0.04935729904774955,
+        "yawVel": 0.1360544677733108,
+        "Fz_FL": 662.1231882715723,
+        "Fz_FR": 763.5499703478893,
+        "Fz_RL": 656.1263728409547,
+        "Fz_RR": 787.7221845560043,
+        "driveline.differential.dw": -0.3727652299221802
+      },
+      "sequence_context_targets": [
+        4,
+        2
+      ],
+      "evaluated_target": 2,
+      "initial_sequence_index": 2,
+      "accepted_points_in_this_run": 1
+    }
+  ],
+  "source_revision_note": "Built with the wheel-spin and motor-torque initialization additions on top of 1c53241; 093d049 adds diagnostic evidence only. No constitutive changes. The production initialization additions and exact generated fixture accompany this review record.",
+  "seed": {
+    "time": 11.95,
+    "source_mat_sha256": "1b02586b4ff1d266a18ed99f2f00b532b91bb5140ef83a3f620e0a2b3c63921e",
+    "generation": {
+      "source_revision": "1c532418c2b7f2d63aaa082a556e761b4924eabf",
+      "binary_sha256": "839b82060c1f00a6e835ba64200ab4db38b05f0a083b64a0c89232daf16f035f",
+      "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-study/BobLib/package.mo\");\nloadFile(\"LoadedVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(LoadedVehicle,stopTime=30,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+      "scope": "Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.",
+      "cases": [],
+      "exit_code": 0,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-checkpoint-seed/result.mat",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-checkpoint-seed/overrides.txt",
+        "-startTime=0",
+        "-stopTime=13",
+        "-stepSize=0.01",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-outputFormat=mat",
+        "-variableFilter=.*"
+      ],
+      "wall_s": 54.49019835202489,
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "6",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "steadyStateTargets[3]": "2.2",
+        "steadyStateTargets[4]": "2",
+        "steadyStateTargets[5]": "1.8",
+        "steadyStateTargets[6]": "2"
+      }
+    },
+    "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'loaded-full-vehicle';binary=build/'LoadedVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'reference-checkpoint-seed';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.','cases':[]}\nwork=out\ncommon.update({'steadyStatePointCount':'6', **{f'steadyStateTargets[{i+1}]':str(v) for i,v in enumerate([4,2,2.2,2,1.8,2])}})\n(work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in common.items()))\ncommand=[str(binary),'-r='+str(work/'result.mat'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=0','-stopTime=13','-stepSize=0.01','-s=dassl','-tolerance=1e-6','-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-outputFormat=mat','-variableFilter=.*']\nstart=time.monotonic()\nwith (work/'run.log').open('w') as log:\n try: report['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=180).returncode\n except subprocess.TimeoutExpired:report['timed_out']=True\nreport.update(command=command,wall_s=time.monotonic()-start,overrides=common)\n(work/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\nprint(json.dumps(report),flush=True)\n"
+  },
+  "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'corner-initialization-corrected';binary=build/'LoadedCornerVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'corner-initialization-corrected-comparison';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedCornerVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Normal Modelica initialization with loaded corner pose, wheel/shaft speeds, motor torque and controller states sampled from a reference trajectory at 11.95 s. Tires retain quasistatic initial equations. This is a trajectory-seeded approximate trim, not an independently solved exact equilibrium. Sequence starts at point 2; only target 2 is newly evaluated. Zero-shaft case changes only the two shaft initial twists. Compile and seed generation costs excluded from runtime.','fixture':(build/'LoadedCornerVehicle.mo').read_text(),'cases':[]}\nfor name,targets,budget in [('loaded',[4,2],90),('zero-shaft-twist',[4,2],90),('loaded-tight',[4,2],90)]:\n work=out/name;work.mkdir()\n overrides={**common,'steadyStatePointCount':str(len(targets)),**{f'steadyStateTargets[{i+1}]':str(value) for i,value in enumerate(targets)}}\n if name == 'zero-shaft-twist':\n  overrides.update({'driveline.leftHalfshaft.initialTwist':'0','driveline.rightHalfshaft.initialTwist':'0'})\n for key in overrides:\n  assert key in variables,key\n  assert variables[key].attrib.get('isValueChangeable')=='true',key\n (work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in overrides.items()))\n command=[str(binary),'-r='+str(work/'result.csv'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=11.95','-stopTime=20','-stepSize=0.001','-s=dassl','-tolerance='+('1e-7' if name == 'loaded-tight' else '1e-6'),'-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|velY|yawVel|Fz_.*|chassis.*hubAxis.w|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)']\n case={'name':name,'targets':targets,'command':command,'overrides':overrides,'wall_budget_s':budget}\n start=time.monotonic()\n with (work/'run.log').open('w') as log:\n  try:case['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=budget).returncode\n  except subprocess.TimeoutExpired:case['timed_out']=True\n case['wall_s']=time.monotonic()-start\n text=(work/'run.log').read_text();case['point_markers']=re.findall(r'BOBLIB_STEADY_POINT:[^\\n]+',text)\n rows=[]\n if (work/'result.csv').exists():\n  with (work/'result.csv').open() as f:\n   for r in csv.DictReader(f):\n    try:rows.append({k:float(v) for k,v in r.items()})\n    except (ValueError,TypeError):continue\n if rows:\n  last=rows[-1];keys=['time','terminationStatus','accY','velX','yawVel','steadyStateCompletedPoints','steadyStatePointIndex','driveline.differential.dw']\n  case['final']={k:last[k] for k in keys}\n  tail=[r for r in rows if r['time']>=last['time']-.5]\n  case['late_lock_transitions']=sum(a['driveline.differential.locked']!=b['driveline.differential.locked'] for a,b in zip(tail,tail[1:]))\n  case['accepted']=case.get('exit_code')==0 and last['terminationStatus']==1 and last['steadyStateCompletedPoints']==len(targets)\n for label,pattern in [('state_events',r'(\\d+) state events'),('convergence_failures',r'(\\d+) convergence test failures')]:\n  match=re.search(pattern,text);case[label]=int(match[1]) if match else None\n report['cases'].append(case)\n (out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n print(json.dumps(case),flush=True)\n",
+  "calibration_audit": {
+    "pVehicle_entries_compared": 979,
+    "differences": 0
+  },
+  "limitations": [
+    "Only the 15 m/s, Ay=2 reference corner is validated.",
+    "Native counter=2 denotes accepted sequence index 2, not two points evaluated by these runs.",
+    "Seed generation took 54.49 wall seconds; that cost and compilation are excluded from per-case timings.",
+    "Default cold initialization and BobSim workflow are unchanged.",
+    "A larger continuous excursion to a locked differential can still reintroduce oscillation.",
+    "This is normal symbolic initialization projected from a known near-steady trajectory; it is not an independent trim solution. Tire initial states retain their original quasistatic equations."
+  ]
+}

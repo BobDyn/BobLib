@@ -198,3 +198,18 @@ Assemblies using a loaded start must also establish consistent shaft/wheel
 speeds, tire states and applied torques. Specifying twist alone does not solve
 vehicle equilibrium, and a full-vehicle loaded start is not yet validated.
 Rebuild native artifacts before requesting this parameter.
+
+## Loaded wheel and motor starts
+
+`Chassis.DoubleWishbone.initialWheelAngularVelocities[4]` permits separate
+hub-axis spin rates in front-left, front-right, rear-left, rear-right order.
+Its default retains the existing straight free-rolling initialization at
+`initialLongitudinalVelocity`, using each axle's wheel radius. Cornering or
+loaded starts must supply speeds consistent with body motion and tire slip.
+
+`ElectricDrives.Internal.PowerLimitedMotor.initialTorque` sets the initial
+actuated torque; its default remains zero. Set it through `Motor.motor` when
+supplying an already-loaded electrical/driveline operating point. It does not
+change the torque command, limits, or actuator dynamics. Together with halfshaft
+`initialTwist`, these are initialization controls, not an automatic vehicle trim
+solver. Controller states, chassis pose/motion and tire states still matter.

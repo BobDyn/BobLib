@@ -33,6 +33,12 @@ model DoubleWishbone
   parameter SI.Angle initialFrontRightLowerArmAngle = 0 "Front-right lower wishbone angle used for suspension initialization, in radians" annotation(Dialog(group = "Initialization"));
   parameter SI.Angle initialRearLeftLowerArmAngle = 0 "Rear-left lower wishbone angle used for suspension initialization, in radians" annotation(Dialog(group = "Initialization"));
   parameter SI.Angle initialRearRightLowerArmAngle = 0 "Rear-right lower wishbone angle used for suspension initialization, in radians" annotation(Dialog(group = "Initialization"));
+  parameter SI.AngularVelocity initialWheelAngularVelocities[4] = {
+    initialLongitudinalVelocity / frontWheelRadius,
+    initialLongitudinalVelocity / frontWheelRadius,
+    initialLongitudinalVelocity / rearWheelRadius,
+    initialLongitudinalVelocity / rearWheelRadius}
+    "Initial hub-axis spin rates in front-left, front-right, rear-left, rear-right order; defaults to straight free rolling" annotation(Dialog(group = "Initialization"));
 
   final parameter MassRecord pVehicleMass(
     m(fixed = false), rCM(each fixed = false), inertia(each fixed = false))
@@ -181,15 +187,16 @@ initial equation
   pVehicleMass = BobLib.Utilities.Mechanics.Functions.combineSymmetricAxleMassRecords(
     pChassis.frame.mass, {pChassis.frontAxle.masses, pChassis.rearAxle.masses});
   frAxleDW.leftTire.wheelModel.hubAxis.w =
-    initialLongitudinalVelocity / frontWheelRadius;
+    initialWheelAngularVelocities[1];
   frAxleDW.rightTire.wheelModel.hubAxis.w =
-    initialLongitudinalVelocity / frontWheelRadius;
+    initialWheelAngularVelocities[2];
   rrAxleDW.leftTire.wheelModel.hubAxis.w =
-    initialLongitudinalVelocity / rearWheelRadius;
+    initialWheelAngularVelocities[3];
   rrAxleDW.rightTire.wheelModel.hubAxis.w =
-    initialLongitudinalVelocity / rearWheelRadius;
+    initialWheelAngularVelocities[4];
 
   annotation(Documentation(info = "<html>
+<p>initialWheelAngularVelocities sets hub-axis spin rates in front-left, front-right, rear-left, rear-right order. Defaults retain straight free rolling. Loaded cornering starts also require consistent body motion, tire slip, shaft twist and drive torque; this parameter does not solve a vehicle equilibrium.</p>
 <p>
 Configurable BobLib double-wishbone chassis exposed as a VehicleInterfaces
 two-axle chassis. This keeps the detailed BobLib suspension, tire, and frame
