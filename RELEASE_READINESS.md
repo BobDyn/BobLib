@@ -254,3 +254,22 @@ frictionSpeedScale parameter; the final measured friction coefficient also
 confirms operation below the plateau. No hardware correlation or all-case
 acceptance is implied. Further simulation/build work was paused at the user's
 request to free compute resources.
+
+### Kinematic tire slip equilibrium correction
+
+`KinematicSlip` now uses the same regularized longitudinal reference speed
+and slip-angle expression as the constant-input equilibrium of `TransientSlip`.
+The previous combined wheel/road-speed denominator understated longitudinal
+slip near rolling, and an additional lateral blend broke equilibrium agreement.
+The default full-MBD transient tire formulation is unchanged.
+
+The new nine-operating-point regression covers forward, reverse, zero and
+near-zero speed, and high slip. It failed against the old formulation and
+passed after the correction. Nine focused tests passed in 16.19 seconds,
+including differential rig and parameter documentation checks; targeted Ruff
+and whitespace checks passed. The four-tire initialization comparison retained
+all 2,821 numeric outputs within unchanged tolerances without updating a
+baseline, and its 0.1-second smoke simulation completed. The comparison record
+is `Tests/review_results/slip_equilibrium_initialization.json`. Full CI and
+broader vehicle validation remain outstanding; no further compute was launched
+after the requested pause.

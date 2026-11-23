@@ -9,29 +9,24 @@ model KinematicSlip
   parameter Modelica.Units.SI.Velocity V_min(min = Modelica.Constants.small) = 0.5 "Low-speed regularization velocity" annotation(Dialog(group = "Advanced"));
 
 protected
-  Modelica.Units.SI.Velocity V_ref "Composite reference speed";
-  Modelica.Units.SI.Velocity V_planar "Planar contact speed";
+  Modelica.Units.SI.Velocity V_ref "Regularized longitudinal road speed, matching TransientSlip equilibrium";
   Modelica.Units.SI.Velocity Vsx "Longitudinal slip velocity";
   Modelica.Units.SI.Angle alpha_raw;
   Real kappa_raw;
-  Real blend;
 
 equation
   assert(
     V_min > 0 and kappa_max >= 0 and alpha_max >= 0,
     "KinematicSlip: positive V_min and nonnegative slip limits required");
-  V_planar = sqrt(Vx^2 + Vy^2);
-  V_ref = sqrt(Vx^2 + (R0*omega)^2 + V_min^2);
+  V_ref = sqrt(Vx^2 + V_min^2);
 
-  blend = V_planar / (V_planar + V_min);
-
-  alpha_raw = blend * atan2(-Vy, sqrt(Vx^2 + V_min^2));
+  alpha_raw = atan2(-Vy, V_ref);
 
   Vsx = Vx - R0*omega;
   kappa_raw = -Vsx / V_ref;
 
-  alpha = max(min(alpha_raw, alpha_max), -alpha_max);
-  kappa = max(min(kappa_raw, kappa_max), -kappa_max);
+  alpha = noEvent(max(min(alpha_raw, alpha_max), -alpha_max));
+  kappa = noEvent(max(min(kappa_raw, kappa_max), -kappa_max));
 
   annotation(
     Documentation(info = "<html>
@@ -41,5 +36,11 @@ Model <code>KinematicSlip</code> computes tire slip algebraically from wheel and
 <p>
 It provides a lightweight slip representation for simulations that do not need relaxation dynamics.
 </p>
+<p>With matching low-speed regularization and slip limits, these outputs are
+the constant-input equilibrium of TransientSlip. Longitudinal slip is
+(R0*omega - Vx)/sqrt(Vx^2 + V_min^2); slip angle is atan2(-Vy,
+sqrt(Vx^2 + V_min^2)). The same signed convention applies in reverse.
+At low speed the outputs remain finite but depend on V_min; they are not
+a static-contact or parking model.</p>
 </html>"));
 end KinematicSlip;

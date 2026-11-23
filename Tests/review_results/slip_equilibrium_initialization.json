@@ -1,0 +1,56 @@
+{
+  "fixture": "BobLibTest.Chassis.Suspension.Tires.TestFourMF52Kinematic",
+  "before": {
+    "expected": {
+      "model": "BobLibTest.Chassis.Suspension.Tires.TestFourMF52Kinematic",
+      "numeric_count": 2821,
+      "finite_count": 2821,
+      "nonfinite_count": 0,
+      "names_sha256": "b008e33ca43629ac4cb4918d34087528d6ff3a98d22b7049d8c4cd0bc1dc0e7c",
+      "sum": 11886.3143957474,
+      "sum_abs": 12111.563796394941,
+      "max_abs": 367.749375,
+      "values_sha256": "478ce1c2087ef49a59aec87a6c81ab0dd70ec3183d4909b95dc0224b37f9bf79"
+    },
+    "actual": {
+      "model": "BobLibTest.Chassis.Suspension.Tires.TestFourMF52Kinematic",
+      "numeric_count": 2821,
+      "finite_count": 2821,
+      "nonfinite_count": 0,
+      "names_sha256": "b008e33ca43629ac4cb4918d34087528d6ff3a98d22b7049d8c4cd0bc1dc0e7c",
+      "sum": 11886.3143957474,
+      "sum_abs": 12111.563796394941,
+      "max_abs": 367.749375,
+      "values_sha256": "57ef8f40ac8f2d63ef40f01a0995a6d2fb45ac90fd65ee0be22458a869f728a0"
+    }
+  },
+  "after": {
+    "expected": {
+      "model": "BobLibTest.Chassis.Suspension.Tires.TestFourMF52Kinematic",
+      "numeric_count": 2821,
+      "finite_count": 2821,
+      "nonfinite_count": 0,
+      "names_sha256": "b008e33ca43629ac4cb4918d34087528d6ff3a98d22b7049d8c4cd0bc1dc0e7c",
+      "sum": 11886.3143957474,
+      "sum_abs": 12111.563796394941,
+      "max_abs": 367.749375,
+      "values_sha256": "478ce1c2087ef49a59aec87a6c81ab0dd70ec3183d4909b95dc0224b37f9bf79"
+    },
+    "actual": {
+      "model": "BobLibTest.Chassis.Suspension.Tires.TestFourMF52Kinematic",
+      "numeric_count": 2821,
+      "finite_count": 2821,
+      "nonfinite_count": 0,
+      "names_sha256": "b008e33ca43629ac4cb4918d34087528d6ff3a98d22b7049d8c4cd0bc1dc0e7c",
+      "sum": 11886.3143957474,
+      "sum_abs": 12111.563796394941,
+      "max_abs": 367.749375,
+      "values_sha256": "57ef8f40ac8f2d63ef40f01a0995a6d2fb45ac90fd65ee0be22458a869f728a0"
+    }
+  },
+  "added": [],
+  "removed": [],
+  "changed": {},
+  "rtol": 1e-09,
+  "atol": 1e-08
+}

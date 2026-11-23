@@ -175,3 +175,13 @@ and preserve limit points separately from accepted steady-state points. If limit
 coincide, tire load takes priority over sideslip, timeout, linearity and settling.
 Invalid calibration and solver failures remain errors. This output does not
 change `VehicleFMI`'s externally driven command boundary.
+
+## Kinematic tire slip equilibrium
+
+`MF52.SlipModel.KinematicSlip` now matches the constant-input equilibrium of
+`TransientSlip`, including its regularized speed denominator and slip-angle
+convention. Existing studies explicitly selecting kinematic slip can produce
+different forces and should be reviewed before comparing with older results.
+No parameter or connector migration is required. The default full-MBD
+transient-slip formulation is unchanged. This regularization does not represent
+static parking contact.
