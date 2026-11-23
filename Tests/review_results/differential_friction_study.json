@@ -1,0 +1,1327 @@
+{
+  "experiments": 58,
+  "interpretation": "Diagnostic isolation, not real-vehicle validation. Neither continuous weakening nor arbitrary inertia/relaxation changes establish a valid replacement.",
+  "linear_estimate": {
+    "assumptions": "Local longitudinal tire slope; rigid shaft; wheel plus shaft inertia; excludes clutch switching, shaft compliance and vehicle modes",
+    "fit_csv_sha256": "7ca0d3a9d12e8976f6cf684cad5c3ee157257cb131e02832bcb48c882b41a4b2",
+    "local_fitted_stiffness_N": 38604.72116874488,
+    "radius_m": 0.2045,
+    "combined_inertia_kg_m2": 0.04,
+    "relaxation_length_m": 0.5,
+    "speed_m_s": 12.5,
+    "frequency_Hz": 45.21876076188619,
+    "damping_ratio": 0.043995827287808834,
+    "formula": "omega_n=sqrt(C_kappa*R^2/(J*sigma)); zeta=V/(2*sigma*omega_n)"
+  },
+  "campaigns": {
+    "shaft-isolation-v2": {
+      "scope": "Prescribed wheel-speed shaft/clutch isolation; not a vehicle fidelity test",
+      "candidate": "C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic",
+      "revision": "9f133b706ca436abcb788574055a056bf41253d9",
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.0561339480336756,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.01999999999999957,
+            -0.01999999999999957
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.133102614847559e-06,
+          "max_power_residual_W": 9.663381206337363e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "0ac37d8223bbe6dfc1baab06624bb07e5bd9a6b92a19584313811ac0c236ea0c",
+          "fixture_sha256": "c9a43084a2d73aaef478b22e783285bc922ae02df3cd15dec34edd15f7b6814c"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.888136124005541,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.02000000000000313,
+            -0.02000000000000313
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 2.456668233286052e-07,
+          "max_power_residual_W": 1.4210854715202e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "c3d418d6cde0d26aa10f2e724916398611d994e24c69842b339ec0066d70927a",
+          "fixture_sha256": "61aeb7a28ebc81ad2f1d529ce20a69dc77e495ce6ad7eecc072a075ab8679742"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.8970457789255306,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.02000000000000668,
+            -0.01999999999999247
+          ],
+          "late_torque_range_Nm": [
+            25.9142558333333,
+            25.91425583333338
+          ],
+          "max_energy_residual_J": 1.133102614847559e-06,
+          "max_power_residual_W": 9.663381206337363e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "c69002286fc3cd88635191c249d1e51c7b47db41091b40eecaabfbea7e79aad2",
+          "fixture_sha256": "70230eb75dfc37b13ca9a58505f8e922ddffa6a2e3c4f7869ee396268a61a44b"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.9160385209834203,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.02000000000000313,
+            -0.01999999999999602
+          ],
+          "late_torque_range_Nm": [
+            25.91425583333332,
+            25.91425583333336
+          ],
+          "max_energy_residual_J": 2.456668233286052e-07,
+          "max_power_residual_W": 1.4210854715202e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "7259521f0cf1e917062148c2f2dc82a1c8df1f19e28fecee2b72f64e63a2f7c4",
+          "fixture_sha256": "6ef060d3d7a44682c0a916cad64655b701f9a138abdbdd827bc7ffca25cfc50e"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.9441807760158554,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.02000000000000313,
+            -0.01999999999999602
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 1.133102614847559e-06,
+          "max_power_residual_W": 9.663381206337363e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "1ec027b95820e1a0abae9c06e27c6702a0d3f2313b58065838a193f15777f722",
+          "fixture_sha256": "a889179bbc54bf099b6803edc2532ef5571173ce96160cba22277045fedf6723"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.9082271279767156,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.01999999999999957,
+            -0.01999999999999602
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 2.456668233286052e-07,
+          "max_power_residual_W": 1.4210854715202e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "10c5d7a9ab6fe4f6e92e6a088ed4ce81af8d1ef1e5fa6fb4e37dde55bbc9bafb",
+          "fixture_sha256": "970a1ae4c68a21018404e1856b9c178dca549edf010ca0bfdc6636249e3a3ecb"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.891972773009911,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1999999999999993,
+            -0.1999999999999993
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.129344698647117e-06,
+          "max_power_residual_W": 3.822719918389339e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "7b8a484422c4e5cce7a46254e2e1bd478fb8c372a3e90bbd108090d9dff87b14",
+          "fixture_sha256": "16609ad7c00b90fca475d344ba4c5422b6097cb735d921d2a60ea22e91f2f6b9"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.899850561050698,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1999999999999993,
+            -0.1999999999999993
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 2.446291307300896e-07,
+          "max_power_residual_W": 4.234834705130197e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "cf30f087c2eca644b379f7c9a31b6217fcb4a6d584a6ebbec00726b79f68107f",
+          "fixture_sha256": "63555bac238542d1b426ba3b49126b7a499ead62a7983c9309a840e90e572198"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.8619644950376824,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1999999999999957,
+            -0.1999999999999957
+          ],
+          "late_torque_range_Nm": [
+            24.08468750000003,
+            24.08468750000005
+          ],
+          "max_energy_residual_J": 1.129344698647117e-06,
+          "max_power_residual_W": 3.822719918389339e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "62af727c775b2c8df069e83fd24b4ed239d8c58b8146ec33ec587aada25798bb",
+          "fixture_sha256": "6d7fa5a256f8ecd9c38fd2f0106335602091061460b2622466d93a153af598cb"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.9395892210304737,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.2000000000000028,
+            -0.1999999999999993
+          ],
+          "late_torque_range_Nm": [
+            24.08468749999997,
+            24.0846875
+          ],
+          "max_energy_residual_J": 2.446291307300896e-07,
+          "max_power_residual_W": 4.234834705130197e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "87c097518e4437a8a2b994b8f47ac18b0d6306d4bf91ffba62a735a35a481748",
+          "fixture_sha256": "3e0c17251af3d9e63ac7511c4caf6fcfbb90a9cebd53298593b6b77906bd6b12"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.90174596500583,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.2000000000000028,
+            -0.2000000000000028
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 1.129344698647117e-06,
+          "max_power_residual_W": 3.822719918389339e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "76c8f5ac7366e88c9bde0ddd2945fae2ec5f8d1c66c64dc2eff7a6265a640d1f",
+          "fixture_sha256": "38862868011211260b17b8c327b8292f3bcbdd6d85c30f3bfa69ce0f0db8c9dc"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.9376533760223538,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.2000000000000028,
+            -0.1999999999999993
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 2.446291307300896e-07,
+          "max_power_residual_W": 4.234834705130197e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "155c7bf3e83e79277421853f8117dbc390c87f35ac885d49e8f446663aea80e8",
+          "fixture_sha256": "7599a37f36042cb4c26533eaa305247e176163f9a261878960ecb72819a07097"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.8977019150042906,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.0,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 3.043266310065462e-06,
+          "max_power_residual_W": 1.008970684779342e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "7c1b842a671186761c0955bbd7759c734d568603107cb7292fa39f806c39459d",
+          "fixture_sha256": "8650221dc5b9901fbe59f97c47900c99cb91597a918ad451930ffba842473f77"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.923585911979899,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.0,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.839971939254781e-07,
+          "max_power_residual_W": 8.171241461241152e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "b3910ae3e4ca1fd0415a74828919eb21fdd718b5a30dc1a9d945cc99d4f5483d",
+          "fixture_sha256": "cc1bedbb99b38138f418676b030e402dc4ee7e0b6e6fe7d9f137a50e4bb59dc1"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.9429934590589255,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.000000000000004,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.186386223039904e-06,
+          "max_power_residual_W": 2.700062395888381e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "0e211bdc2965bd83924ea644cc857de3a53f9348b87f88395003f09d2060a9f1",
+          "fixture_sha256": "5ff1240fdfc49ffa8e7bbf0b1b06f90166846a573d29711f17f1f5bee441a76d"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.9340183850144967,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.000000000000004,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.782979106579319e-07,
+          "max_power_residual_W": 1.63424829224823e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "73fe97e36a7fa197521c294d96cdfc2dd95f44110f5222173859048fa357e874",
+          "fixture_sha256": "55b79658ab315cc09aa60ab6d5f8b230ca5cdcb797ee8499a8c31937046a5d4f"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 2.954524924978614,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.000000000000004,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 2.09009680340877e-06,
+          "max_power_residual_W": 7.673861546209082e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "0ca545d66b7bcd0d8c48042c8a7b7926f5d56e0d916a56b6a4f7f1ae1d1516d4",
+          "fixture_sha256": "e0fae9cf4f733ca67d42d6e0e4d6c914d4c0cdb49c975f66ca2ff5b1fc0f7f37"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 2.8420201359549537,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -2.0,
+            -2.0
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 3.221745679127253e-07,
+          "max_power_residual_W": 7.673861546209082e-13,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "7f7f9ede695f8f9b07698a2f3b7411c77b461f0e8e14a2d6670f52c1f8c57014",
+          "fixture_sha256": "b2e13c80e6f31352ff1d3e14443a0ef11e54df7672948f9906ff44dbad57fcf9"
+        }
+      ]
+    },
+    "tire-isolation": {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic",
+      "revision": "9f133b706ca436abcb788574055a056bf41253d9",
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.031437719007954,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.304531183085588,
+            1.304540985324415
+          ],
+          "max_energy_residual_J": 1.064654415472432e-05,
+          "max_power_residual_W": 1.364242052659392e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "6b524c742e17870923bc985123dbf442e04ef94ff761cf6ff5af3dcfd244dd09",
+          "fixture_sha256": "1887bb714a707e5ae40e603355795c2b9fc5f963d3453d5477611f1f116c0e89"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.989149297005497,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.30453114528908,
+            1.304540990083482
+          ],
+          "max_energy_residual_J": 4.397034331304894e-06,
+          "max_power_residual_W": 1.591615728102624e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "5b06c963cfc0ecef18b4beaec793caff7a8ab421fade58cc6b643c30d4ca25ca",
+          "fixture_sha256": "f1c8076ff314e2c840649aaffea23a35f0db35b5e39654140bab50fe94bd4ff4"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.00854592199903,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.304531183085588,
+            1.304540985324415
+          ],
+          "max_energy_residual_J": 1.064654415472432e-05,
+          "max_power_residual_W": 1.364242052659392e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "6b524c742e17870923bc985123dbf442e04ef94ff761cf6ff5af3dcfd244dd09",
+          "fixture_sha256": "6942ecc4afb8def33908ce1f1cf40b77479e8849fabbf912febf82c026668d67"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.029908729949966,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.30453114528908,
+            1.304540990083482
+          ],
+          "max_energy_residual_J": 4.397034331304894e-06,
+          "max_power_residual_W": 1.591615728102624e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "5b06c963cfc0ecef18b4beaec793caff7a8ab421fade58cc6b643c30d4ca25ca",
+          "fixture_sha256": "180ac78d358f3d1618b38a26edbc95b44d3ec614d2fdcec287f1f54f6adf9ffb"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.0244027390144765,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.304531183085588,
+            1.304540985324415
+          ],
+          "max_energy_residual_J": 1.064654415472432e-05,
+          "max_power_residual_W": 1.364242052659392e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "6b524c742e17870923bc985123dbf442e04ef94ff761cf6ff5af3dcfd244dd09",
+          "fixture_sha256": "9cb2392c65e8f9ee67be330887be0965e822194ad815f984063defe7cf6e2924"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.02,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.050513866008259,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            1.30453114528908,
+            1.304540990083482
+          ],
+          "max_energy_residual_J": 4.397034331304894e-06,
+          "max_power_residual_W": 1.591615728102624e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "5b06c963cfc0ecef18b4beaec793caff7a8ab421fade58cc6b643c30d4ca25ca",
+          "fixture_sha256": "11593255281f5ee1df2a424df705266f0ad6860ddb72695a17d672cf704994dc"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.0288289149757475,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043584003225,
+            13.04053351107751
+          ],
+          "max_energy_residual_J": 1.940922444987336e-05,
+          "max_power_residual_W": 1.597300069988705e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "1a4c87d4a7f4e8919031c3f4298683b15f4f02cd2d89aa71efb45db1268c1ed8",
+          "fixture_sha256": "d208ef19ebfc1ba79593222a8052fdeace5425e4f80966a62fb162b3fba29d3d"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.042740144999698,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043555392511,
+            13.04053327065768
+          ],
+          "max_energy_residual_J": 6.089449101409627e-06,
+          "max_power_residual_W": 1.608668753760867e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "2211e982bb3d2fe302095f867f9efcf1d49f6c7ba4d023da11e4f9769cd2d695",
+          "fixture_sha256": "ce41f550cfb01c1204209eff24c250b5c50bf2bc6818ccae1413ff8a38e2eb28"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.00022041995544,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043584003225,
+            13.04053351107751
+          ],
+          "max_energy_residual_J": 1.940922444987336e-05,
+          "max_power_residual_W": 1.597300069988705e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "1a4c87d4a7f4e8919031c3f4298683b15f4f02cd2d89aa71efb45db1268c1ed8",
+          "fixture_sha256": "5662fd0ae1b015b8f641a5a905a5ac54178a2658c48554a16b6ca829cd790b10"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.024326903978363,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043555392511,
+            13.04053327065768
+          ],
+          "max_energy_residual_J": 6.089449101409627e-06,
+          "max_power_residual_W": 1.608668753760867e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "2211e982bb3d2fe302095f867f9efcf1d49f6c7ba4d023da11e4f9769cd2d695",
+          "fixture_sha256": "72e93d59b6a29293e90337d83eeb1a32e5a45bc70d71cecf6141dde8bebb4c1e"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.000080683967099,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043584003225,
+            13.04053351107751
+          ],
+          "max_energy_residual_J": 1.940922444987336e-05,
+          "max_power_residual_W": 1.597300069988705e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "1a4c87d4a7f4e8919031c3f4298683b15f4f02cd2d89aa71efb45db1268c1ed8",
+          "fixture_sha256": "3183d138d9b8d1366abd9a4dafb9dfe15c9495ea5dd32a10cf9000c7f7ff175c"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.2,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.011337156989612,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            0.0,
+            0.0
+          ],
+          "late_torque_range_Nm": [
+            13.04043555392511,
+            13.04053327065768
+          ],
+          "max_energy_residual_J": 6.089449101409627e-06,
+          "max_power_residual_W": 1.608668753760867e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "2211e982bb3d2fe302095f867f9efcf1d49f6c7ba4d023da11e4f9769cd2d695",
+          "fixture_sha256": "8fa361cb7b28c7e460c4a1e7dfd2920058896b7688e5834a9cc8b269c989e9ea"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.011159585090354,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.664665303491617,
+            -1.663042127660262
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 6.74318560811571e-05,
+          "max_power_residual_W": 1.151079231931362e-12,
+          "min_clutch_loss_W": -2.22738007593648e-09,
+          "csv_sha256": "454ada01b118886b9e82373d77c514b74d5c3b30aa1578e24dc2010e29dc869a",
+          "fixture_sha256": "640645b6017ae5ad6562e10a8470946d76b3a7485e4b47c81b955a93163ea81c"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.080299233086407,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.664707378994393,
+            -1.662990228440165
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 1.316600346967789e-05,
+          "max_power_residual_W": 9.947598300641403e-13,
+          "min_clutch_loss_W": -2.339975679888085e-10,
+          "csv_sha256": "77d5e109e53f41a3c09671d7a15ffc35e46c56b3b7945fe35dfd7aedc7c05469",
+          "fixture_sha256": "77a00d317beb69a9dc656ebc66128da83913f9943a0b3939f367d9006cb79de5"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.025334700010717,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.665105028408291,
+            -1.662507419586873
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 6.569573190517985e-05,
+          "max_power_residual_W": 1.023181539494544e-12,
+          "min_clutch_loss_W": -2.630807571857132e-09,
+          "csv_sha256": "e33f6e71625a46eb1b1e8a1e2ed4a7662f771b0c2a22003fd4e93da1f7e6903b",
+          "fixture_sha256": "e7e857984335b0d64a4c41340f864c0f67d329d78b12e78c1487226f710444a0"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.050479323021136,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.665166099510174,
+            -1.662445166350693
+          ],
+          "late_torque_range_Nm": [
+            22.131875,
+            22.131875
+          ],
+          "max_energy_residual_J": 9.208960193518578e-06,
+          "max_power_residual_W": 1.512034941697493e-11,
+          "min_clutch_loss_W": -2.767713169767457e-10,
+          "csv_sha256": "ec6b2e1727c31c4edd11d3d3e2e95fc3c5ca2e9aaefe73337fa32fd3b1bc5a11",
+          "fixture_sha256": "4b56ffb46dcbfe6c3f6a30b0ea62f7e80873ce59c9562931e1b6219f6f332795"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 4.171466215047985,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.604654312635461,
+            -1.602536995151624
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 4.303751509837639e-05,
+          "max_power_residual_W": 1.13686837721616e-12,
+          "min_clutch_loss_W": -2.628957496142448e-09,
+          "csv_sha256": "2fca64de405707ab840f897e9fd65d97f5b86f3587a98a32127665a86e313d5f",
+          "fixture_sha256": "03843af131f98bacd09478aa2364c3641c9078b1a6d2a0cee7e4be73dfaae464"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 2.0,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 4.079839258920401,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -1.604669572274148,
+            -1.602526195746862
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 1.247239396207078e-05,
+          "max_power_residual_W": 1.13686837721616e-12,
+          "min_clutch_loss_W": -2.693710143830685e-10,
+          "csv_sha256": "aa3d1b819ea6ed5d6918758d0a3a9a07a776c9bddc65c9ab3e400792e7fc7e72",
+          "fixture_sha256": "ec1fa09abc3dd1421d5e4b5c631aef31db0461fe3ded383014e08b0358bee82d"
+        }
+      ]
+    },
+    "tire-breakaway": {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic",
+      "revision": "9f133b706ca436abcb788574055a056bf41253d9",
+      "script_sha256": "0430eff701fa8c94fe9d4e7baed987089a1295d4e7ddd263c02edd206e20d6b9",
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.7927145389840007,
+          "fixture_sha256": "fbba08fe8fd9c096e1a9a5b161381cf9dad0b42322f6e37fe668054092fbfdde",
+          "state_events": 12,
+          "native_simulation_s": 0.271215869,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 4,
+          "late_slip_range_rad_s": [
+            -0.7646163391527949,
+            1.012949724099599e-10
+          ],
+          "late_torque_range_Nm": [
+            18.88425350585379,
+            26.03750000274826
+          ],
+          "max_energy_residual_J": 1.755649063284181e-05,
+          "max_power_residual_W": 2.603428583825007e-11,
+          "min_clutch_loss_W": -2.63228763258711e-09,
+          "csv_sha256": "940bc4aec2f65ce4167dee783d26bc3bdc5f0ecdb6e914767879cf0bf440fea8"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.7835043910890818,
+          "fixture_sha256": "af63db434be9c21e4829335834fa668a6d57574f40839abebf963717b66022a1",
+          "state_events": 12,
+          "native_simulation_s": 0.273553853,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 4,
+          "late_slip_range_rad_s": [
+            -0.7646285325077429,
+            1.163869001175044e-11
+          ],
+          "late_torque_range_Nm": [
+            18.8839363636089,
+            26.03750000032121
+          ],
+          "max_energy_residual_J": 5.763835417837981e-06,
+          "max_power_residual_W": 2.398792275926098e-11,
+          "min_clutch_loss_W": -2.963821188504735e-10,
+          "csv_sha256": "93dfdb47de6c877f19dbcbaaf777a2556758e81dfdd4e5dd4ea67f5466e2ee39"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.8198548870859668,
+          "fixture_sha256": "d7dcb6b723ebf4a07f68e970074af6e4fb6e4dcf10e05f59acc156aa6ceba7a4",
+          "state_events": 33,
+          "native_simulation_s": 0.28034340700000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 13,
+          "late_slip_range_rad_s": [
+            -0.003078880107722171,
+            1.000159954855917e-10
+          ],
+          "late_torque_range_Nm": [
+            26.00801678786368,
+            26.03750000275162
+          ],
+          "max_energy_residual_J": 1.654758861491246e-05,
+          "max_power_residual_W": 3.217337507521734e-11,
+          "min_clutch_loss_W": -2.604166482730966e-09,
+          "csv_sha256": "40452bd6f4d5e7fb8c35aadfdb44cba8fde04f8c6dc12e66c8934ea573abe475"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.7901618550531566,
+          "fixture_sha256": "2f5353bda1d8548c330b927e04ac2c4b6dc2cc50b5d5ff9693663f9307c94f5b",
+          "state_events": 33,
+          "native_simulation_s": 0.279026339,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 13,
+          "late_slip_range_rad_s": [
+            -0.003112723776595772,
+            1.001865257421741e-11
+          ],
+          "late_torque_range_Nm": [
+            26.00822003998113,
+            26.03750000031964
+          ],
+          "max_energy_residual_J": 2.424221065666643e-06,
+          "max_power_residual_W": 2.398792275926098e-11,
+          "min_clutch_loss_W": -2.608606664040554e-10,
+          "csv_sha256": "48e3455fa7dacbe502cdcff8d177e5c06393497ab82b9dff1249fae24667dfc0"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.765184600953944,
+          "fixture_sha256": "fa1d3b1fcedac51ba7286b34fa8493fa7af555076264e7761d41f4ca93c100f8",
+          "state_events": 23,
+          "native_simulation_s": 0.263834911,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.0003360941580154986,
+            -8.456890073205159e-05
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 4.462761071977184e-05,
+          "max_power_residual_W": 2.603428583825007e-11,
+          "min_clutch_loss_W": -2.60379646759949e-09,
+          "csv_sha256": "ba2fef7419adf243d9161b37c9e4d193e9de023b48dfc850ed98cbba7d45748d"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.4,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.7631557979620993,
+          "fixture_sha256": "8fd95ad5ccb459f6ff1cb4098ebb7718e470433e6045bebaef7483a4ecd79311",
+          "state_events": 23,
+          "native_simulation_s": 0.268340823,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.0003379844978610436,
+            -8.285780687344868e-05
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 4.674761868272981e-06,
+          "max_power_residual_W": 2.398792275926098e-11,
+          "min_clutch_loss_W": -2.604906512745027e-10,
+          "csv_sha256": "87818c26bc45ebffe1ee86319f0ced9ebe872c857235c5b9a225eeca78506a17"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.800981889013201,
+          "fixture_sha256": "b61cce9f070f2a0f27d87a30730b705393c1104407671e1b9739eb86d10b8d70",
+          "state_events": 45,
+          "native_simulation_s": 0.2827662,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8135760754132377,
+            1.022613105305936e-10
+          ],
+          "late_torque_range_Nm": [
+            19.03976115796535,
+            26.03750000274832
+          ],
+          "max_energy_residual_J": 2.685120676915176e-05,
+          "max_power_residual_W": 1.55750967678614e-11,
+          "min_clutch_loss_W": -2.662628873221378e-09,
+          "csv_sha256": "cf3b44f7205b40f2709f729d77ac9b9e8a5bda7f022e194bf6e40901096d32f3"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.7678757759276778,
+          "fixture_sha256": "483ad326a0e7d93e88e6dd3c7803d5d8893df39a3c498901d9449ec61acfb105",
+          "state_events": 45,
+          "native_simulation_s": 0.29254919100000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8135784071270962,
+            1.325872744928347e-11
+          ],
+          "late_torque_range_Nm": [
+            19.03940320222969,
+            26.03750000031965
+          ],
+          "max_energy_residual_J": 1.034106705333215e-05,
+          "max_power_residual_W": 2.989963832078502e-11,
+          "min_clutch_loss_W": -3.293134653894378e-10,
+          "csv_sha256": "7ca0d3a9d12e8976f6cf684cad5c3ee157257cb131e02832bcb48c882b41a4b2"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.811404285952449,
+          "fixture_sha256": "f99737f55e7f1c4b8169227209722d514200b23d8da70260fc793fc9bdd21d1c",
+          "state_events": 42,
+          "native_simulation_s": 0.30730127900000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8022133616955784,
+            1.058566567735397e-10
+          ],
+          "late_torque_range_Nm": [
+            19.04134097998261,
+            26.03750000273197
+          ],
+          "max_energy_residual_J": 2.700342687944612e-05,
+          "max_power_residual_W": 2.955857780762017e-11,
+          "min_clutch_loss_W": -2.756242700813986e-09,
+          "csv_sha256": "730d5430b46eb3b7c91c60e41099bd1de0dd4ed37d229ed8779968d715e01d99"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.839906333014369,
+          "fixture_sha256": "a6131c9cb85b18dd4b876c493f92857c499fb7005746aaba06c7bf619267e49e",
+          "state_events": 42,
+          "native_simulation_s": 0.332195999,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8022202695974414,
+            1.325872744928347e-11
+          ],
+          "late_torque_range_Nm": [
+            19.0431246762757,
+            26.03750000030607
+          ],
+          "max_energy_residual_J": 4.143097783071426e-06,
+          "max_power_residual_W": 3.001332515850663e-11,
+          "min_clutch_loss_W": -3.452241159646193e-10,
+          "csv_sha256": "fd0a0b29a4432230a038f90eac8361ed618076f69bea37aee32c677ca4bb7f90"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.752976652001962,
+          "fixture_sha256": "d69e773130962615597dafbc01dbb2db505755028a046b75564e64666cce201f",
+          "state_events": 5,
+          "native_simulation_s": 0.25771945500000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.05066851073642908,
+            -0.04992544770664153
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 3.254543040043245e-05,
+          "max_power_residual_W": 1.307398633798584e-12,
+          "min_clutch_loss_W": -2.604166482726789e-09,
+          "csv_sha256": "e01a2bc4a35f0964977cd43d375d165940b0dd02c9c5d930a7c62eb48ebc720b"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.9485340459505096,
+          "fixture_sha256": "315cf97b85d067d570054cad6b143fd5c8775c96d2ff579c996cf4942c48c0bd",
+          "state_events": 5,
+          "native_simulation_s": 0.265732864,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.05066952996588725,
+            -0.04992438193966109
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 1.316137598905698e-06,
+          "max_power_residual_W": 2.000888343900442e-11,
+          "min_clutch_loss_W": -2.604906512742738e-10,
+          "csv_sha256": "aa9c1298ae7622fb950774b68447dd5bd97cb5fc4ce604d01dc2cd4af86b1506"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.9195421859622,
+          "fixture_sha256": "7473a234555d57144217daed02541ce88cb04415b7891ae6af6ef8d6df2f8f9e",
+          "state_events": 63,
+          "native_simulation_s": 0.302665004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 20,
+          "late_slip_range_rad_s": [
+            -0.8652690134441201,
+            1.018918283079984e-10
+          ],
+          "late_torque_range_Nm": [
+            19.1955986122486,
+            26.03750000274747
+          ],
+          "max_energy_residual_J": 4.342416337976829e-05,
+          "max_power_residual_W": 3.103650669800118e-11,
+          "min_clutch_loss_W": -2.65300847984711e-09,
+          "csv_sha256": "046ae7e410b39c8a96b48aa0df1a9fd6ae02ad1445a4de51bb63efd8f605f770"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.826498649083078,
+          "fixture_sha256": "8980d359503e13fc42d39b0309a772efd94889d69ae08e40cfa389b6753ab2b4",
+          "state_events": 63,
+          "native_simulation_s": 0.30988518200000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 20,
+          "late_slip_range_rad_s": [
+            -0.8652301292583502,
+            1.13544729174464e-11
+          ],
+          "late_torque_range_Nm": [
+            19.19755167342116,
+            26.03750000032122
+          ],
+          "max_energy_residual_J": 8.286066105256396e-06,
+          "max_power_residual_W": 3.024069883394986e-11,
+          "min_clutch_loss_W": -2.956420885915781e-10,
+          "csv_sha256": "56e328be2e2198e204cdaeea40e2f6df042e842902a37625d1217d981883aff3"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.7332542509539053,
+          "fixture_sha256": "42f556523d27ce86753e425ebebb3f3053fb63f41fa0b07e17fdcc15a7fdae67",
+          "state_events": 57,
+          "native_simulation_s": 0.31190827800000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 18,
+          "late_slip_range_rad_s": [
+            -0.9098763680552651,
+            1.03554498309677e-10
+          ],
+          "late_torque_range_Nm": [
+            18.88628362577225,
+            26.03750000275412
+          ],
+          "max_energy_residual_J": 5.699392289670868e-05,
+          "max_power_residual_W": 1.568878360558301e-11,
+          "min_clutch_loss_W": -2.696300250019725e-09,
+          "csv_sha256": "364d68ee71a7a9a9bfb3fce0640c91667f452e0c6ddca13a0db22536372affff"
+        },
+        {
+          "curve": "continuous",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.744603244937025,
+          "fixture_sha256": "e30c0aee85a150e8b4a5b2984311ce4c83a3c237c144abb1e8057fb86a8ef6e4",
+          "state_events": 57,
+          "native_simulation_s": 0.345149959,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 18,
+          "late_slip_range_rad_s": [
+            -0.9098362513088176,
+            1.472244548494928e-11
+          ],
+          "late_torque_range_Nm": [
+            18.88886776502894,
+            26.03750000032051
+          ],
+          "max_energy_residual_J": 6.899850490071913e-06,
+          "max_power_residual_W": 1.546140993013978e-11,
+          "min_clutch_loss_W": -3.833356743184715e-10,
+          "csv_sha256": "d90040dde03f5d8fac6525731c6672759cfb4e802923055999d0d7903011d2f6"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.645183347980492,
+          "fixture_sha256": "1f3c45cb560780ab0fb3fe2b4081e85cd4ce3c10f93a63604fb08746615e2885",
+          "state_events": 5,
+          "native_simulation_s": 0.24919823900000002,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1008287288961611,
+            -0.09997129977082864
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 1.850482146892318e-05,
+          "max_power_residual_W": 1.193711796076968e-12,
+          "min_clutch_loss_W": -2.604166482726657e-09,
+          "csv_sha256": "013961ffc22e8ffaf349aa205eb312a9916e5a3ff11218785df5580af55f8003"
+        },
+        {
+          "curve": "unity",
+          "wheel_speed_split_rad_s": 0.5,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.6279226759215817,
+          "fixture_sha256": "14ef50c2f0e3a9e1ea82db2df8e6d38a463268c556db642df5dd169315217421",
+          "state_events": 5,
+          "native_simulation_s": 0.259205189,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1008396941368517,
+            -0.09995920798424152
+          ],
+          "late_torque_range_Nm": [
+            26.0375,
+            26.0375
+          ],
+          "max_energy_residual_J": 2.685546832026375e-06,
+          "max_power_residual_W": 1.364242052659392e-12,
+          "min_clutch_loss_W": -2.608606664039008e-10,
+          "csv_sha256": "d6a1503b8f97b3a0ef027cd19e07581f93f5aa68a89418ed214e31fe7635d084"
+        }
+      ]
+    },
+    "tire-inertia5": {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic",
+      "revision": "9f133b706ca436abcb788574055a056bf41253d9",
+      "script_sha256": "551aa811ee911e2dcba823ba1714fa0c69152e545b79c54849e41168ec89d7d4",
+      "wheel_inertia_scale": 5.0,
+      "longitudinal_relaxation_scale": 1,
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.6903849899536,
+          "fixture_sha256": "f0f084ff6553b91fe0cefe08a89650eb7a62b2105455efa60097837a67d456cc",
+          "state_events": 41,
+          "native_simulation_s": 0.2736123829999999,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 13,
+          "late_slip_range_rad_s": [
+            -0.4818713377515422,
+            1.00527586255339e-10
+          ],
+          "late_torque_range_Nm": [
+            19.7877048122363,
+            26.03750000275549
+          ],
+          "max_energy_residual_J": 2.547991692836149e-05,
+          "max_power_residual_W": 3.035438567167148e-11,
+          "min_clutch_loss_W": -2.617487027396861e-09,
+          "csv_sha256": "7b443b70b6cc279c826cb91da9e2dd942da6a382a3b9306acaad6e5c2eb66953"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.6453151589957997,
+          "fixture_sha256": "df630f3f41f1dae9ad2767037d21bc9feb56f1d5bcfd147793af5c10b4cb0f51",
+          "state_events": 41,
+          "native_simulation_s": 0.2824649269999999,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 13,
+          "late_slip_range_rad_s": [
+            -0.481908900583619,
+            1.071498445526231e-11
+          ],
+          "late_torque_range_Nm": [
+            19.79360304075867,
+            26.03750000031141
+          ],
+          "max_energy_residual_J": 4.775044885718671e-06,
+          "max_power_residual_W": 2.546585164964199e-11,
+          "min_clutch_loss_W": -2.789914077572041e-10,
+          "csv_sha256": "b43afed410e133e2829ae4c46882961157b645980e9360d61da746a135959bcb"
+        }
+      ]
+    },
+    "tire-relaxation02": {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "C1 sliding curve, static capacity unchanged, 0.85 asymptote at 0.4 rad/s; uncalibrated diagnostic",
+      "revision": "9f133b706ca436abcb788574055a056bf41253d9",
+      "script_sha256": "551aa811ee911e2dcba823ba1714fa0c69152e545b79c54849e41168ec89d7d4",
+      "wheel_inertia_scale": 1,
+      "longitudinal_relaxation_scale": 0.2,
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.743658568011597,
+          "fixture_sha256": "61cccb221a4a68cb2195f22569c40c690058b67ca3a3cf0e5f962d7b56493419",
+          "state_events": 132,
+          "native_simulation_s": 0.33783202900000003,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 45,
+          "late_slip_range_rad_s": [
+            -0.4584160607872008,
+            1.012097072816687e-10
+          ],
+          "late_torque_range_Nm": [
+            21.00736276395039,
+            26.03750000274326
+          ],
+          "max_energy_residual_J": 5.415304752887096e-05,
+          "max_power_residual_W": 3.058175934711471e-11,
+          "min_clutch_loss_W": -2.635247753621328e-09,
+          "csv_sha256": "cefb52f1422f7643f00db11205d45e5626c8e9ec6a1a90541d39d1996816a455"
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.7531899110181257,
+          "fixture_sha256": "b61bc130db18a971468c243cc46381c3f78966fab151f14caf469ed09a8daf51",
+          "state_events": 132,
+          "native_simulation_s": 0.355877373,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 45,
+          "late_slip_range_rad_s": [
+            -0.4583779155508267,
+            1.129762949858559e-11
+          ],
+          "late_torque_range_Nm": [
+            21.00914717544694,
+            26.03750000031965
+          ],
+          "max_energy_residual_J": 7.634591128180546e-06,
+          "max_power_residual_W": 2.97859514830634e-11,
+          "min_clutch_loss_W": -2.941620280730336e-10,
+          "csv_sha256": "ed0d090ae57879363b8e02105ea340edbc1dc0fa1a25a3786f9f880d0de6f6e2"
+        }
+      ]
+    }
+  }
+}

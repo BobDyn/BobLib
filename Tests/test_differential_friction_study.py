@@ -1,0 +1,25 @@
+"""Mechanical checks for the diagnostic rig, not vehicle acceptance criteria."""
+
+import pytest
+from investigate_differential_friction import fixture, summarize, tire_fixture
+from test_brake_placement import run_model
+
+
+@pytest.mark.parametrize('curve', ['reference', 'continuous'])
+@pytest.mark.parametrize('rig', ['shaft', 'tire'])
+def test_friction_rig_energy_and_limiting_behavior(tmp_path, curve, rig):
+    source = fixture(curve, 2, 1e-7) if rig == 'shaft' else tire_fixture(curve, 0.2, 1e-7)
+    model = tmp_path / 'FrictionRig.mo'
+    model.write_text(source)
+    run_model(tmp_path, f'loadFile("{model}"); simulate(FrictionRig, stopTime=1, tolerance=1e-7, outputFormat="csv");')
+    result = summarize(tmp_path / 'FrictionRig_res.csv')
+    assert result['max_energy_residual_J'] < 1e-3
+    assert result['max_power_residual_W'] < 1e-6
+    assert result['min_clutch_loss_W'] > -1e-6
+    if rig == 'shaft':
+        # Both laws must recover the same calibrated sliding limit at high slip.
+        assert result['late_torque_range_Nm'] == pytest.approx([22.131875, 22.131875], abs=1e-6)
+    else:
+        # The candidate must preserve actual static locking under unequal loads.
+        assert result['late_slip_range_rad_s'] == pytest.approx([0, 0], abs=1e-8)
+        assert min(result['late_torque_range_Nm']) > 10

@@ -149,3 +149,67 @@ rotation, vertical motion and an undefined horizontal tangent. It demonstrates
 that body yaw divided by speed differs from path curvature even with a steady
 rolled orientation. Full-vehicle numerical comparison and initialization snapshot
 review remain required before merging this follow-up.
+
+## Differential friction isolation
+
+`Tests/investigate_differential_friction.py` provides two small Modelica rigs:
+the production differential and compliant halfshafts with prescribed wheel
+speeds, and the same assembly with wheel inertia and the shipped MF5.2
+longitudinal force/relaxation model. The latter holds road speeds and normal
+loads fixed; it excludes lateral motion, load transfer, rolling resistance,
+steering and the vehicle controllers. These are diagnostic experiments, not
+replacements for the MBD vehicle or acceptance criteria for its studies.
+
+The reference retains the 0.85 sliding/static ratio. A test-only candidate
+uses the MSL clutch's C1 monotone table interpolation, with sliding friction
+starting at static capacity and decreasing to 0.85 by 0.4 rad/s. It retains
+true static locking. Its transition width is uncalibrated. A unity-ratio
+ablation remains diagnostic only. No production friction law, calibration,
+settling threshold or baseline changed.
+
+58 serial runs compared three curves, operating points and tolerances 1e-6
+and 1e-7, plus separate wheel-inertia and tire-relaxation sensitivities.
+Machine-readable results and individual fixture/CSV hashes are in
+`Tests/review_results/differential_friction_study.json`. Native artifacts are
+retained locally under `~/.cache/vehiclesim-friction-review/`.
+
+- All 18 prescribed-wheel-speed cases reached stable sliding in the final
+  half-second. Maximum mechanical-energy residual was below 3.1e-6 J.
+- Adding tire dynamics reproduced repeated locking near breakaway without
+  a vehicle controller. At a road-speed split equivalent to 0.45 rad/s,
+  the reference had 14 lock-state transitions in the final half-second at
+  both tolerances. Differential slip ranged approximately -0.814 to 0 rad/s.
+- The continuous candidate also had 14 transitions and approximately -0.802
+  to 0 rad/s slip at that point. It improved amplitude at 0.4 rad/s but did
+  not solve the neighboring cases. It is not an accepted fix.
+- Increasing wheel inertia fivefold or reducing longitudinal relaxation
+  length fivefold changed the oscillation but did not remove it at 0.45
+  rad/s. Neither sensitivity is a calibration recommendation.
+- A local tire-force slope of approximately 38,605 N per unit slip, radius
+  0.2045 m, combined wheel/shaft inertia 0.04 kg m2 and relaxation length
+  0.5 m imply a simplified rigid-shaft longitudinal mode near 45.2 Hz with
+  damping ratio 0.044 at 12.5 m/s. This is a plausible connection to the
+  vehicle's previously observed approximately 42 Hz component, not a full
+  vehicle eigenanalysis or experimental validation. The nonlinear rig's
+  lock-cycle frequency need not equal this linear modal frequency.
+
+The next formulation decision must address the friction curve and coupled
+tire/inertia calibration. Replacing a friction jump with a continuous
+velocity-weakening curve alone is insufficient. Averaging or accepting
+periodic behavior cannot establish agreement with real hardware.
+
+Reproduce the core comparisons in new output directories:
+
+```sh
+python Tests/investigate_differential_friction.py --rig shaft --output /tmp/friction-shaft
+python Tests/investigate_differential_friction.py --rig tire --output /tmp/friction-tire
+python Tests/investigate_differential_friction.py --rig tire --splits 0.4 0.45 0.5 --output /tmp/friction-breakaway
+python Tests/investigate_differential_friction.py --rig tire --splits 0.45 --curves reference --inertia-scale 5 --output /tmp/friction-inertia
+python Tests/investigate_differential_friction.py --rig tire --splits 0.45 --curves reference --relaxation-scale 0.2 --output /tmp/friction-relaxation
+```
+
+Four native regression cases verify mechanical energy closure, nonnegative
+clutch dissipation within numerical tolerance, the unchanged high-slip torque
+limit and true static holding under unequal loads. These and the two parameter
+documentation tests passed; targeted Ruff checks passed. Full-vehicle
+correlation and a physically justified replacement calibration remain open.
