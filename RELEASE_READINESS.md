@@ -482,3 +482,30 @@ The under-30-second goal remains unmet, and the other speeds/configurations are
 not validated by this comparison. Full-vehicle loaded equilibrium, broader
 approach-history sweeps and hardware correlation remain open. All four native
 runs and the build have finished; no background simulation is left running.
+
+### Perturbing the reference-friction sliding branch
+
+At 15 m/s, the unchanged a71e20e native vehicle accepts the continuous path
+4 -> 2 -> 2.2 -> 2 -> 1.8 -> 2 m/s2 in 137.95 wall seconds. All six points
+pass the original native acceptance criteria. After the initial approach to 4,
+there are no differential lock transitions anywhere in the remaining path,
+not merely in the final averaging windows. The run reports 27 total state
+events and no solver convergence failures.
+
+A larger excursion changes the conclusion: 4 -> 2 -> 1 accepts at 7.8, 12.2,
+and 15.7 simulated seconds. At 1 m/s2 the differential settles locked.
+Returning toward 2 then produces 175 lock transitions before the 180-second
+wall budget expires at 18.558 simulated seconds; 34 transitions occur in the
+last half-second. Only three of four targets are accepted. This is a continuous
+trajectory, with no restart or cold initialization at the return transition.
+Thus initialization is not the sole cause: an ordinary finite change of demand
+can re-enter the oscillatory regime. Small-perturbation stability does not imply
+recovery from a locked state, or hardware fidelity.
+
+`Tests/review_results/reference_vehicle_perturbations.json` records commands,
+source scripts, binary and trace hashes, native acceptance times, and per-phase
+lock transitions/ranges. `Tests/investigate_vehicle_perturbations.py` streams
+CSV diagnostics without retaining the whole trace in RAM. Its regression checks
+acceptance at a phase boundary and retains an unfinished final target as
+unaccepted even when a killed process leaves a partial CSV row. No production
+friction calibration or study default changed in these experiments.

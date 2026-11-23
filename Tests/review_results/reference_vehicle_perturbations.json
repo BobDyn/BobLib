@@ -1,0 +1,513 @@
+{
+  "scope": "Full MBD at 15 m/s, original .85 sliding/static friction ratio. Native continuation without restart; no constitutive changes. These cases use the previously built a71e20e binary, not the new wheel/motor initialization changes.",
+  "cases": [
+    {
+      "name": "small-excursions",
+      "targets": [
+        4,
+        2,
+        2.2,
+        2,
+        1.8,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-perturbed-history/small-excursions/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-perturbed-history/small-excursions/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driver.*|driveline.leftHalfshaft.*|driveline.rightHalfshaft.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "6",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "steadyStateTargets[3]": "2.2",
+        "steadyStateTargets[4]": "2",
+        "steadyStateTargets[5]": "1.8",
+        "steadyStateTargets[6]": "2"
+      },
+      "wall_budget_s": 240,
+      "exit_code": 0,
+      "wall_s": 137.9499361589551,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=7.799999999999988 target=4",
+        "BOBLIB_STEADY_POINT: index=2 time=12.19999999999997 target=2",
+        "BOBLIB_STEADY_POINT: index=3 time=14.49999999999996 target=2.2",
+        "BOBLIB_STEADY_POINT: index=4 time=16.69999999999997 target=2",
+        "BOBLIB_STEADY_POINT: index=5 time=18.9 target=1.8",
+        "BOBLIB_STEADY_POINT: index=6 time=21.10000000000003 target=2"
+      ],
+      "final": {
+        "time": 21.10000000000003,
+        "steadyStatePointIndex": 6.0,
+        "steadyStateCompletedPoints": 6.0,
+        "terminationStatus": 1.0,
+        "driveline.differential.locked": 0.0,
+        "accY": 1.988631675028651,
+        "velX": 14.99946073065063,
+        "yawVel": 0.1325726504743079,
+        "driveline.differential.dw": -0.3527911051654939,
+        "driveline.differential.T_lock": 22.14468055469915,
+        "driveline.differential.lossPower": 7.812446326429137
+      },
+      "late_lock_transitions": 0,
+      "accepted": true,
+      "state_events": 27,
+      "convergence_failures": 0,
+      "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/reference-perturbed-history/small-excursions/result.csv",
+      "sha256": "eac51a88e1166d7122a8c73ffe3916873bd4ba752bbefd39c32ea7f1a65256fe",
+      "phases": [
+        {
+          "index": 1,
+          "start_time": 0.0,
+          "lock_transitions": 7,
+          "accepted_time": 7.799999999999988,
+          "last_time": 7.799999999999988,
+          "tail_duration": 0.4999999999999982,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              3.95702680308825,
+              3.969839526277498
+            ],
+            "velX": [
+              14.99035960660267,
+              14.99335559661533
+            ],
+            "yawVel": [
+              0.2639630428530451,
+              0.2647638235669089
+            ],
+            "driveline.differential.dw": [
+              -1.094437981402962,
+              -1.089664900971371
+            ],
+            "driveline.differential.T_lock": [
+              22.45506571573413,
+              22.46938476367076
+            ],
+            "driveline.differential.lossPower": [
+              24.48409992339258,
+              24.57567679419891
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "start_time": 7.799999999999988,
+          "lock_transitions": 0,
+          "accepted_time": 12.19999999999997,
+          "last_time": 12.19999999999997,
+          "tail_duration": 0.5,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              2.034604781859554,
+              2.048519774797302
+            ],
+            "velX": [
+              15.00308171608765,
+              15.0041266765221
+            ],
+            "yawVel": [
+              0.1356298644960852,
+              0.1365548734795365
+            ],
+            "driveline.differential.dw": [
+              -0.3756188381606478,
+              -0.3703421176068105
+            ],
+            "driveline.differential.T_lock": [
+              22.13523152764855,
+              22.13718162784116
+            ],
+            "driveline.differential.lossPower": [
+              8.198330721901275,
+              8.314481985201976
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "start_time": 12.19999999999997,
+          "lock_transitions": 0,
+          "accepted_time": 14.49999999999996,
+          "last_time": 14.49999999999996,
+          "tail_duration": 0.49999999999998934,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              2.19099416013155,
+              2.192956854544463
+            ],
+            "velX": [
+              14.99986661905568,
+              15.00015154022649
+            ],
+            "yawVel": [
+              0.1460642201976627,
+              0.1461917162326884
+            ],
+            "driveline.differential.dw": [
+              -0.4300081503013473,
+              -0.4293365303336714
+            ],
+            "driveline.differential.T_lock": [
+              22.16038127706006,
+              22.164279447497
+            ],
+            "driveline.differential.lossPower": [
+              9.514912002319903,
+              9.530820807980353
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "start_time": 14.49999999999996,
+          "lock_transitions": 0,
+          "accepted_time": 16.69999999999997,
+          "last_time": 16.69999999999997,
+          "tail_duration": 0.4999999999999716,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              2.013901347182158,
+              2.018132797208317
+            ],
+            "velX": [
+              15.00047822894336,
+              15.00065356312573
+            ],
+            "yawVel": [
+              0.1342635287722228,
+              0.1345581175571645
+            ],
+            "driveline.differential.dw": [
+              -0.3641100513653441,
+              -0.3623967825628824
+            ],
+            "driveline.differential.T_lock": [
+              22.1461580475252,
+              22.14687380841304
+            ],
+            "driveline.differential.lossPower": [
+              8.025853771300705,
+              8.063646281658423
+            ]
+          }
+        },
+        {
+          "index": 5,
+          "start_time": 16.69999999999997,
+          "lock_transitions": 0,
+          "accepted_time": 18.9,
+          "last_time": 18.9,
+          "tail_duration": 0.5,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              1.818658776472352,
+              1.824806129612244
+            ],
+            "velX": [
+              15.00080915906245,
+              15.00101238932019
+            ],
+            "yawVel": [
+              0.1212475744087216,
+              0.1216699392878209
+            ],
+            "driveline.differential.dw": [
+              -0.2909641620389891,
+              -0.2885474975922193
+            ],
+            "driveline.differential.T_lock": [
+              22.12518263643686,
+              22.12618910290619
+            ],
+            "driveline.differential.lossPower": [
+              6.38429260387571,
+              6.437927815225969
+            ]
+          }
+        },
+        {
+          "index": 6,
+          "start_time": 18.9,
+          "lock_transitions": 0,
+          "accepted_time": 21.10000000000003,
+          "last_time": 21.10000000000003,
+          "tail_duration": 0.49900000000003075,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              1.985488967082946,
+              1.988631675028651
+            ],
+            "velX": [
+              14.99946073065063,
+              14.99956196830711
+            ],
+            "yawVel": [
+              0.1323492044478212,
+              0.1325726504743079
+            ],
+            "driveline.differential.dw": [
+              -0.3527911051654939,
+              -0.351564516468045
+            ],
+            "driveline.differential.T_lock": [
+              22.14168577052966,
+              22.14468055469922
+            ],
+            "driveline.differential.lossPower": [
+              7.784273916836717,
+              7.812446326429161
+            ]
+          }
+        }
+      ],
+      "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'loaded-full-vehicle';binary=build/'LoadedVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'reference-perturbed-history';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Reference friction .85; continuous full-MBD state after accepted 2 m/s2, followed by +/-.2 m/s2 target excursions and returns. No restart or equilibrium initialization claim. Shaft initialTwist retains zero default.','cases':[]}\nfor name,targets,budget in [('small-excursions',[4,2,2.2,2,1.8,2],240)]:\n work=out/name;work.mkdir()\n overrides={**common,'steadyStatePointCount':str(len(targets)),**{f'steadyStateTargets[{i+1}]':str(value) for i,value in enumerate(targets)}}\n for key in overrides:\n  assert key in variables,key\n  assert variables[key].attrib.get('isValueChangeable')=='true',key\n (work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in overrides.items()))\n command=[str(binary),'-r='+str(work/'result.csv'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=0','-stopTime=60','-stepSize=0.001','-s=dassl','-tolerance=1e-6','-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driver.*|driveline.leftHalfshaft.*|driveline.rightHalfshaft.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)']\n case={'name':name,'targets':targets,'command':command,'overrides':overrides,'wall_budget_s':budget}\n start=time.monotonic()\n with (work/'run.log').open('w') as log:\n  try:case['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=budget).returncode\n  except subprocess.TimeoutExpired:case['timed_out']=True\n case['wall_s']=time.monotonic()-start\n text=(work/'run.log').read_text();case['point_markers']=re.findall(r'BOBLIB_STEADY_POINT:[^\\n]+',text)\n rows=[]\n if (work/'result.csv').exists():\n  with (work/'result.csv').open() as f:\n   for r in csv.DictReader(f):\n    try:rows.append({k:float(v) for k,v in r.items()})\n    except (ValueError,TypeError):continue\n if rows:\n  last=rows[-1];keys=['time','terminationStatus','accY','velX','yawVel','steadyStateCompletedPoints','steadyStatePointIndex','driveline.differential.dw']\n  case['final']={k:last[k] for k in keys}\n  tail=[r for r in rows if r['time']>=last['time']-.5]\n  case['late_lock_transitions']=sum(a['driveline.differential.locked']!=b['driveline.differential.locked'] for a,b in zip(tail,tail[1:]))\n  case['accepted']=case.get('exit_code')==0 and last['terminationStatus']==1 and last['steadyStateCompletedPoints']==len(targets)\n for label,pattern in [('state_events',r'(\\d+) state events'),('convergence_failures',r'(\\d+) convergence test failures')]:\n  match=re.search(pattern,text);case[label]=int(match[1]) if match else None\n report['cases'].append(case)\n (out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n print(json.dumps(case),flush=True)\n",
+      "binary_sha256": "839b82060c1f00a6e835ba64200ab4db38b05f0a083b64a0c89232daf16f035f"
+    },
+    {
+      "name": "larger-excursion",
+      "targets": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-large-perturbation/larger-excursion/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-large-perturbation/larger-excursion/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "4",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "steadyStateTargets[3]": "1",
+        "steadyStateTargets[4]": "2"
+      },
+      "wall_budget_s": 180,
+      "timed_out": true,
+      "wall_s": 180.02183675498236,
+      "point_markers": [],
+      "final": {
+        "time": 18.558,
+        "steadyStatePointIndex": 4.0,
+        "steadyStateCompletedPoints": 3.0,
+        "terminationStatus": 0.0,
+        "driveline.differential.locked": 0.0,
+        "accY": 1.953323214094217,
+        "velX": 14.99810288442493,
+        "yawVel": 0.1306343305958413,
+        "driveline.differential.dw": -0.1061950864716721,
+        "driveline.differential.T_lock": 22.22279813243004,
+        "driveline.differential.lossPower": 2.359951969315921
+      },
+      "late_lock_transitions": 34,
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/reference-large-perturbation/larger-excursion/result.csv",
+      "sha256": "33fb5088176bff737c7abd54b9a0c79fe9cd375434a56831ff551b2dc6df5d17",
+      "phases": [
+        {
+          "index": 1,
+          "start_time": 0.0,
+          "lock_transitions": 7,
+          "accepted_time": 7.799999999999988,
+          "last_time": 7.799999999999988,
+          "tail_duration": 0.4999999999999982,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              3.95702680308825,
+              3.969839526277498
+            ],
+            "velX": [
+              14.99035960660267,
+              14.99335559661533
+            ],
+            "yawVel": [
+              0.2639630428530451,
+              0.2647638235669089
+            ],
+            "driveline.differential.dw": [
+              -1.094437981402962,
+              -1.089664900971371
+            ],
+            "driveline.differential.T_lock": [
+              22.45506571573413,
+              22.46938476367076
+            ],
+            "driveline.differential.lossPower": [
+              24.48409992339258,
+              24.57567679419891
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "start_time": 7.799999999999988,
+          "lock_transitions": 0,
+          "accepted_time": 12.19999999999997,
+          "last_time": 12.19999999999997,
+          "tail_duration": 0.5,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              2.034604781859554,
+              2.048519774797302
+            ],
+            "velX": [
+              15.00308171608765,
+              15.0041266765221
+            ],
+            "yawVel": [
+              0.1356298644960852,
+              0.1365548734795365
+            ],
+            "driveline.differential.dw": [
+              -0.3756188381606478,
+              -0.3703421176068105
+            ],
+            "driveline.differential.T_lock": [
+              22.13523152764855,
+              22.13718162784116
+            ],
+            "driveline.differential.lossPower": [
+              8.198330721901275,
+              8.314481985201976
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "start_time": 12.19999999999997,
+          "lock_transitions": 1,
+          "accepted_time": 15.69999999999996,
+          "last_time": 15.69999999999996,
+          "tail_duration": 0.5,
+          "tail_lock_transitions": 0,
+          "tail_ranges": {
+            "accY": [
+              1.041839477910398,
+              1.055943736253915
+            ],
+            "velX": [
+              15.00189422710644,
+              15.00250199596677
+            ],
+            "yawVel": [
+              0.06950520174759678,
+              0.07046262058626197
+            ],
+            "driveline.differential.dw": [
+              1.000728389044525e-10,
+              1.000728389044525e-10
+            ],
+            "driveline.differential.T_lock": [
+              21.74259843427603,
+              22.04569520338317
+            ],
+            "driveline.differential.lossPower": [
+              -2.206175304624825e-09,
+              -2.175843550477506e-09
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "start_time": 15.69999999999996,
+          "lock_transitions": 175,
+          "accepted_time": null,
+          "last_time": 18.558,
+          "tail_duration": 0.5,
+          "tail_lock_transitions": 34,
+          "tail_ranges": {
+            "accY": [
+              1.935760429164605,
+              1.958608010211866
+            ],
+            "velX": [
+              14.99773632598151,
+              14.99811769357054
+            ],
+            "yawVel": [
+              0.1282184721854718,
+              0.1311572451468059
+            ],
+            "driveline.differential.dw": [
+              -1.040427257589471,
+              1.357136625301791e-10
+            ],
+            "driveline.differential.T_lock": [
+              20.08719516610173,
+              25.96108007375904
+            ],
+            "driveline.differential.lossPower": [
+              -3.523069805903358e-09,
+              23.06518447361437
+            ]
+          }
+        }
+      ],
+      "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'loaded-full-vehicle';binary=build/'LoadedVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'reference-large-perturbation';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Reference friction .85; test recovery from a 1 m/s2 downward excursion after reaching the sliding 2 m/s2 branch, using continuous MBD state. Shaft initialTwist retains zero default.','cases':[]}\nfor name,targets,budget in [('larger-excursion',[4,2,1,2],180)]:\n work=out/name;work.mkdir()\n overrides={**common,'steadyStatePointCount':str(len(targets)),**{f'steadyStateTargets[{i+1}]':str(value) for i,value in enumerate(targets)}}\n for key in overrides:\n  assert key in variables,key\n  assert variables[key].attrib.get('isValueChangeable')=='true',key\n (work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in overrides.items()))\n command=[str(binary),'-r='+str(work/'result.csv'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=0','-stopTime=60','-stepSize=0.001','-s=dassl','-tolerance=1e-6','-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)']\n case={'name':name,'targets':targets,'command':command,'overrides':overrides,'wall_budget_s':budget}\n start=time.monotonic()\n with (work/'run.log').open('w') as log:\n  try:case['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=budget).returncode\n  except subprocess.TimeoutExpired:case['timed_out']=True\n case['wall_s']=time.monotonic()-start\n text=(work/'run.log').read_text();case['point_markers']=re.findall(r'BOBLIB_STEADY_POINT:[^\\n]+',text)\n rows=[]\n if (work/'result.csv').exists():\n  with (work/'result.csv').open() as f:\n   for r in csv.DictReader(f):\n    try:rows.append({k:float(v) for k,v in r.items()})\n    except (ValueError,TypeError):continue\n if rows:\n  last=rows[-1];keys=['time','terminationStatus','accY','velX','yawVel','steadyStateCompletedPoints','steadyStatePointIndex','driveline.differential.dw']\n  case['final']={k:last[k] for k in keys}\n  tail=[r for r in rows if r['time']>=last['time']-.5]\n  case['late_lock_transitions']=sum(a['driveline.differential.locked']!=b['driveline.differential.locked'] for a,b in zip(tail,tail[1:]))\n  case['accepted']=case.get('exit_code')==0 and last['terminationStatus']==1 and last['steadyStateCompletedPoints']==len(targets)\n for label,pattern in [('state_events',r'(\\d+) state events'),('convergence_failures',r'(\\d+) convergence test failures')]:\n  match=re.search(pattern,text);case[label]=int(match[1]) if match else None\n report['cases'].append(case)\n (out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n print(json.dumps(case),flush=True)\n",
+      "binary_sha256": "839b82060c1f00a6e835ba64200ab4db38b05f0a083b64a0c89232daf16f035f"
+    }
+  ],
+  "interpretation": "Small target excursions preserve sliding. The 1 m/s2 point settles locked; its return toward 2 m/s2 enters sustained stick/slip and times out. Therefore consistent startup alone cannot resolve the full-vehicle oscillation. A timeout never qualifies as accepted, even when preceding targets were accepted."
+}
