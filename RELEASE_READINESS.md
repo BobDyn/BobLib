@@ -273,3 +273,48 @@ baseline, and its 0.1-second smoke simulation completed. The comparison record
 is `Tests/review_results/slip_equilibrium_initialization.json`. Full CI and
 broader vehicle validation remain outstanding; no further compute was launched
 after the requested pause.
+
+### Resumed full-vehicle friction checks
+
+The same uncalibrated scale-4 strengthening curve was run serially at the other
+four previously timing-out operating points, without rebuilding or changing the
+acceptance criteria. These are diagnostic results on the steering-only baseline,
+not validation of the later path-observable or tire-equilibrium commits.
+
+| Speed (m/s) | Target Ay (m/s2) | Wall time (s) | Outcome | Physical endpoint (s) |
+|---|---|---|---|---|
+| 15 | 2 | 55.7 | Accepted native hold | 6.9 |
+| 17.5 | 2 | 120.0 | Wall timeout | 9.141, last complete row |
+| 20 | 3 | 74.6 | Accepted native hold | 13.0 |
+| 20 | 4 | 76.0 | Accepted native hold | 13.7 |
+
+The three accepted runs had no solver convergence failures and no lock-state
+transitions during their final half-second. The timed-out case had 18 transitions
+in its last complete half-second, with differential slip spanning approximately
+-0.632 to 0 rad/s. Its lateral acceleration stayed near target (1.991 to
+2.001 m/s2), demonstrating why acceleration proximity alone is insufficient.
+The log lacks completed solver statistics for the killed process; do not infer
+zero convergence failures or an accepted endpoint from that partial result.
+
+Together with the earlier 12.5 m/s case, this candidate accepts four of the five
+previously difficult cases under the existing hold criterion. This is not a fresh
+22-case validation. It neither meets the 30-second goal nor removes stick/slip
+throughout the tested range, and no production friction change is justified yet.
+The remaining case warrants examination of breakaway and coupled tire/shaft
+dynamics, retaining the original 0.85 ratio as the reference.
+
+The 15 m/s run overlapped focused driver tests, so timings are exploratory.
+Initialization retained the original reference pose and its reference-velocity
+mismatch warnings; a speed-consistent initialization review remains open.
+Commands, overrides, CSV hashes, complete-row endpoint handling, tail diagnostics
+and the reproduction script are recorded in
+`Tests/review_results/strengthening_vehicle_remaining_cases.json`. Artifacts live
+on disk under `~/.cache/vehiclesim-friction-review/remaining-strengthening-cases`.
+
+Separately, the stale sampled-steering CI test was corrected to check the exact
+continuous two-stage actuator response and continuity at controller updates.
+All seven tests in that driver module passed, with Ruff and whitespace checks
+passing. The correction is pushed to BobLib drafts #69 and #70; Python CI passes
+and the longer Modelica jobs are pending as of this checkpoint. BobSim drafts
+#165/#166 still fail baseline provenance and require reviewed regeneration of
+the affected standard-workflow reports; their baseline hashes were not changed.
