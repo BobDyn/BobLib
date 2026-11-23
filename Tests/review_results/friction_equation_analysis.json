@@ -1,0 +1,898 @@
+{
+  "scope": "Exact compiler block/event extraction plus approximate antisymmetric tire/shaft reduction; no production calibration changes.",
+  "compiler_dump_sha256": "f4b75467a7f30badddee9f47cc8d33dc983739c58d50418e0d7dfaaef4f3d94d",
+  "event_trace": {
+    "csv_sha256": "70e5b81c43f9fbf24f8ae00ccb84c680d2b88f0405e5f1648a3a93940b5acce6",
+    "discarded_incomplete_rows": 1,
+    "last_complete_time": 9.141,
+    "events": [
+      {
+        "time": 8.64149254225838,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25179112661755,
+        "torque_after": 24.01402245483115,
+        "capacity_before": 28.25179112354719,
+        "capacity_after": 28.25179112354719,
+        "slip_before": 1.041939867718611e-10,
+        "slip_after": 1.041939867718611e-10
+      },
+      {
+        "time": 8.655603237937122,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.95911809400237,
+        "torque_after": 23.45620986887004,
+        "capacity_before": 28.18719775785962,
+        "capacity_after": 28.18719775785962,
+        "slip_before": 1.012097072816687e-10,
+        "slip_after": 1.012097072816687e-10
+      },
+      {
+        "time": 8.698381012678263,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25072700756002,
+        "torque_after": 24.01311795333627,
+        "capacity_before": 28.25072700413511,
+        "capacity_after": 28.25072700413527,
+        "slip_before": 1.012097072816687e-10,
+        "slip_after": 1.012097072816687e-10
+      },
+      {
+        "time": 8.712503700464692,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.95952499349401,
+        "torque_after": 23.45918320347757,
+        "capacity_before": 28.18767646314988,
+        "capacity_after": 28.18767646314988,
+        "slip_before": 1.041087216435699e-10,
+        "slip_after": 1.041087216435699e-10
+      },
+      {
+        "time": 8.754967142664054,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25203826885023,
+        "torque_after": 24.0142325257049,
+        "capacity_before": 28.25203826575149,
+        "capacity_after": 28.25203826575142,
+        "slip_before": 1.041087216435699e-10,
+        "slip_after": 1.041087216435699e-10
+      },
+      {
+        "time": 8.769107023958822,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.96075546802827,
+        "torque_after": 23.46415837557605,
+        "capacity_before": 28.18912408024194,
+        "capacity_after": 28.18912408024164,
+        "slip_before": 1.00669694802491e-10,
+        "slip_after": 1.00669694802491e-10
+      },
+      {
+        "time": 8.811353398079216,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25396989175501,
+        "torque_after": 24.01587440529422,
+        "capacity_before": 28.25396988879059,
+        "capacity_after": 28.25396988879059,
+        "slip_before": 1.00669694802491e-10,
+        "slip_after": 1.00669694802491e-10
+      },
+      {
+        "time": 8.8254991575508,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.96300429542667,
+        "torque_after": 23.46825187552175,
+        "capacity_before": 28.19176975954229,
+        "capacity_after": 28.19176975954229,
+        "slip_before": 1.045918907038867e-10,
+        "slip_after": 1.045918907038867e-10
+      },
+      {
+        "time": 8.867766971380888,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25564557906621,
+        "torque_after": 24.01729873910799,
+        "capacity_before": 28.25564557563845,
+        "capacity_after": 28.25564557563845,
+        "slip_before": 1.045918907038867e-10,
+        "slip_after": 1.045918907038867e-10
+      },
+      {
+        "time": 8.881911650515022,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.96277974412971,
+        "torque_after": 23.46808294706776,
+        "capacity_before": 28.19150558153668,
+        "capacity_after": 28.19150558153661,
+        "slip_before": 1.001581040327437e-10,
+        "slip_after": 1.001581040327437e-10
+      },
+      {
+        "time": 8.924307522999197,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25560410717083,
+        "torque_after": 24.01726348820513,
+        "capacity_before": 28.25560410397875,
+        "capacity_after": 28.25560410397883,
+        "slip_before": 1.001581040327437e-10,
+        "slip_after": 1.001581040327437e-10
+      },
+      {
+        "time": 8.938448054796066,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.96112109995016,
+        "torque_after": 23.46548276444969,
+        "capacity_before": 28.18955423544833,
+        "capacity_after": 28.18955423544841,
+        "slip_before": 1.026876361720497e-10,
+        "slip_after": 1.026876361720497e-10
+      },
+      {
+        "time": 8.98093916576332,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25299689567705,
+        "torque_after": 24.01504735854295,
+        "capacity_before": 28.2529968926168,
+        "capacity_after": 28.2529968926168,
+        "slip_before": 1.026876361720497e-10,
+        "slip_after": 1.026876361720497e-10
+      },
+      {
+        "time": 8.995076376358767,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.95840169878959,
+        "torque_after": 23.46159996176195,
+        "capacity_before": 28.18635493996478,
+        "capacity_after": 28.18635493996478,
+        "slip_before": 1.024602624966064e-10,
+        "slip_after": 1.024602624966064e-10
+      },
+      {
+        "time": 9.037549593894713,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25053690216779,
+        "torque_after": 24.0129563638481,
+        "capacity_before": 28.25053689885787,
+        "capacity_after": 28.25053689885764,
+        "slip_before": 1.024602624966064e-10,
+        "slip_after": 1.024602624966064e-10
+      },
+      {
+        "time": 9.051686776974645,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.95792445408033,
+        "torque_after": 23.46101388683858,
+        "capacity_before": 28.18579347560141,
+        "capacity_after": 28.18579347560141,
+        "slip_before": 1.026592144626193e-10,
+        "slip_after": 1.026592144626193e-10
+      },
+      {
+        "time": 9.094058338349669,
+        "locked_after": false,
+        "time_gap": 0.0,
+        "torque_before": 28.25007200851826,
+        "torque_after": 24.01256120428882,
+        "capacity_before": 28.25007200525894,
+        "capacity_after": 28.25007200525894,
+        "slip_before": 1.026592144626193e-10,
+        "slip_after": 1.026592144626193e-10
+      },
+      {
+        "time": 9.108201773530144,
+        "locked_after": true,
+        "time_gap": 0.0,
+        "torque_before": 23.95794470821632,
+        "torque_after": 23.4623290343016,
+        "capacity_before": 28.18581730399352,
+        "capacity_after": 28.18581730399352,
+        "slip_before": 1.011244421533775e-10,
+        "slip_after": 1.011244421533775e-10
+      }
+    ],
+    "dwell_seconds": {
+      "locked": [
+        0.04277777474114153,
+        0.04246344219936127,
+        0.04224637412039378,
+        0.042267813830088485,
+        0.042395872484174646,
+        0.042491110967255,
+        0.042473217535945906,
+        0.04237156137502396
+      ],
+      "sliding": [
+        0.014110695678741791,
+        0.014122687786429111,
+        0.014139881294768841,
+        0.014145759471583474,
+        0.014144679134133753,
+        0.014140531796869027,
+        0.014137210595446703,
+        0.014137183079931503,
+        0.01414343518047545
+      ]
+    },
+    "cycle_frequency_hz": 17.676987675812533,
+    "release_sliding_to_static_ratios": [
+      0.8499999999934885,
+      0.8499999999936741,
+      0.8499999999934941,
+      0.8499999999937078,
+      0.8499999999934635,
+      0.8499999999937402,
+      0.849999999993582,
+      0.8499999999935969,
+      0.849999999993583
+    ],
+    "release_threshold_errors_Nm": [
+      3.070361742629757e-09,
+      3.4249083569193317e-09,
+      3.0987408194960153e-09,
+      2.964419820727926e-09,
+      3.4277611860034085e-09,
+      3.192077713265462e-09,
+      3.0602507194998907e-09,
+      3.3099212259912747e-09,
+      3.259319925064119e-09
+    ]
+  },
+  "reduced_cases": [
+    {
+      "initialization": "equal_speeds",
+      "tolerance": 1e-08,
+      "parameters": {
+        "shaft_stiffness": 15000.0,
+        "shaft_inertia": 0.02,
+        "wheel_inertia": 0.02,
+        "shaft_damping": 34.64101615137755,
+        "radius": 0.2045,
+        "tire_slope": 38605.0,
+        "relaxation_length": 0.5,
+        "road_speed": 12.5,
+        "road_speed_split_rad_s": 0.45,
+        "capacity": 26.0375,
+        "sliding_ratio": 0.85
+      },
+      "state_order": [
+        "shaft_twist_difference",
+        "shaft_speed_difference",
+        "wheel_speed_difference",
+        "tire_deformation_difference"
+      ],
+      "sliding_jacobian": [
+        [
+          0.0,
+          1.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -750000.0,
+          -1732.0508075688774,
+          1732.0508075688774,
+          0.0
+        ],
+        [
+          750000.0,
+          1732.0508075688774,
+          -1732.0508075688774,
+          -789472.25
+        ],
+        [
+          0.0,
+          0.0,
+          0.2045,
+          -25.019992006393608
+        ]
+      ],
+      "eigenvalues": [
+        [
+          -2923.414728609456,
+          0.0
+        ],
+        [
+          -534.2660728481374,
+          0.0
+        ],
+        [
+          -15.720402843277988,
+          277.9895001869438
+        ],
+        [
+          -15.720402843277988,
+          -277.9895001869438
+        ]
+      ],
+      "sliding_equilibrium": [
+        0.002950916666666667,
+        -0.10701494737035577,
+        -0.10701494737035577,
+        0.002803375926132933
+      ],
+      "final_state": [
+        0.002797822336384621,
+        -0.23700471086495017,
+        -0.20038427690833593,
+        0.002368700245317122
+      ],
+      "late_event_count": 14,
+      "late_slip_range": [
+        -0.8112291868791567,
+        6.033368249447335e-15
+      ],
+      "cycle_frequency_hz": 14.212224976609148,
+      "events": [
+        {
+          "time": 0.0009352175184904537,
+          "locked_after": false
+        },
+        {
+          "time": 0.01021415034984027,
+          "locked_after": true
+        },
+        {
+          "time": 0.07403567251127374,
+          "locked_after": false
+        },
+        {
+          "time": 0.08663309212942435,
+          "locked_after": true
+        },
+        {
+          "time": 0.14439763213728762,
+          "locked_after": false
+        },
+        {
+          "time": 0.15699505175543824,
+          "locked_after": true
+        },
+        {
+          "time": 0.21475959176330167,
+          "locked_after": false
+        },
+        {
+          "time": 0.22735701138145228,
+          "locked_after": true
+        },
+        {
+          "time": 0.28512155138931566,
+          "locked_after": false
+        },
+        {
+          "time": 0.29771897100746625,
+          "locked_after": true
+        },
+        {
+          "time": 0.3554835110153297,
+          "locked_after": false
+        },
+        {
+          "time": 0.36808093063348035,
+          "locked_after": true
+        },
+        {
+          "time": 0.4258454706413436,
+          "locked_after": false
+        },
+        {
+          "time": 0.4384428902594942,
+          "locked_after": true
+        },
+        {
+          "time": 0.4962074302673575,
+          "locked_after": false
+        },
+        {
+          "time": 0.5088048498855081,
+          "locked_after": true
+        },
+        {
+          "time": 0.5665693898933716,
+          "locked_after": false
+        },
+        {
+          "time": 0.5791668095115222,
+          "locked_after": true
+        },
+        {
+          "time": 0.6369313495193856,
+          "locked_after": false
+        },
+        {
+          "time": 0.6495287691375362,
+          "locked_after": true
+        },
+        {
+          "time": 0.7072933091453996,
+          "locked_after": false
+        },
+        {
+          "time": 0.7198907287635502,
+          "locked_after": true
+        },
+        {
+          "time": 0.7776552687714134,
+          "locked_after": false
+        },
+        {
+          "time": 0.7902526883895641,
+          "locked_after": true
+        },
+        {
+          "time": 0.8480172283974274,
+          "locked_after": false
+        },
+        {
+          "time": 0.8606146480155781,
+          "locked_after": true
+        },
+        {
+          "time": 0.9183791880234414,
+          "locked_after": false
+        },
+        {
+          "time": 0.9309766076415921,
+          "locked_after": true
+        },
+        {
+          "time": 0.9887411476494553,
+          "locked_after": false
+        }
+      ]
+    },
+    {
+      "initialization": "equal_speeds",
+      "tolerance": 1e-10,
+      "parameters": {
+        "shaft_stiffness": 15000.0,
+        "shaft_inertia": 0.02,
+        "wheel_inertia": 0.02,
+        "shaft_damping": 34.64101615137755,
+        "radius": 0.2045,
+        "tire_slope": 38605.0,
+        "relaxation_length": 0.5,
+        "road_speed": 12.5,
+        "road_speed_split_rad_s": 0.45,
+        "capacity": 26.0375,
+        "sliding_ratio": 0.85
+      },
+      "state_order": [
+        "shaft_twist_difference",
+        "shaft_speed_difference",
+        "wheel_speed_difference",
+        "tire_deformation_difference"
+      ],
+      "sliding_jacobian": [
+        [
+          0.0,
+          1.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -750000.0,
+          -1732.0508075688774,
+          1732.0508075688774,
+          0.0
+        ],
+        [
+          750000.0,
+          1732.0508075688774,
+          -1732.0508075688774,
+          -789472.25
+        ],
+        [
+          0.0,
+          0.0,
+          0.2045,
+          -25.019992006393608
+        ]
+      ],
+      "eigenvalues": [
+        [
+          -2923.414728609456,
+          0.0
+        ],
+        [
+          -534.2660728481374,
+          0.0
+        ],
+        [
+          -15.720402843277988,
+          277.9895001869438
+        ],
+        [
+          -15.720402843277988,
+          -277.9895001869438
+        ]
+      ],
+      "sliding_equilibrium": [
+        0.002950916666666667,
+        -0.10701494737035577,
+        -0.10701494737035577,
+        0.002803375926132933
+      ],
+      "final_state": [
+        0.0027978224385909775,
+        -0.23700522606442928,
+        -0.2003847536761077,
+        0.002368700262547736
+      ],
+      "late_event_count": 14,
+      "late_slip_range": [
+        -0.8112291899788392,
+        3.0357660829594124e-16
+      ],
+      "cycle_frequency_hz": 14.21222493186123,
+      "events": [
+        {
+          "time": 0.0009352175210139308,
+          "locked_after": false
+        },
+        {
+          "time": 0.010214150357438783,
+          "locked_after": true
+        },
+        {
+          "time": 0.07403567251923243,
+          "locked_after": false
+        },
+        {
+          "time": 0.08663309212026289,
+          "locked_after": true
+        },
+        {
+          "time": 0.14439763236678466,
+          "locked_after": false
+        },
+        {
+          "time": 0.1569950519678151,
+          "locked_after": true
+        },
+        {
+          "time": 0.21475959221433674,
+          "locked_after": false
+        },
+        {
+          "time": 0.2273570118153672,
+          "locked_after": true
+        },
+        {
+          "time": 0.2851215520618889,
+          "locked_after": false
+        },
+        {
+          "time": 0.29771897166291933,
+          "locked_after": true
+        },
+        {
+          "time": 0.35548351190944105,
+          "locked_after": false
+        },
+        {
+          "time": 0.3680809315104715,
+          "locked_after": true
+        },
+        {
+          "time": 0.4258454717569932,
+          "locked_after": false
+        },
+        {
+          "time": 0.43844289135802367,
+          "locked_after": true
+        },
+        {
+          "time": 0.4962074316045454,
+          "locked_after": false
+        },
+        {
+          "time": 0.5088048512055758,
+          "locked_after": true
+        },
+        {
+          "time": 0.5665693914520976,
+          "locked_after": false
+        },
+        {
+          "time": 0.5791668110531281,
+          "locked_after": true
+        },
+        {
+          "time": 0.6369313512996498,
+          "locked_after": false
+        },
+        {
+          "time": 0.6495287709006803,
+          "locked_after": true
+        },
+        {
+          "time": 0.7072933111472021,
+          "locked_after": false
+        },
+        {
+          "time": 0.7198907307482325,
+          "locked_after": true
+        },
+        {
+          "time": 0.7776552709947543,
+          "locked_after": false
+        },
+        {
+          "time": 0.7902526905957847,
+          "locked_after": true
+        },
+        {
+          "time": 0.8480172308423065,
+          "locked_after": false
+        },
+        {
+          "time": 0.860614650443337,
+          "locked_after": true
+        },
+        {
+          "time": 0.9183791906898586,
+          "locked_after": false
+        },
+        {
+          "time": 0.9309766102908891,
+          "locked_after": true
+        },
+        {
+          "time": 0.9887411505374107,
+          "locked_after": false
+        }
+      ]
+    },
+    {
+      "initialization": "near_sliding_equilibrium",
+      "tolerance": 1e-08,
+      "parameters": {
+        "shaft_stiffness": 15000.0,
+        "shaft_inertia": 0.02,
+        "wheel_inertia": 0.02,
+        "shaft_damping": 34.64101615137755,
+        "radius": 0.2045,
+        "tire_slope": 38605.0,
+        "relaxation_length": 0.5,
+        "road_speed": 12.5,
+        "road_speed_split_rad_s": 0.45,
+        "capacity": 26.0375,
+        "sliding_ratio": 0.85
+      },
+      "state_order": [
+        "shaft_twist_difference",
+        "shaft_speed_difference",
+        "wheel_speed_difference",
+        "tire_deformation_difference"
+      ],
+      "sliding_jacobian": [
+        [
+          0.0,
+          1.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -750000.0,
+          -1732.0508075688774,
+          1732.0508075688774,
+          0.0
+        ],
+        [
+          750000.0,
+          1732.0508075688774,
+          -1732.0508075688774,
+          -789472.25
+        ],
+        [
+          0.0,
+          0.0,
+          0.2045,
+          -25.019992006393608
+        ]
+      ],
+      "eigenvalues": [
+        [
+          -2923.414728609456,
+          0.0
+        ],
+        [
+          -534.2660728481374,
+          0.0
+        ],
+        [
+          -15.720402843277988,
+          277.9895001869438
+        ],
+        [
+          -15.720402843277988,
+          -277.9895001869438
+        ]
+      ],
+      "sliding_equilibrium": [
+        0.002950916666666667,
+        -0.10701494737035577,
+        -0.10701494737035577,
+        0.002803375926132933
+      ],
+      "final_state": [
+        0.002950916666645825,
+        -0.1070149473800442,
+        -0.10701494737596651,
+        0.0028033759260776498
+      ],
+      "late_event_count": 0,
+      "late_slip_range": [
+        -0.10701511100890007,
+        -0.10701476283047187
+      ],
+      "cycle_frequency_hz": null,
+      "events": []
+    },
+    {
+      "initialization": "near_sliding_equilibrium",
+      "tolerance": 1e-10,
+      "parameters": {
+        "shaft_stiffness": 15000.0,
+        "shaft_inertia": 0.02,
+        "wheel_inertia": 0.02,
+        "shaft_damping": 34.64101615137755,
+        "radius": 0.2045,
+        "tire_slope": 38605.0,
+        "relaxation_length": 0.5,
+        "road_speed": 12.5,
+        "road_speed_split_rad_s": 0.45,
+        "capacity": 26.0375,
+        "sliding_ratio": 0.85
+      },
+      "state_order": [
+        "shaft_twist_difference",
+        "shaft_speed_difference",
+        "wheel_speed_difference",
+        "tire_deformation_difference"
+      ],
+      "sliding_jacobian": [
+        [
+          0.0,
+          1.0,
+          -1.0,
+          0.0
+        ],
+        [
+          -750000.0,
+          -1732.0508075688774,
+          1732.0508075688774,
+          0.0
+        ],
+        [
+          750000.0,
+          1732.0508075688774,
+          -1732.0508075688774,
+          -789472.25
+        ],
+        [
+          0.0,
+          0.0,
+          0.2045,
+          -25.019992006393608
+        ]
+      ],
+      "eigenvalues": [
+        [
+          -2923.414728609456,
+          0.0
+        ],
+        [
+          -534.2660728481374,
+          0.0
+        ],
+        [
+          -15.720402843277988,
+          277.9895001869438
+        ],
+        [
+          -15.720402843277988,
+          -277.9895001869438
+        ]
+      ],
+      "sliding_equilibrium": [
+        0.002950916666666667,
+        -0.10701494737035577,
+        -0.10701494737035577,
+        0.002803375926132933
+      ],
+      "final_state": [
+        0.002950916666645825,
+        -0.10701494738004723,
+        -0.10701494737596913,
+        0.0028033759260776485
+      ],
+      "late_event_count": 0,
+      "late_slip_range": [
+        -0.10701511100890833,
+        -0.10701476283046314
+      ],
+      "cycle_frequency_hz": null,
+      "events": []
+    }
+  ],
+  "modelica_equilibrium_probe": {
+    "cases": [
+      {
+        "tolerance": 1e-06,
+        "wall_s": 3.536954761017114,
+        "final_time_s": 1.0,
+        "late_lock_transitions": 0,
+        "late_slip_range_rad_s": [
+          -0.1105657344046165,
+          -0.1105657343916704
+        ],
+        "late_torque_range_Nm": [
+          22.131875,
+          22.131875
+        ],
+        "max_energy_residual_J": 6.303082500380697e-10,
+        "max_power_residual_W": 8.526512829121202e-13,
+        "min_clutch_loss_W": 2.436302030632949,
+        "csv_sha256": "81ba2f1302c1199f5261ced860ba8d7bd52df1d95ebd2a1db808635293dbef47"
+      },
+      {
+        "tolerance": 1e-07,
+        "wall_s": 3.533240108983591,
+        "final_time_s": 1.0,
+        "late_lock_transitions": 0,
+        "late_slip_range_rad_s": [
+          -0.1105672203572965,
+          -0.1105643378602252
+        ],
+        "late_torque_range_Nm": [
+          22.131875,
+          22.131875
+        ],
+        "max_energy_residual_J": 1.145679107139586e-10,
+        "max_power_residual_W": 1.080024958355352e-12,
+        "min_clutch_loss_W": 2.436352717864858,
+        "csv_sha256": "093eee9f9a4c9dd47675ce4df9e919691aaa3d729e92da2eff71de48c74997c1"
+      }
+    ],
+    "runner_source": "import sys,subprocess,time,json\nfrom pathlib import Path\nrepo=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nsys.path.insert(0,str(repo/'Tests'))\nfrom investigate_differential_friction import tire_fixture,summarize\nout=Path('/home/rhorvath/.cache/vehiclesim-friction-review/equilibrium-probe');out.mkdir(exist_ok=False)\nshaft=(repo/'BobLib/Drivelines/Internal/Halfshaft.mo').read_text().replace('within BobLib.Drivelines.Internal;','').replace('model Halfshaft ', 'model DiagnosticHalfshaft ').replace('end Halfshaft;', 'end DiagnosticHalfshaft;').replace('  compliance.phi_rel = 0;', '  compliance.phi_rel = initialTwist;').replace('  parameter Boolean useWheelFrame', '  parameter Modelica.Units.SI.Angle initialTwist=0 \"Diagnostic initial shaft twist\";\\n  parameter Boolean useWheelFrame')\nreport=[]\nfor tolerance in [1e-6,1e-7]:\n work=out/str(tolerance);work.mkdir()\n source=tire_fixture('reference',.45,tolerance)\n source=source.replace('BobLib.Drivelines.Internal.Halfshaft','DiagnosticHalfshaft').replace('fixInitialSpeed=true','fixInitialSpeed=false, initialTwist=-(34.5/2+0.85*(20+0.35*34.5/2))/15000').replace('right(initialAngularVelocity=12.5/radius)', 'right(initialAngularVelocity=12.5/radius, initialTwist=-(34.5/2-0.85*(20+0.35*34.5/2))/15000)').replace('w(start=12.5/radius, fixed=true)','w(start=12.5/radius, fixed=false)')\n source=source.replace('initial equation\\n', 'initial equation\\n  left.rotor.w=leftWheel.w+1e-4;\\n  right.rotor.w=rightWheel.w-1e-4;\\n  der(leftWheel.w)=0;\\n  der(rightWheel.w)=0;\\n')\n (work/'FrictionRig.mo').write_text(shaft+'\\n'+source)\n (work/'run.mos').write_text(f'''loadModel(Modelica, {{\"4.1.0\"}});\nloadModel(VehicleInterfaces, {{\"2.0.2\"}});\nloadFile(\"{repo}/BobLib/package.mo\");\nloadFile(\"{work}/FrictionRig.mo\");\nsetCommandLineOptions(\"--numProcs=2\");\nsimulate(FrictionRig,stopTime=1,numberOfIntervals=10000,tolerance={tolerance},outputFormat=\"csv\",variableFilter=\"time|diff.*|.*Energy|.*Residual|.*Power|leftFx|rightFx|.*Slip.kappa|.*Wheel.w\",simflags=\"-lv=LOG_STATS\");\ngetErrorString();\n''')\n start=time.monotonic();result=subprocess.run(['omc','run.mos'],cwd=work,capture_output=True,text=True,timeout=120)\n (work/'build.log').write_text(result.stdout+result.stderr)\n if 'The simulation finished successfully' not in result.stdout:\n  print(result.stdout[-5000:]);raise RuntimeError('Modelica probe failed')\n row={'tolerance':tolerance,'wall_s':time.monotonic()-start,**summarize(work/'FrictionRig_res.csv')};report.append(row);print(json.dumps(row),flush=True)\n(out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n",
+    "fixture_source": "\nmodel DiagnosticHalfshaft \"Lumped halfshaft inertia and replaceable torsional compliance\"\n\n  parameter BobLib.Records.VehicleRecord.Drivelines.HalfshaftRecord pHalfshaft \"Shared per-halfshaft inertia, torsional stiffness and damping calibration\" annotation(Dialog(group = \"Calibration\"));\n  parameter Modelica.Units.SI.Angle initialTwist=0 \"Diagnostic initial shaft twist\";\n  parameter Boolean useWheelFrame = false \"Include shaft carrier-motion and reaction transport\" annotation(Dialog(group = \"Architecture\"), choices(checkBox = true), Evaluate = true);\n  parameter Boolean useInboardBrake = false \"Expose the brake rotor flange at the differential-side end of the shaft compliance\" annotation(Dialog(group = \"Architecture\"), choices(checkBox = true), Evaluate = true);\n  parameter Boolean includeRotorEffects = false\n    \"Include gyroscopic and carrier-acceleration effects when mounted\" annotation(Dialog(group = \"Architecture\"), choices(checkBox = true), Evaluate = true);\n  parameter Boolean useMount = false \"Resolve rotor reaction into a housing frame\" annotation(Dialog(group = \"Architecture\"), choices(checkBox = true), Evaluate = true);\n  parameter Modelica.Mechanics.MultiBody.Types.Axis shaftAxis = {0, 1, 0} \"Positive shaft rotation axis resolved in the non-spinning housing frame\" annotation(Dialog(group = \"Operating settings\"), Evaluate = true);\n  parameter Modelica.Units.SI.AngularVelocity initialAngularVelocity = 0 \"Initial shaft angular velocity; enforced when fixInitialSpeed is true\" annotation(Dialog(group = \"Initialization\"));\n  parameter Boolean fixInitialSpeed = false \"Fix shaft speed to initialAngularVelocity during initialization\" annotation(Dialog(group = \"Initialization\"), choices(checkBox = true), Evaluate = true);\n  replaceable model ComplianceModel = Modelica.Mechanics.Rotational.Components.SpringDamper(\n    c = pHalfshaft.stiffness, d = pHalfshaft.damping, stateSelect = StateSelect.never)\n    constrainedby Modelica.Mechanics.Rotational.Interfaces.PartialCompliant\n    \"Torsional compliance law\" annotation(choicesAllMatching = true);\n  Modelica.Mechanics.Rotational.Interfaces.Flange_a flange_a \"Differential side\" annotation(\n    Placement(transformation(extent = {{-110, -10}, {-90, 10}})));\n  Modelica.Mechanics.Rotational.Interfaces.Flange_b flange_b \"Wheel side\" annotation(\n    Placement(transformation(extent = {{90, -10}, {110, 10}})));\n  Modelica.Mechanics.MultiBody.Interfaces.Frame_a mount if useMount or useWheelFrame annotation(\n    Placement(transformation(origin = {0, -60}, extent = {{-16, -16}, {16, 16}}),\n      iconTransformation(origin = {0, -100}, extent = {{-16, -16}, {16, 16}})));\n\n  Modelica.Mechanics.MultiBody.Interfaces.Frame_a wheelFrame if useWheelFrame annotation(\n    Placement(transformation(origin = {100, -60}, extent = {{-10, -10}, {10, 10}}),\n      iconTransformation(origin = {100, -70}, extent = {{-10, -10}, {10, 10}})));\n  Modelica.Mechanics.Rotational.Interfaces.Flange_a brake if useInboardBrake\n    \"Brake rotor at differential-side end of compliance\" annotation(\n    Placement(transformation(origin = {-30, 60}, extent = {{-10, -10}, {10, 10}}),\n      iconTransformation(origin = {0, 100}, extent = {{-10, -10}, {10, 10}})));\n\n  BobLib.Utilities.Mechanics.MultiBody.InboardShaft transport(\n    useSpatialSupports = useMount, inboardAxis = shaftAxis) if useWheelFrame annotation(\n    Placement(visible = useWheelFrame, transformation(origin = {65, -9}, extent = {{-15, -15}, {15, 15}})));\n\n  Modelica.Mechanics.Rotational.Components.Inertia rotor(\n    J = pHalfshaft.inertia, w(\n      start = initialAngularVelocity,\n      fixed = fixInitialSpeed)) if not (useMount and includeRotorEffects) annotation(\n    Placement(\n      visible = not (useMount and includeRotorEffects),\n      transformation(origin = {-60, 0}, extent = {{-15, -15}, {15, 15}})));\n\n  Modelica.Mechanics.MultiBody.Parts.Rotor1D spatialRotor(\n    J = pHalfshaft.inertia, n = shaftAxis, animation = false,\n    w(start = initialAngularVelocity, fixed = fixInitialSpeed)) if useMount and includeRotorEffects annotation(\n    Placement(\n      visible = useMount and includeRotorEffects,\n      transformation(origin = {-60, 0}, extent = {{-15, -15}, {15, 15}})));\n\n  ComplianceModel compliance(phi_rel(start = 0)) annotation(\n    Placement(transformation(origin = {0, 0}, extent = {{-15, -15}, {15, 15}})));\n  output Modelica.Units.SI.Torque tau = compliance.tau \"Wheel-side reaction torque (MSL compliance convention)\";\n\nprotected\n  outer Modelica.Mechanics.MultiBody.World world;\n\ninitial equation\n  assert(pHalfshaft.inertia > 0, \"Halfshaft: inertia must be positive\");\n  assert(not (useWheelFrame and not useMount and world.driveTrainMechanics3D),\n    \"Halfshaft: useWheelFrame with a 3D drivetrain requires useMount\");\n  assert(pHalfshaft.stiffness >= 0 and pHalfshaft.damping >= 0,\n    \"Halfshaft: stiffness and damping must be nonnegative\");\n  compliance.phi_rel = initialTwist;\n\nequation\n  if useMount and not useWheelFrame and not includeRotorEffects then\n    mount.f = zeros(3);\n    mount.t = zeros(3);\n  end if;\n  connect(\n    flange_a,\n    rotor.flange_a) annotation(Line(visible = not (useMount and includeRotorEffects), points = {{-100, 0}, {-75, 0}}));\n  connect(\n    flange_a,\n    spatialRotor.flange_a) annotation(Line(visible = useMount and includeRotorEffects, points = {{-100, 0}, {-75, 0}}));\n  connect(\n    rotor.flange_b,\n    compliance.flange_a) annotation(Line(visible = not (useMount and includeRotorEffects), points = {{-45, 0}, {-15, 0}}));\n  connect(\n    spatialRotor.flange_b,\n    compliance.flange_a) annotation(Line(visible = useMount and includeRotorEffects, points = {{-45, 0}, {-15, 0}}));\n  connect(\n    brake,\n    compliance.flange_a) annotation(Line(visible = useInboardBrake, points = {{-30, 60}, {-30, 0}, {-15, 0}}));\n\n  if useWheelFrame then\n    connect(\n      compliance.flange_b,\n      transport.inboard) annotation(Line(visible = useWheelFrame, points = {{15, 0}, {50, 0}}));\n    connect(\n      transport.outboard,\n      flange_b) annotation(Line(visible = useWheelFrame, points = {{80, 0}, {100, 0}}));\n  else\n    connect(compliance.flange_b, flange_b) annotation(Line(visible = not useWheelFrame, points = {{15, 0}, {100, 0}}));\n  end if;\n  connect(\n    transport.sprungFrame,\n    mount) annotation(Line(visible = useWheelFrame, points = {{50, -15}, {50, -45}, {0, -45}, {0, -60}}, color = {95, 95, 95}));\n  connect(\n    transport.uprightFrame,\n    wheelFrame) annotation(Line(visible = useWheelFrame, points = {{80, -15}, {100, -15}, {100, -60}}, color = {95, 95, 95}));\n  connect(\n    spatialRotor.frame_a,\n    mount) annotation(Line(visible = useMount and includeRotorEffects, points = {{-60, -15}, {-60, -45}, {0, -45}, {0, -60}}, color = {95, 95, 95}));\n  annotation(\n    Diagram(coordinateSystem(extent = {{-100, -60}, {100, 60}}, preserveAspectRatio = true)),\n    Icon(coordinateSystem(preserveAspectRatio = true), graphics = {\n      Rectangle(extent = {{-100, 8}, {-60, -8}}, lineColor = {64, 64, 64}, fillColor = {160, 160, 160}, fillPattern = FillPattern.Solid),\n      Rectangle(extent = {{-60, 32}, {-25, -32}}, lineColor = {64, 64, 64}, fillColor = {192, 192, 192}, fillPattern = FillPattern.Solid),\n      Line(points = {{-25, 0}, {-15, 0}, {-5, 25}, {10, -25}, {25, 25}, {40, -25}, {50, 0}, {100, 0}}),\n      Line(\n        visible = useMount or useWheelFrame,\n        points = {{-42, -32}, {-42, -70}, {0, -70}, {0, -100}},\n        color = {95, 95, 95}),\n      Text(extent = {{-150, 85}, {150, 45}}, textString = \"%name\", lineColor = {0, 0, 255})}),\n    Documentation(info = \"<html><p>Lumped rotational inertia followed by a replaceable compliance law. Both sides of a differential receive the same pHalfshaft record. Initial twist is zero; the assembly decides which shaft speeds require initial equations.</p><p>The optional mount supplies the sprung reaction reference. includeRotorEffects selects Rotor1D carrier/gyroscopic corrections when mounted and requires world.driveTrainMechanics3D. Shaft reaction transport remains active with scalar inertia. This is a torsional model, with ideal carrier-motion and torque-reaction transport when useWheelFrame is enabled; without CV-joint geometry, plunge forces or bending. The inboard brake taps the shaft before compliance; outboard brakes attach at the external wheel hub. Vehicle mass properties already include the locked rotor inertia.</p><h4>Parameter setup</h4><p>Set physical calibration once through <code>pHalfshaft</code>. The axle-level driveline copies this per-half record to both shafts. <code>useInboardBrake</code> exposes the brake rotor port; <code>useWheelFrame</code> adds carrier motion and the upright reaction path; <code>useMount</code> supplies the housing reference and is required with <code>useWheelFrame</code> when world.driveTrainMechanics3D=true. Rotor gyroscopic effects require both <code>useMount</code> and <code>includeRotorEffects</code>. These connector and physics switches select topology before translation. Set <code>initialAngularVelocity</code> with <code>fixInitialSpeed=true</code> to impose the initial speed; otherwise it is only a start guess.</p>\n</html>\"));\nend DiagnosticHalfshaft;\n\nmodel FrictionRig\n  model Differential\n    extends BobLib.Drivelines.Internal.Differential1D;\n  end Differential;\n  inner Modelica.Mechanics.MultiBody.World world;\n  Differential diff;\n  Modelica.Mechanics.Rotational.Sources.ConstantTorque inputTorque(tau_constant=34.5);\n  DiagnosticHalfshaft left(initialAngularVelocity=12.5/radius, fixInitialSpeed=false, initialTwist=-(34.5/2+0.85*(20+0.35*34.5/2))/15000);\n  DiagnosticHalfshaft right(initialAngularVelocity=12.5/radius, initialTwist=-(34.5/2-0.85*(20+0.35*34.5/2))/15000);\n  parameter BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBC_DWBCRecord vehicle(chassis(rearAxle(tire(force(relaxation(sigma_kappa_default=1*0.5)))))) \"Shipped vehicle calibration with diagnostic relaxation scale\";\n  parameter Modelica.Units.SI.Radius radius=vehicle.chassis.rearAxle.tire.wheel.geometry.R0 \"Rolling radius\";\n  Modelica.Mechanics.Rotational.Components.Inertia leftWheel(J=1*vehicle.chassis.rearAxle.tire.wheel.rotation.wheelJ, w(start=12.5/radius, fixed=false), phi(start=0, fixed=true));\n  Modelica.Mechanics.Rotational.Components.Inertia rightWheel(J=1*vehicle.chassis.rearAxle.tire.wheel.rotation.wheelJ, w(start=12.5/radius, fixed=false), phi(start=0, fixed=true));\n  Modelica.Mechanics.Rotational.Sources.Torque leftRoad, rightRoad;\n  BobLib.Chassis.Suspension.Tires.MF52.SlipModel.TransientSlip leftSlip(pSlip=vehicle.chassis.rearAxle.tire.force.relaxation);\n  BobLib.Chassis.Suspension.Tires.MF52.SlipModel.TransientSlip rightSlip(pSlip=vehicle.chassis.rearAxle.tire.force.relaxation);\n  Modelica.Units.SI.Force leftFx, rightFx;\n  Modelica.Units.SI.Power inputPower;\n  Modelica.Units.SI.Power wheelPower;\n  Modelica.Units.SI.Power dissipatedPower;\n  Modelica.Units.SI.Energy storedEnergy;\n  Modelica.Units.SI.Energy suppliedEnergy(start=0, fixed=true);\n  Modelica.Units.SI.Energy dissipatedEnergy(start=0, fixed=true);\n  Modelica.Units.SI.Energy energyResidual;\n  parameter Modelica.Units.SI.Energy initialEnergy(fixed=false) \"Initial stored mechanical energy\";\n  Real powerResidual;\ninitial equation\n  left.rotor.w=leftWheel.w+1e-4;\n  right.rotor.w=rightWheel.w-1e-4;\n  der(leftWheel.w)=0;\n  der(rightWheel.w)=0;\n  initialEnergy = storedEnergy;\nequation\n  connect(inputTorque.flange, diff.shaft_in);\n  connect(diff.shaft_left, left.flange_a);\n  connect(diff.shaft_right, right.flange_a);\n  connect(left.flange_b, leftWheel.flange_a);\n  connect(right.flange_b, rightWheel.flange_a);\n  connect(leftRoad.flange, leftWheel.flange_b);\n  connect(rightRoad.flange, rightWheel.flange_b);\n  leftSlip.Vx = 12.5 - radius*0.45/2;\n  rightSlip.Vx = 12.5 + radius*0.45/2;\n  leftSlip.Vy=0; rightSlip.Vy=0;\n  leftSlip.omega=leftWheel.w; rightSlip.omega=rightWheel.w;\n  leftSlip.R0=radius; rightSlip.R0=radius;\n  leftSlip.Fz=721; rightSlip.Fz=721;\n  leftSlip.gamma=0; rightSlip.gamma=0;\n  (leftFx,,,,,,)=BobLib.Chassis.Suspension.Tires.MF52.Eval(721,0,leftSlip.kappa,0,leftSlip.Vx,vehicle.chassis.rearAxle.tire.force);\n  (rightFx,,,,,,)=BobLib.Chassis.Suspension.Tires.MF52.Eval(721,0,rightSlip.kappa,0,rightSlip.Vx,vehicle.chassis.rearAxle.tire.force);\n  leftRoad.tau=-radius*leftFx;\n  rightRoad.tau=-radius*rightFx;\n  inputPower = diff.T_in*diff.w_in;\n  wheelPower = radius*(leftFx*leftWheel.w + rightFx*rightWheel.w);\n  dissipatedPower = diff.lossPower + left.pHalfshaft.damping*left.compliance.w_rel^2 + right.pHalfshaft.damping*right.compliance.w_rel^2;\n  storedEnergy = (leftWheel.J*leftWheel.w^2 + rightWheel.J*rightWheel.w^2 + left.pHalfshaft.inertia*left.rotor.w^2 + right.pHalfshaft.inertia*right.rotor.w^2 + left.pHalfshaft.stiffness*left.compliance.phi_rel^2 + right.pHalfshaft.stiffness*right.compliance.phi_rel^2)/2;\n  der(suppliedEnergy) = inputPower - wheelPower;\n  der(dissipatedEnergy) = dissipatedPower;\n  energyResidual = storedEnergy - initialEnergy - suppliedEnergy + dissipatedEnergy;\n  powerResidual = inputPower - diff.T_left_drive*diff.w_l - diff.T_right_drive*diff.w_r - diff.lossPower;\n  assert(abs(powerResidual) < 1e-6, \"Differential power balance\");\n  assert(diff.lossPower > -1e-6, \"Differential must dissipate power\");\n  annotation(experiment(StopTime=1, Tolerance=1e-07));\nend FrictionRig;\n",
+    "interpretation": "Same nonlinear reference rig dynamics; only initial shaft twists and speeds change. A 1e-4 rad/s perturbation on each shaft tests return toward sliding. Not a full-vehicle equilibrium validation."
+  },
+  "reference_modelica_rig": [
+    {
+      "tolerance": 1e-06,
+      "cycle_frequency_hz": 14.801737098135215,
+      "late_slip_range": [
+        -0.8135760754132377,
+        1.022613105305936e-10
+      ],
+      "csv_sha256": "cf3b44f7205b40f2709f729d77ac9b9e8a5bda7f022e194bf6e40901096d32f3"
+    },
+    {
+      "tolerance": 1e-07,
+      "cycle_frequency_hz": 14.801683817468303,
+      "late_slip_range": [
+        -0.8135784071270962,
+        1.325872744928347e-11
+      ],
+      "csv_sha256": "7ca0d3a9d12e8976f6cf684cad5c3ee157257cb131e02832bcb48c882b41a4b2"
+    }
+  ]
+}

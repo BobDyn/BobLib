@@ -1,0 +1,324 @@
+[15655] assign ['chassis.rrAxleDW.rightTire.slipModel.R0']
+["chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.s - chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.fixed.s0"]
+
+[15662] assign ['chassis.rrAxleDW.leftTire.slipModel.R0']
+["chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.s - chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.fixed.s0"]
+
+[15789] assign ['der(driveline.differential.clutch.phi_rel)']
+["driveline.differential.clutch.w_rel"]
+
+[15840] assign ['driveline.differential.dw']
+["driveline.leftHalfshaft.rotor.w - driveline.rightHalfshaft.rotor.w"]
+
+[15903] assign ['driveline.rightHalfshaft.compliance.flange_b.phi']
+["chassis.rrAxleDW.rightTire.wheelModel.hubAxis.phi + driveline.rightHalfshaft.transport.articulationAngle"]
+
+[15904] assign ['driveline.rightHalfshaft.compliance.phi_rel']
+["driveline.rightHalfshaft.compliance.flange_b.phi - brakes.end_4.zeroTorque1D.phi"]
+
+[15905] assign ['driveline.rightHalfshaft.compliance.tau_c']
+["driveline.rightHalfshaft.compliance.c * (driveline.rightHalfshaft.compliance.phi_rel - driveline.rightHalfshaft.compliance.phi_rel0)"]
+
+[15906] assign ['driveline.leftHalfshaft.compliance.flange_b.phi']
+["chassis.rrAxleDW.leftTire.wheelModel.hubAxis.phi + driveline.leftHalfshaft.transport.articulationAngle"]
+
+[15907] assign ['driveline.leftHalfshaft.compliance.phi_rel']
+["driveline.leftHalfshaft.compliance.flange_b.phi - brakes.end_3.zeroTorque1D.phi"]
+
+[15908] assign ['driveline.leftHalfshaft.compliance.tau_c']
+["driveline.leftHalfshaft.compliance.c * (driveline.leftHalfshaft.compliance.phi_rel - driveline.leftHalfshaft.compliance.phi_rel0)"]
+
+[17225] assign ['chassis.rrAxleDW.rightTire.slipModel.Vx']
+["chassis.rrAxleDW.rightTire.v_g[1] * chassis.rrAxleDW.rightTire.e_xg[1] + chassis.rrAxleDW.rightTire.v_g[2] * chassis.rrAxleDW.rightTire.e_xg[2] + chassis.rrAxleDW.rightTire.v_g[3] * chassis.rrAxleDW.rightTire.e_xg[3]"]
+
+[17226] assign ['chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff']
+["sqrt(chassis.rrAxleDW.rightTire.slipModel.Vx ^ 2.0 + chassis.rrAxleDW.rightTire.slipModel.pSlip.V_min ^ 2.0)"]
+
+[17227] assign ['chassis.rrAxleDW.rightTire.slipModel.Vy']
+["chassis.rrAxleDW.rightTire.v_g[1] * chassis.rrAxleDW.rightTire.e_yg[1] + chassis.rrAxleDW.rightTire.v_g[2] * chassis.rrAxleDW.rightTire.e_yg[2] + chassis.rrAxleDW.rightTire.v_g[3] * chassis.rrAxleDW.rightTire.e_yg[3]"]
+
+[17233] assign ['der(driveline.rightHalfshaft.compliance.flange_b.phi)']
+["chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w + driveline.rightHalfshaft.transport.articulationSpeed"]
+
+[17234] assign ['driveline.rightHalfshaft.compliance.w_rel']
+["$DER.driveline.rightHalfshaft.compliance.flange_b.phi - driveline.rightHalfshaft.rotor.w"]
+
+[17235] assign ['driveline.rightHalfshaft.compliance.tau_d']
+["driveline.rightHalfshaft.compliance.d * driveline.rightHalfshaft.compliance.w_rel"]
+
+[17241] assign ['driveline.rightHalfshaft.compliance.lossPower']
+["driveline.rightHalfshaft.compliance.tau_d * driveline.rightHalfshaft.compliance.w_rel"]
+
+[17242] assign ['der(driveline.rightHalfshaft.compliance.phi_rel)']
+["driveline.rightHalfshaft.compliance.w_rel"]
+
+[17244] assign ['chassis.rrAxleDW.rightTire.slipModel.omega']
+["chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w + chassis.wheelHub_4.bearingFrame.R.w[2]"]
+
+[17245] assign ['chassis.rrAxleDW.rightTire.slipModel.Vsx']
+["chassis.rrAxleDW.rightTire.slipModel.Vx - chassis.rrAxleDW.rightTire.slipModel.R0 * chassis.rrAxleDW.rightTire.slipModel.omega"]
+
+[17259] assign ['chassis.rrAxleDW.rightTire.slipModel.Fz_eff']
+["max(Fz_RR, 0.001)"]
+
+[17260] assign ['chassis.rrAxleDW.rightTire.slipModel.dfz']
+["(chassis.rrAxleDW.rightTire.slipModel.Fz_eff - chassis.rrAxleDW.rightTire.slipModel.Fz0_scaled) / chassis.rrAxleDW.rightTire.slipModel.Fz0_scaled"]
+
+[17261] assign ['chassis.rrAxleDW.rightTire.slipModel.sigma_kappa']
+["if chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX1 > 0.0 then max(1e-4, chassis.rrAxleDW.rightTire.slipModel.Fz_eff * (chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX1 + chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX2 * chassis.rrAxleDW.rightTire.slipModel.dfz) * exp((-chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX3) * chassis.rrAxleDW.rightTire.slipModel.dfz) * chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS / chassis.rrAxleDW.rightTire.slipModel.Fz0 * chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGKP) else chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_kappa_default"]
+
+[17262] assign ['chassis.rrAxleDW.rightTire.slipModel.kappa_raw']
+["chassis.rrAxleDW.rightTire.slipModel.u / chassis.rrAxleDW.rightTire.slipModel.sigma_kappa"]
+
+[17263] assign ['der(chassis.rrAxleDW.rightTire.slipModel.u)']
+["(-chassis.rrAxleDW.rightTire.slipModel.Vsx) - chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.rightTire.slipModel.kappa_raw"]
+
+[18285] assign ['chassis.rrAxleDW.leftTire.slipModel.omega']
+["chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w + chassis.wheelHub_3.bearingFrame.R.w[2]"]
+
+[18305] assign ['chassis.rrAxleDW.leftTire.slipModel.Fz_eff']
+["max(Fz_RL, 0.001)"]
+
+[18306] assign ['chassis.rrAxleDW.leftTire.slipModel.dfz']
+["(chassis.rrAxleDW.leftTire.slipModel.Fz_eff - chassis.rrAxleDW.leftTire.slipModel.Fz0_scaled) / chassis.rrAxleDW.leftTire.slipModel.Fz0_scaled"]
+
+[18307] assign ['chassis.rrAxleDW.leftTire.slipModel.sigma_kappa']
+["if chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX1 > 0.0 then max(1e-4, chassis.rrAxleDW.leftTire.slipModel.Fz_eff * (chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX1 + chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX2 * chassis.rrAxleDW.leftTire.slipModel.dfz) * exp((-chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX3) * chassis.rrAxleDW.leftTire.slipModel.dfz) * chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS / chassis.rrAxleDW.leftTire.slipModel.Fz0 * chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGKP) else chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_kappa_default"]
+
+[18308] assign ['chassis.rrAxleDW.leftTire.slipModel.kappa_raw']
+["chassis.rrAxleDW.leftTire.slipModel.u / chassis.rrAxleDW.leftTire.slipModel.sigma_kappa"]
+
+[18329] assign ['chassis.rrAxleDW.leftTire.slipModel.Vx']
+["chassis.rrAxleDW.leftTire.v_g[1] * chassis.rrAxleDW.leftTire.e_xg[1] + chassis.rrAxleDW.leftTire.v_g[2] * chassis.rrAxleDW.leftTire.e_xg[2] + chassis.rrAxleDW.leftTire.v_g[3] * chassis.rrAxleDW.leftTire.e_xg[3]"]
+
+[18330] assign ['chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff']
+["sqrt(chassis.rrAxleDW.leftTire.slipModel.Vx ^ 2.0 + chassis.rrAxleDW.leftTire.slipModel.pSlip.V_min ^ 2.0)"]
+
+[18331] assign ['chassis.rrAxleDW.leftTire.slipModel.Vsx']
+["chassis.rrAxleDW.leftTire.slipModel.Vx - chassis.rrAxleDW.leftTire.slipModel.R0 * chassis.rrAxleDW.leftTire.slipModel.omega"]
+
+[18332] assign ['der(chassis.rrAxleDW.leftTire.slipModel.u)']
+["(-chassis.rrAxleDW.leftTire.slipModel.Vsx) - chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.leftTire.slipModel.kappa_raw"]
+
+[18333] assign ['chassis.rrAxleDW.leftTire.slipModel.Vy']
+["chassis.rrAxleDW.leftTire.v_g[1] * chassis.rrAxleDW.leftTire.e_yg[1] + chassis.rrAxleDW.leftTire.v_g[2] * chassis.rrAxleDW.leftTire.e_yg[2] + chassis.rrAxleDW.leftTire.v_g[3] * chassis.rrAxleDW.leftTire.e_yg[3]"]
+
+[18342] assign ['der(driveline.leftHalfshaft.compliance.flange_b.phi)']
+["chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w + driveline.leftHalfshaft.transport.articulationSpeed"]
+
+[18343] assign ['driveline.leftHalfshaft.compliance.w_rel']
+["$DER.driveline.leftHalfshaft.compliance.flange_b.phi - driveline.leftHalfshaft.rotor.w"]
+
+[18344] assign ['driveline.leftHalfshaft.compliance.tau_d']
+["driveline.leftHalfshaft.compliance.d * driveline.leftHalfshaft.compliance.w_rel"]
+
+[18354] torn ['transmission.gear.gear.quadrant3']
+["(-1.0 + transmission.gear.gear.eta_mf1) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf1"]
+
+[18355] torn ['transmission.gear.gear.quadrant4']
+["(-1.0 + 1.0 / transmission.gear.gear.eta_mf2) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf2"]
+
+[18356] torn ['transmission.gear.gear.quadrant2']
+["transmission.gear.gear.tau_bf2 + (-1.0 - (-1.0) / transmission.gear.gear.eta_mf2) * motor.rotor.flange_b.tau"]
+
+[18357] torn ['transmission.gear.gear.quadrant1']
+["transmission.gear.gear.tau_bf1 + (-1.0 + transmission.gear.gear.eta_mf1) * motor.rotor.flange_b.tau"]
+
+[18358] torn ['motor.rotor.a']
+["(motor.motor.tau_act + motor.rotor.flange_b.tau) / motor.rotor.J"]
+
+[18359] torn ['der(driveline.motorSideSpeed)']
+["motor.rotor.a / transmission.gear.gear.ratio"]
+
+[18360] torn ['driveline.diffInputRotor.a']
+["$DER.driveline.motorSideSpeed / driveline.finalDrive.ratio"]
+
+[18361] torn ['transmission.gear.gear.quadrant3_m']
+["(-1.0 + transmission.gear.gear.eta_mf1_0) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf1_0"]
+
+[18362] torn ['transmission.gear.gear.quadrant4_m']
+["(-1.0 + 1.0 / transmission.gear.gear.eta_mf2_0) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf2_0"]
+
+[18363] torn ['transmission.gear.gear.quadrant2_p']
+["transmission.gear.gear.tau_bf2_0 + (-1.0 - (-1.0) / transmission.gear.gear.eta_mf2_0) * motor.rotor.flange_b.tau"]
+
+[18364] torn ['transmission.gear.gear.quadrant1_p']
+["transmission.gear.gear.tau_bf1_0 + (-1.0 + transmission.gear.gear.eta_mf1_0) * motor.rotor.flange_b.tau"]
+
+[18365] torn ['transmission.gear.gear.tau_eta_m']
+["transmission.gear.gear.tau_bf_a_0 - motor.rotor.flange_b.tau"]
+
+[18366] torn ['transmission.gear.gear.tauLossMin_m']
+["if noEvent(transmission.gear.gear.tau_eta_m > 0.0) then transmission.gear.gear.quadrant4_m else transmission.gear.gear.quadrant3_m"]
+
+[18367] torn ['transmission.gear.gear.startBackward']
+["pre(transmission.gear.gear.mode) == 0 and transmission.gear.gear.sa < transmission.gear.gear.tauLossMin_m"]
+
+[18368] torn ['transmission.gear.gear.tau_eta_p']
+["(-motor.rotor.flange_b.tau) - transmission.gear.gear.tau_bf_a_0"]
+
+[18369] torn ['transmission.gear.gear.tauLossMax_p']
+["if noEvent(transmission.gear.gear.tau_eta_p > 0.0) then transmission.gear.gear.quadrant1_p else transmission.gear.gear.quadrant2_p"]
+
+[18370] torn ['transmission.gear.gear.startForward']
+["pre(transmission.gear.gear.mode) == 0 and transmission.gear.gear.sa > transmission.gear.gear.tauLossMax_p"]
+
+[18371] torn ['transmission.gear.gear.locked']
+["not (transmission.gear.gear.ideal or pre(transmission.gear.gear.mode) == 1 or transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == -1 or transmission.gear.gear.startBackward)"]
+
+[18372] torn ['transmission.gear.gear.tau_eta']
+["if transmission.gear.gear.ideal then -motor.rotor.flange_b.tau else if transmission.gear.gear.locked then -motor.rotor.flange_b.tau else if transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == 1 then (-motor.rotor.flange_b.tau) - transmission.gear.gear.tau_bf_a else transmission.gear.gear.tau_bf_a - motor.rotor.flange_b.tau"]
+
+[18373] torn ['transmission.gear.gear.tau_aPos']
+["transmission.gear.gear.tau_eta >= 0.0"]
+
+[18374] torn ['transmission.gear.gear.tauLossMin']
+["if transmission.gear.gear.tau_aPos then transmission.gear.gear.quadrant4 else transmission.gear.gear.quadrant3"]
+
+[18375] torn ['transmission.gear.gear.tauLossMax']
+["if transmission.gear.gear.tau_aPos then transmission.gear.gear.quadrant1 else transmission.gear.gear.quadrant2"]
+
+[18376] torn ['transmission.gear.gear.tauLoss']
+["if transmission.gear.gear.ideal then 0.0 else if transmission.gear.gear.locked then transmission.gear.gear.sa else if transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == 1 then transmission.gear.gear.tauLossMax else transmission.gear.gear.tauLossMin"]
+
+[18377] torn ['driveline.finalDrive.flange_a.tau']
+["(-transmission.gear.gear.ratio) * (motor.rotor.flange_b.tau + transmission.gear.gear.tauLoss)"]
+
+[18378] torn ['driveline.diffInputRotor.flange_a.tau']
+["driveline.finalDrive.ratio * driveline.finalDrive.flange_a.tau"]
+
+[18379] torn ['driveline.differential.T_in']
+["driveline.diffInputRotor.flange_a.tau - driveline.diffInputRotor.J * driveline.diffInputRotor.a"]
+
+[18380] torn ['driveline.differential.lockingFraction']
+["if noEvent(driveline.differential.pDifferential.driveSideTorqueSign * driveline.differential.T_in >= 0.0) then driveline.differential.pDifferential.driveLockingFraction else driveline.differential.pDifferential.coastLockingFraction"]
+
+[18381] torn ['driveline.differential.capacity']
+["driveline.differential.pDifferential.preloadTorque + 0.5 * driveline.differential.lockingFraction * abs(driveline.differential.T_in)"]
+
+[18382] torn ['driveline.differential.clutch.fn']
+["driveline.differential.clutch.fn_max * driveline.differential.capacity"]
+
+[18383] torn ['driveline.differential.clutch.free']
+["driveline.differential.clutch.fn <= 0.0"]
+
+[18384] torn ['driveline.differential.clutch.tau0']
+["driveline.differential.clutch.mu0 * driveline.differential.clutch.cgeo * driveline.differential.clutch.fn"]
+
+[18385] torn ['driveline.differential.clutch.tau0_max']
+["driveline.differential.clutch.peak * driveline.differential.clutch.tau0"]
+
+[18386] torn ['driveline.differential.clutch.startBackward']
+["pre(driveline.differential.clutch.mode) == 0 and (driveline.differential.clutch.sa < (-driveline.differential.clutch.tau0_max) or pre(driveline.differential.clutch.startBackward) and driveline.differential.clutch.sa < (-driveline.differential.clutch.tau0)) or pre(driveline.differential.clutch.mode) == 1 and driveline.differential.clutch.w_rel < (-driveline.differential.clutch.w_small)"]
+
+[18387] torn ['driveline.differential.clutch.startForward']
+["pre(driveline.differential.clutch.mode) == 0 and (driveline.differential.clutch.sa > driveline.differential.clutch.tau0_max or pre(driveline.differential.clutch.startForward) and driveline.differential.clutch.sa > driveline.differential.clutch.tau0) or pre(driveline.differential.clutch.mode) == -1 and driveline.differential.clutch.w_rel > driveline.differential.clutch.w_small"]
+
+[18388] torn ['driveline.differential.locked']
+["not driveline.differential.clutch.free and not (pre(driveline.differential.clutch.mode) == 1 or driveline.differential.clutch.startForward or pre(driveline.differential.clutch.mode) == -1 or driveline.differential.clutch.startBackward)"]
+
+[18389] torn ['driveline.differential.clutch.a_relfric']
+["if driveline.differential.locked then 0.0 else if driveline.differential.clutch.free then driveline.differential.clutch.sa else if driveline.differential.clutch.startForward then driveline.differential.clutch.sa - driveline.differential.clutch.tau0_max else if driveline.differential.clutch.startBackward then driveline.differential.clutch.sa + driveline.differential.clutch.tau0_max else if pre(driveline.differential.clutch.mode) == 1 then driveline.differential.clutch.sa - driveline.differential.clutch.tau0_max else if pre(driveline.differential.clutch.mode) == -1 then driveline.differential.clutch.sa + driveline.differential.clutch.tau0_max else driveline.differential.clutch.sa - /*Real*/(sign(driveline.differential.clutch.w_rel)) * driveline.differential.clutch.tau0_max"]
+
+[18390] torn ['driveline.differential.clutch.table_signs[2]']
+["if driveline.differential.clutch.startForward then 1.0 else if driveline.differential.clutch.startBackward then -1.0 else if pre(driveline.differential.clutch.mode) == 1 then 1.0 else -1.0"]
+
+[18391] torn ['driveline.differential.clutch.table_signs[1]']
+["if driveline.differential.clutch.startForward then 1.0 else if driveline.differential.clutch.startBackward then 1.0 else if pre(driveline.differential.clutch.mode) == 1 then 1.0 else -1.0"]
+
+[18392] torn ['driveline.differential.clutch.mu']
+["driveline.differential.clutch.table_signs[2] * (if driveline.differential.clutch.smoothness == Modelica.Blocks.Types.Smoothness.ConstantSegments then Modelica.Blocks.Tables.Internal.getTable1DValueNoDer(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel) else if driveline.differential.clutch.smoothness == Modelica.Blocks.Types.Smoothness.LinearSegments then Modelica.Blocks.Tables.Internal.getTable1DValueNoDer2(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel) else Modelica.Blocks.Tables.Internal.getTable1DValue(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel))"]
+
+[18393] torn ['driveline.diffLockTorque']
+["if driveline.differential.locked then driveline.differential.clutch.sa else if driveline.differential.clutch.free then 0.0 else driveline.differential.clutch.mu * driveline.differential.clutch.cgeo * driveline.differential.clutch.fn"]
+
+[18394] torn ['driveline.leftHalfshaft.rotor.a']
+["driveline.diffInputRotor.a - 0.5 * driveline.differential.clutch.a_relfric"]
+
+[18395] torn ['driveline.differential.T_left_drive']
+["driveline.leftHalfshaft.rotor.J * driveline.leftHalfshaft.rotor.a - driveline.leftHalfshaft.rotor.flange_b.tau"]
+
+[18396] torn ['driveline.differential.T_right_drive']
+["driveline.differential.T_left_drive - 2.0 * driveline.diffLockTorque"]
+
+[18397] torn ['driveline.rightHalfshaft.rotor.a']
+["(driveline.differential.T_right_drive + driveline.rightHalfshaft.rotor.flange_b.tau) / driveline.rightHalfshaft.rotor.J"]
+
+[18398] torn ['driveline.differential.gearing.shaft_right.tau']
+["(-driveline.diffLockTorque) - driveline.differential.T_right_drive"]
+
+[18399] residual []
+["(-0.5) * driveline.differential.T_in - driveline.differential.gearing.shaft_right.tau"]
+
+[18400] residual []
+["(if transmission.gear.gear.locked then 0.0 else transmission.gear.gear.sa - transmission.gear.gear.tauLoss) - motor.rotor.a"]
+
+[18401] residual []
+["driveline.rightHalfshaft.rotor.a + driveline.leftHalfshaft.rotor.a + (-2.0) * driveline.diffInputRotor.a"]
+
+[18402] tornsystem ['motor.rotor.flange_b.tau', 'driveline.differential.clutch.sa', 'transmission.gear.gear.sa']
+[[18354, 18355, 18356, 18357, 18358, 18359, 18360, 18361, 18362, 18363, 18364, 18365, 18366, 18367, 18368, 18369, 18370, 18371, 18372, 18373, 18374, 18375, 18376, 18377, 18378, 18379, 18380, 18381, 18382, 18383, 18384, 18385, 18386, 18387, 18388, 18389, 18390, 18391, 18392, 18393, 18394, 18395, 18396, 18397, 18398, 18399, 18400, 18401], []]
+
+[18417] assign ['driveline.differential.biasRatio']
+["if noEvent(driveline.differential.pDifferential.driveSideTorqueSign * driveline.differential.T_in >= 0.0) then driveline.differential.pDifferential.driveTorqueBiasRatio else driveline.differential.pDifferential.coastTorqueBiasRatio"]
+
+[18418] assign ['driveline.differential.clutch.lossPower']
+["driveline.diffLockTorque * driveline.differential.clutch.w_rel"]
+
+[18419] assign ['driveline.differential.lossPower']
+["(-driveline.diffLockTorque) * driveline.differential.dw"]
+
+[18420] assign ['driveline.differential.clutch.mode']
+["if driveline.differential.clutch.free then 2 else if (pre(driveline.differential.clutch.mode) == 1 or pre(driveline.differential.clutch.mode) == 2 or driveline.differential.clutch.startForward) and driveline.differential.clutch.w_rel > 0.0 then 1 else if (pre(driveline.differential.clutch.mode) == -1 or pre(driveline.differential.clutch.mode) == 2 or driveline.differential.clutch.startBackward) and driveline.differential.clutch.w_rel < 0.0 then -1 else 0"]
+
+[18421] assign ['der(driveline.differential.clutch.w_rel)']
+["driveline.differential.clutch.a_relfric"]
+
+[18423] assign ['driveline.leftHalfshaft.compliance.lossPower']
+["driveline.leftHalfshaft.compliance.tau_d * driveline.leftHalfshaft.compliance.w_rel"]
+
+[18424] assign ['der(driveline.leftHalfshaft.compliance.phi_rel)']
+["driveline.leftHalfshaft.compliance.w_rel"]
+
+[18486] assign ['chassis.rrAxleDW.rightTire.slipModel.camber_factor']
+["1.0 - chassis.rrAxleDW.rightTire.slipModel.pSlip.PKY3 * abs(chassis.rrAxleDW.rightTire.gamma)"]
+
+[18487] assign ['chassis.rrAxleDW.rightTire.slipModel.sigma_alpha']
+["if chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY1 > 0.0 and chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY2 > 0.0 then max(1e-4, chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY1 * sin(2.0 * atan(chassis.rrAxleDW.rightTire.slipModel.Fz_eff / (chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY2 * chassis.rrAxleDW.rightTire.slipModel.Fz0 * chassis.rrAxleDW.rightTire.slipModel.pSlip.LFZO))) * chassis.rrAxleDW.rightTire.slipModel.camber_factor * chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS * chassis.rrAxleDW.rightTire.slipModel.pSlip.LFZO * chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGAL) else chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_alpha_default"]
+
+[18488] assign ['der(chassis.rrAxleDW.rightTire.slipModel.v)']
+["(-chassis.rrAxleDW.rightTire.slipModel.Vy) - chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.rightTire.slipModel.v / chassis.rrAxleDW.rightTire.slipModel.sigma_alpha"]
+
+[18489] assign ['chassis.rrAxleDW.rightTire.slipModel.alpha_raw']
+["atan2(chassis.rrAxleDW.rightTire.slipModel.v, chassis.rrAxleDW.rightTire.slipModel.sigma_alpha)"]
+
+[18542] assign ['chassis.rrAxleDW.leftTire.slipModel.camber_factor']
+["1.0 - chassis.rrAxleDW.leftTire.slipModel.pSlip.PKY3 * abs(chassis.rrAxleDW.leftTire.gamma)"]
+
+[18543] assign ['chassis.rrAxleDW.leftTire.slipModel.sigma_alpha']
+["if chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY1 > 0.0 and chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY2 > 0.0 then max(1e-4, chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY1 * sin(2.0 * atan(chassis.rrAxleDW.leftTire.slipModel.Fz_eff / (chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY2 * chassis.rrAxleDW.leftTire.slipModel.Fz0 * chassis.rrAxleDW.leftTire.slipModel.pSlip.LFZO))) * chassis.rrAxleDW.leftTire.slipModel.camber_factor * chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS * chassis.rrAxleDW.leftTire.slipModel.pSlip.LFZO * chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGAL) else chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_alpha_default"]
+
+[18544] assign ['der(chassis.rrAxleDW.leftTire.slipModel.v)']
+["(-chassis.rrAxleDW.leftTire.slipModel.Vy) - chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.leftTire.slipModel.v / chassis.rrAxleDW.leftTire.slipModel.sigma_alpha"]
+
+[18545] assign ['chassis.rrAxleDW.leftTire.slipModel.alpha_raw']
+["atan2(chassis.rrAxleDW.leftTire.slipModel.v, chassis.rrAxleDW.leftTire.slipModel.sigma_alpha)"]
+
+[24011] assign ['der(der(driveline.leftHalfshaft.compliance.flange_b.phi))']
+["chassis.rrAxleDW.leftTire.wheelModel.inertia.a + $DER.driveline.leftHalfshaft.transport.articulationSpeed"]
+
+[24012] assign ['driveline.leftHalfshaft.compliance.a_rel']
+["$DER.$DER.driveline.leftHalfshaft.compliance.flange_b.phi - driveline.leftHalfshaft.rotor.a"]
+
+[24013] assign ['der(driveline.leftHalfshaft.compliance.w_rel)']
+["driveline.leftHalfshaft.compliance.a_rel"]
+
+[24015] assign ['der(der(driveline.rightHalfshaft.compliance.flange_b.phi))']
+["chassis.rrAxleDW.rightTire.wheelModel.inertia.a + $DER.driveline.rightHalfshaft.transport.articulationSpeed"]
+
+[24016] assign ['driveline.rightHalfshaft.compliance.a_rel']
+["$DER.$DER.driveline.rightHalfshaft.compliance.flange_b.phi - driveline.rightHalfshaft.rotor.a"]
+
+[24017] assign ['der(driveline.rightHalfshaft.compliance.w_rel)']
+["driveline.rightHalfshaft.compliance.a_rel"]
+

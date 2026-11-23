@@ -1,0 +1,2847 @@
+{
+  "source": "/home/rhorvath/.cache/vehiclesim-friction-review/full-vehicle-scaled/StrengtheningVehicle_info.json",
+  "sha256": "f4b75467a7f30badddee9f47cc8d33dc983739c58d50418e0d7dfaaef4f3d94d",
+  "total_compiler_equation_records": 39446,
+  "states": [
+    "battery.battery.SOC_state",
+    "battery.battery.v_rc",
+    "chassis.cgFreeMotion.phi[1]",
+    "chassis.cgFreeMotion.phi[2]",
+    "chassis.cgFreeMotion.phi[3]",
+    "chassis.cgFreeMotion.phi_d[1]",
+    "chassis.cgFreeMotion.phi_d[2]",
+    "chassis.cgFreeMotion.phi_d[3]",
+    "chassis.cgFreeMotion.r_rel_a[1]",
+    "chassis.cgFreeMotion.r_rel_a[2]",
+    "chassis.cgFreeMotion.r_rel_a[3]",
+    "chassis.cgFreeMotion.v_rel_a[1]",
+    "chassis.cgFreeMotion.v_rel_a[2]",
+    "chassis.cgFreeMotion.v_rel_a[3]",
+    "chassis.frAxleDW.leftTire.slipModel.u",
+    "chassis.frAxleDW.leftTire.slipModel.v",
+    "chassis.frAxleDW.leftTire.wheelModel.hubAxis.phi",
+    "chassis.frAxleDW.leftTire.wheelModel.hubAxis.w",
+    "chassis.frAxleDW.leftWishboneUprightLoop.lowerJoint_i.phi",
+    "chassis.frAxleDW.leftWishboneUprightLoop.lowerJoint_i.w",
+    "chassis.frAxleDW.rightTire.slipModel.u",
+    "chassis.frAxleDW.rightTire.slipModel.v",
+    "chassis.frAxleDW.rightTire.wheelModel.hubAxis.phi",
+    "chassis.frAxleDW.rightTire.wheelModel.hubAxis.w",
+    "chassis.frAxleDW.rightWishboneUprightLoop.lowerJoint_i.phi",
+    "chassis.frAxleDW.rightWishboneUprightLoop.lowerJoint_i.w",
+    "chassis.rrAxleDW.leftTire.slipModel.u",
+    "chassis.rrAxleDW.leftTire.slipModel.v",
+    "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.phi",
+    "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w",
+    "chassis.rrAxleDW.leftWishboneUprightLoop.lowerJoint_i.phi",
+    "chassis.rrAxleDW.leftWishboneUprightLoop.lowerJoint_i.w",
+    "chassis.rrAxleDW.rightTire.slipModel.u",
+    "chassis.rrAxleDW.rightTire.slipModel.v",
+    "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.phi",
+    "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w",
+    "chassis.rrAxleDW.rightWishboneUprightLoop.lowerJoint_i.phi",
+    "chassis.rrAxleDW.rightWishboneUprightLoop.lowerJoint_i.w",
+    "chassis.spaceFrame.torsionalRevolute.phi",
+    "chassis.spaceFrame.torsionalRevolute.w",
+    "driveline.differential.clutch.phi_rel",
+    "driveline.differential.clutch.w_rel",
+    "driveline.leftHalfshaft.transport.articulationAngle",
+    "driveline.rightHalfshaft.transport.articulationAngle",
+    "driver.handwheelRampCmd",
+    "driver.speedPI.I.y",
+    "driver.steadyStateSteerCmd",
+    "driver.steadyStateSteerDemand",
+    "motor.motor.tau_act",
+    "motor.rotor.phi",
+    "motor.rotor.w"
+  ],
+  "equations": [
+    {
+      "eqIndex": 15655,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.R0"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.s",
+        "chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.fixed.s0"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.s - chassis.rrAxleDW.rightTire.wheelModel.prismatic_z.fixed.s0"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 15662,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.R0"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.fixed.s0",
+        "chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.s"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.s - chassis.rrAxleDW.leftTire.wheelModel.prismatic_z.fixed.s0"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 15789,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.differential.clutch.phi_rel)"
+      ],
+      "uses": [
+        "driveline.differential.clutch.w_rel"
+      ],
+      "equation": [
+        "driveline.differential.clutch.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 30,
+          "lineEnd": 30,
+          "colStart": 3,
+          "colEnd": 23
+        }
+      }
+    },
+    {
+      "eqIndex": 15840,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.differential.dw"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.rotor.w",
+        "driveline.rightHalfshaft.rotor.w"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.rotor.w - driveline.rightHalfshaft.rotor.w"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/Differential1D.mo",
+          "lineStart": 31,
+          "lineEnd": 31,
+          "colStart": 3,
+          "colEnd": 36
+        }
+      }
+    },
+    {
+      "eqIndex": 15903,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.flange_b.phi"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.transport.articulationAngle",
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.phi"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.phi + driveline.rightHalfshaft.transport.articulationAngle"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 15904,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.phi_rel"
+      ],
+      "uses": [
+        "brakes.end_4.zeroTorque1D.phi",
+        "driveline.rightHalfshaft.compliance.flange_b.phi"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.flange_b.phi - brakes.end_4.zeroTorque1D.phi"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 15905,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.tau_c"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.compliance.phi_rel0",
+        "driveline.rightHalfshaft.compliance.phi_rel",
+        "driveline.rightHalfshaft.compliance.c"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.c * (driveline.rightHalfshaft.compliance.phi_rel - driveline.rightHalfshaft.compliance.phi_rel0)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 16,
+          "lineEnd": 16,
+          "colStart": 3,
+          "colEnd": 33
+        }
+      }
+    },
+    {
+      "eqIndex": 15906,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.flange_b.phi"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.transport.articulationAngle",
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.phi"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.phi + driveline.leftHalfshaft.transport.articulationAngle"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 15907,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.phi_rel"
+      ],
+      "uses": [
+        "brakes.end_3.zeroTorque1D.phi",
+        "driveline.leftHalfshaft.compliance.flange_b.phi"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.flange_b.phi - brakes.end_3.zeroTorque1D.phi"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 15908,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.tau_c"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.compliance.phi_rel0",
+        "driveline.leftHalfshaft.compliance.phi_rel",
+        "driveline.leftHalfshaft.compliance.c"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.c * (driveline.leftHalfshaft.compliance.phi_rel - driveline.leftHalfshaft.compliance.phi_rel0)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 16,
+          "lineEnd": 16,
+          "colStart": 3,
+          "colEnd": 33
+        }
+      }
+    },
+    {
+      "eqIndex": 17225,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vx"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.v_g[1]",
+        "chassis.rrAxleDW.rightTire.e_xg[3]",
+        "chassis.rrAxleDW.rightTire.e_xg[2]",
+        "chassis.rrAxleDW.rightTire.e_xg[1]",
+        "chassis.rrAxleDW.rightTire.v_g[3]",
+        "chassis.rrAxleDW.rightTire.v_g[2]"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.v_g[1] * chassis.rrAxleDW.rightTire.e_xg[1] + chassis.rrAxleDW.rightTire.v_g[2] * chassis.rrAxleDW.rightTire.e_xg[2] + chassis.rrAxleDW.rightTire.v_g[3] * chassis.rrAxleDW.rightTire.e_xg[3]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/BaseTire.mo",
+          "lineStart": 158,
+          "lineEnd": 158,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 17226,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.V_min",
+        "chassis.rrAxleDW.rightTire.slipModel.Vx"
+      ],
+      "equation": [
+        "sqrt(chassis.rrAxleDW.rightTire.slipModel.Vx ^ 2.0 + chassis.rrAxleDW.rightTire.slipModel.pSlip.V_min ^ 2.0)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 69,
+          "lineEnd": 69,
+          "colStart": 3,
+          "colEnd": 42
+        }
+      }
+    },
+    {
+      "eqIndex": 17227,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vy"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.v_g[1]",
+        "chassis.rrAxleDW.rightTire.e_yg[3]",
+        "chassis.rrAxleDW.rightTire.v_g[3]",
+        "chassis.rrAxleDW.rightTire.e_yg[2]",
+        "chassis.rrAxleDW.rightTire.v_g[2]",
+        "chassis.rrAxleDW.rightTire.e_yg[1]"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.v_g[1] * chassis.rrAxleDW.rightTire.e_yg[1] + chassis.rrAxleDW.rightTire.v_g[2] * chassis.rrAxleDW.rightTire.e_yg[2] + chassis.rrAxleDW.rightTire.v_g[3] * chassis.rrAxleDW.rightTire.e_yg[3]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/BaseTire.mo",
+          "lineStart": 159,
+          "lineEnd": 159,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 17233,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.rightHalfshaft.compliance.flange_b.phi)"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.transport.articulationSpeed",
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w + driveline.rightHalfshaft.transport.articulationSpeed"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 17234,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.w_rel"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.rotor.w",
+        "der(driveline.rightHalfshaft.compliance.flange_b.phi)"
+      ],
+      "equation": [
+        "$DER.driveline.rightHalfshaft.compliance.flange_b.phi - driveline.rightHalfshaft.rotor.w"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 17235,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.tau_d"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.compliance.w_rel",
+        "driveline.rightHalfshaft.compliance.d"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.d * driveline.rightHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 17,
+          "lineEnd": 17,
+          "colStart": 3,
+          "colEnd": 18
+        }
+      }
+    },
+    {
+      "eqIndex": 17241,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.lossPower"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.compliance.w_rel",
+        "driveline.rightHalfshaft.compliance.tau_d"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.tau_d * driveline.rightHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 19,
+          "lineEnd": 19,
+          "colStart": 3,
+          "colEnd": 26
+        }
+      }
+    },
+    {
+      "eqIndex": 17242,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.rightHalfshaft.compliance.phi_rel)"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.compliance.w_rel"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 17244,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.omega"
+      ],
+      "uses": [
+        "chassis.wheelHub_4.bearingFrame.R.w[2]",
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.wheelModel.hubAxis.w + chassis.wheelHub_4.bearingFrame.R.w[2]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/Wheels/PartialWheel.mo",
+          "lineStart": 133,
+          "lineEnd": 134,
+          "colStart": 3,
+          "colEnd": 86
+        }
+      }
+    },
+    {
+      "eqIndex": 17245,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vsx"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.omega",
+        "chassis.rrAxleDW.rightTire.slipModel.R0",
+        "chassis.rrAxleDW.rightTire.slipModel.Vx"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vx - chassis.rrAxleDW.rightTire.slipModel.R0 * chassis.rrAxleDW.rightTire.slipModel.omega"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 65,
+          "lineEnd": 65,
+          "colStart": 3,
+          "colEnd": 24
+        }
+      }
+    },
+    {
+      "eqIndex": 17259,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.Fz_eff"
+      ],
+      "uses": [
+        "Fz_RR"
+      ],
+      "equation": [
+        "max(Fz_RR, 0.001)"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 17260,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.dfz"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.Fz_eff",
+        "chassis.rrAxleDW.rightTire.slipModel.Fz0_scaled"
+      ],
+      "equation": [
+        "(chassis.rrAxleDW.rightTire.slipModel.Fz_eff - chassis.rrAxleDW.rightTire.slipModel.Fz0_scaled) / chassis.rrAxleDW.rightTire.slipModel.Fz0_scaled"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 47,
+          "lineEnd": 47,
+          "colStart": 3,
+          "colEnd": 43
+        }
+      }
+    },
+    {
+      "eqIndex": 17261,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.sigma_kappa"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGKP",
+        "chassis.rrAxleDW.rightTire.slipModel.Fz0",
+        "chassis.rrAxleDW.rightTire.slipModel.Fz_eff",
+        "chassis.rrAxleDW.rightTire.slipModel.dfz",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX3",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX2",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_kappa_default",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX1"
+      ],
+      "equation": [
+        "if chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX1 > 0.0 then max(1e-4, chassis.rrAxleDW.rightTire.slipModel.Fz_eff * (chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX1 + chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX2 * chassis.rrAxleDW.rightTire.slipModel.dfz) * exp((-chassis.rrAxleDW.rightTire.slipModel.pSlip.PTX3) * chassis.rrAxleDW.rightTire.slipModel.dfz) * chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS / chassis.rrAxleDW.rightTire.slipModel.Fz0 * chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGKP) else chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_kappa_default"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 50,
+          "lineEnd": 55,
+          "colStart": 3,
+          "colEnd": 32
+        }
+      }
+    },
+    {
+      "eqIndex": 17262,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.kappa_raw"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.sigma_kappa",
+        "chassis.rrAxleDW.rightTire.slipModel.u"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.slipModel.u / chassis.rrAxleDW.rightTire.slipModel.sigma_kappa"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 76,
+          "lineEnd": 76,
+          "colStart": 3,
+          "colEnd": 30
+        }
+      }
+    },
+    {
+      "eqIndex": 17263,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(chassis.rrAxleDW.rightTire.slipModel.u)"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.kappa_raw",
+        "chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff",
+        "chassis.rrAxleDW.rightTire.slipModel.Vsx"
+      ],
+      "equation": [
+        "(-chassis.rrAxleDW.rightTire.slipModel.Vsx) - chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.rightTire.slipModel.kappa_raw"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 72,
+          "lineEnd": 72,
+          "colStart": 3,
+          "colEnd": 49
+        }
+      }
+    },
+    {
+      "eqIndex": 18285,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.omega"
+      ],
+      "uses": [
+        "chassis.wheelHub_3.bearingFrame.R.w[2]",
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w + chassis.wheelHub_3.bearingFrame.R.w[2]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/Wheels/PartialWheel.mo",
+          "lineStart": 133,
+          "lineEnd": 134,
+          "colStart": 3,
+          "colEnd": 86
+        }
+      }
+    },
+    {
+      "eqIndex": 18305,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.Fz_eff"
+      ],
+      "uses": [
+        "Fz_RL"
+      ],
+      "equation": [
+        "max(Fz_RL, 0.001)"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 18306,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.dfz"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.Fz0_scaled",
+        "chassis.rrAxleDW.leftTire.slipModel.Fz_eff"
+      ],
+      "equation": [
+        "(chassis.rrAxleDW.leftTire.slipModel.Fz_eff - chassis.rrAxleDW.leftTire.slipModel.Fz0_scaled) / chassis.rrAxleDW.leftTire.slipModel.Fz0_scaled"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 47,
+          "lineEnd": 47,
+          "colStart": 3,
+          "colEnd": 43
+        }
+      }
+    },
+    {
+      "eqIndex": 18307,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.sigma_kappa"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGKP",
+        "chassis.rrAxleDW.leftTire.slipModel.Fz0",
+        "chassis.rrAxleDW.leftTire.slipModel.Fz_eff",
+        "chassis.rrAxleDW.leftTire.slipModel.dfz",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX3",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX2",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_kappa_default",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX1"
+      ],
+      "equation": [
+        "if chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX1 > 0.0 then max(1e-4, chassis.rrAxleDW.leftTire.slipModel.Fz_eff * (chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX1 + chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX2 * chassis.rrAxleDW.leftTire.slipModel.dfz) * exp((-chassis.rrAxleDW.leftTire.slipModel.pSlip.PTX3) * chassis.rrAxleDW.leftTire.slipModel.dfz) * chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS / chassis.rrAxleDW.leftTire.slipModel.Fz0 * chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGKP) else chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_kappa_default"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 50,
+          "lineEnd": 55,
+          "colStart": 3,
+          "colEnd": 32
+        }
+      }
+    },
+    {
+      "eqIndex": 18308,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.kappa_raw"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.sigma_kappa",
+        "chassis.rrAxleDW.leftTire.slipModel.u"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.slipModel.u / chassis.rrAxleDW.leftTire.slipModel.sigma_kappa"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 76,
+          "lineEnd": 76,
+          "colStart": 3,
+          "colEnd": 30
+        }
+      }
+    },
+    {
+      "eqIndex": 18329,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.Vx"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.e_xg[2]",
+        "chassis.rrAxleDW.leftTire.e_xg[1]",
+        "chassis.rrAxleDW.leftTire.v_g[3]",
+        "chassis.rrAxleDW.leftTire.v_g[2]",
+        "chassis.rrAxleDW.leftTire.v_g[1]",
+        "chassis.rrAxleDW.leftTire.e_xg[3]"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.v_g[1] * chassis.rrAxleDW.leftTire.e_xg[1] + chassis.rrAxleDW.leftTire.v_g[2] * chassis.rrAxleDW.leftTire.e_xg[2] + chassis.rrAxleDW.leftTire.v_g[3] * chassis.rrAxleDW.leftTire.e_xg[3]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/BaseTire.mo",
+          "lineStart": 158,
+          "lineEnd": 158,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 18330,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.V_min",
+        "chassis.rrAxleDW.leftTire.slipModel.Vx"
+      ],
+      "equation": [
+        "sqrt(chassis.rrAxleDW.leftTire.slipModel.Vx ^ 2.0 + chassis.rrAxleDW.leftTire.slipModel.pSlip.V_min ^ 2.0)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 69,
+          "lineEnd": 69,
+          "colStart": 3,
+          "colEnd": 42
+        }
+      }
+    },
+    {
+      "eqIndex": 18331,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.Vsx"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.omega",
+        "chassis.rrAxleDW.leftTire.slipModel.R0",
+        "chassis.rrAxleDW.leftTire.slipModel.Vx"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.slipModel.Vx - chassis.rrAxleDW.leftTire.slipModel.R0 * chassis.rrAxleDW.leftTire.slipModel.omega"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 65,
+          "lineEnd": 65,
+          "colStart": 3,
+          "colEnd": 24
+        }
+      }
+    },
+    {
+      "eqIndex": 18332,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(chassis.rrAxleDW.leftTire.slipModel.u)"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.kappa_raw",
+        "chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff",
+        "chassis.rrAxleDW.leftTire.slipModel.Vsx"
+      ],
+      "equation": [
+        "(-chassis.rrAxleDW.leftTire.slipModel.Vsx) - chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.leftTire.slipModel.kappa_raw"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 72,
+          "lineEnd": 72,
+          "colStart": 3,
+          "colEnd": 49
+        }
+      }
+    },
+    {
+      "eqIndex": 18333,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.Vy"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.e_yg[3]",
+        "chassis.rrAxleDW.leftTire.v_g[3]",
+        "chassis.rrAxleDW.leftTire.e_yg[2]",
+        "chassis.rrAxleDW.leftTire.v_g[2]",
+        "chassis.rrAxleDW.leftTire.e_yg[1]",
+        "chassis.rrAxleDW.leftTire.v_g[1]"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.v_g[1] * chassis.rrAxleDW.leftTire.e_yg[1] + chassis.rrAxleDW.leftTire.v_g[2] * chassis.rrAxleDW.leftTire.e_yg[2] + chassis.rrAxleDW.leftTire.v_g[3] * chassis.rrAxleDW.leftTire.e_yg[3]"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/BaseTire.mo",
+          "lineStart": 159,
+          "lineEnd": 159,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 18342,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.leftHalfshaft.compliance.flange_b.phi)"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.transport.articulationSpeed",
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.wheelModel.hubAxis.w + driveline.leftHalfshaft.transport.articulationSpeed"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 18343,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.rotor.w",
+        "der(driveline.leftHalfshaft.compliance.flange_b.phi)"
+      ],
+      "equation": [
+        "$DER.driveline.leftHalfshaft.compliance.flange_b.phi - driveline.leftHalfshaft.rotor.w"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 18344,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.tau_d"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.compliance.d",
+        "driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.d * driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 17,
+          "lineEnd": 17,
+          "colStart": 3,
+          "colEnd": 18
+        }
+      }
+    },
+    {
+      "eqIndex": 18354,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant3"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.tau_bf1",
+        "transmission.gear.gear.eta_mf1"
+      ],
+      "equation": [
+        "(-1.0 + transmission.gear.gear.eta_mf1) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf1"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 213,
+          "lineEnd": 213,
+          "colStart": 3,
+          "colEnd": 51
+        }
+      }
+    },
+    {
+      "eqIndex": 18355,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant4"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.tau_bf2",
+        "transmission.gear.gear.eta_mf2"
+      ],
+      "equation": [
+        "(-1.0 + 1.0 / transmission.gear.gear.eta_mf2) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf2"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 212,
+          "lineEnd": 212,
+          "colStart": 3,
+          "colEnd": 53
+        }
+      }
+    },
+    {
+      "eqIndex": 18356,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant2"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf2",
+        "transmission.gear.gear.tau_bf2"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_bf2 + (-1.0 - (-1.0) / transmission.gear.gear.eta_mf2) * motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 211,
+          "lineEnd": 211,
+          "colStart": 3,
+          "colEnd": 53
+        }
+      }
+    },
+    {
+      "eqIndex": 18357,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant1"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf1",
+        "transmission.gear.gear.tau_bf1"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_bf1 + (-1.0 + transmission.gear.gear.eta_mf1) * motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 210,
+          "lineEnd": 210,
+          "colStart": 3,
+          "colEnd": 51
+        }
+      }
+    },
+    {
+      "eqIndex": 18358,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "motor.rotor.a"
+      ],
+      "uses": [
+        "motor.rotor.J",
+        "motor.rotor.flange_b.tau",
+        "motor.motor.tau_act"
+      ],
+      "equation": [
+        "(motor.motor.tau_act + motor.rotor.flange_b.tau) / motor.rotor.J"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Inertia.mo",
+          "lineStart": 23,
+          "lineEnd": 23,
+          "colStart": 3,
+          "colEnd": 36
+        }
+      }
+    },
+    {
+      "eqIndex": 18359,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "der(driveline.motorSideSpeed)"
+      ],
+      "uses": [
+        "transmission.gear.gear.ratio",
+        "motor.rotor.a"
+      ],
+      "equation": [
+        "motor.rotor.a / transmission.gear.gear.ratio"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 183,
+          "lineEnd": 183,
+          "colStart": 3,
+          "colEnd": 22
+        }
+      }
+    },
+    {
+      "eqIndex": 18360,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.diffInputRotor.a"
+      ],
+      "uses": [
+        "der(driveline.motorSideSpeed)",
+        "driveline.finalDrive.ratio"
+      ],
+      "equation": [
+        "$DER.driveline.motorSideSpeed / driveline.finalDrive.ratio"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/IdealGear.mo",
+          "lineStart": 16,
+          "lineEnd": 16,
+          "colStart": 3,
+          "colEnd": 22
+        }
+      }
+    },
+    {
+      "eqIndex": 18361,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant3_m"
+      ],
+      "uses": [
+        "transmission.gear.gear.tau_bf1_0",
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf1_0"
+      ],
+      "equation": [
+        "(-1.0 + transmission.gear.gear.eta_mf1_0) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf1_0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 206,
+          "lineEnd": 206,
+          "colStart": 3,
+          "colEnd": 57
+        }
+      }
+    },
+    {
+      "eqIndex": 18362,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant4_m"
+      ],
+      "uses": [
+        "transmission.gear.gear.tau_bf2_0",
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf2_0"
+      ],
+      "equation": [
+        "(-1.0 + 1.0 / transmission.gear.gear.eta_mf2_0) * motor.rotor.flange_b.tau - transmission.gear.gear.tau_bf2_0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 205,
+          "lineEnd": 205,
+          "colStart": 3,
+          "colEnd": 59
+        }
+      }
+    },
+    {
+      "eqIndex": 18363,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant2_p"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf2_0",
+        "transmission.gear.gear.tau_bf2_0"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_bf2_0 + (-1.0 - (-1.0) / transmission.gear.gear.eta_mf2_0) * motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 200,
+          "lineEnd": 200,
+          "colStart": 3,
+          "colEnd": 59
+        }
+      }
+    },
+    {
+      "eqIndex": 18364,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.quadrant1_p"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.eta_mf1_0",
+        "transmission.gear.gear.tau_bf1_0"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_bf1_0 + (-1.0 + transmission.gear.gear.eta_mf1_0) * motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 199,
+          "lineEnd": 199,
+          "colStart": 3,
+          "colEnd": 57
+        }
+      }
+    },
+    {
+      "eqIndex": 18365,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tau_eta_m"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.tau_bf_a_0"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_bf_a_0 - motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 196,
+          "lineEnd": 196,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 18366,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tauLossMin_m"
+      ],
+      "uses": [
+        "transmission.gear.gear.quadrant3_m",
+        "transmission.gear.gear.quadrant4_m",
+        "transmission.gear.gear.tau_eta_m"
+      ],
+      "equation": [
+        "if noEvent(transmission.gear.gear.tau_eta_m > 0.0) then transmission.gear.gear.quadrant4_m else transmission.gear.gear.quadrant3_m"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 207,
+          "lineEnd": 208,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 18367,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.startBackward"
+      ],
+      "uses": [
+        "$PRE.transmission.gear.gear.mode",
+        "transmission.gear.gear.tauLossMin_m",
+        "transmission.gear.gear.sa"
+      ],
+      "equation": [
+        "pre(transmission.gear.gear.mode) == 0 and transmission.gear.gear.sa < transmission.gear.gear.tauLossMin_m"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 229,
+          "lineEnd": 230,
+          "colStart": 3,
+          "colEnd": 26
+        }
+      }
+    },
+    {
+      "eqIndex": 18368,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tau_eta_p"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.tau_bf_a_0"
+      ],
+      "equation": [
+        "(-motor.rotor.flange_b.tau) - transmission.gear.gear.tau_bf_a_0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 194,
+          "lineEnd": 194,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 18369,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tauLossMax_p"
+      ],
+      "uses": [
+        "transmission.gear.gear.quadrant2_p",
+        "transmission.gear.gear.quadrant1_p",
+        "transmission.gear.gear.tau_eta_p"
+      ],
+      "equation": [
+        "if noEvent(transmission.gear.gear.tau_eta_p > 0.0) then transmission.gear.gear.quadrant1_p else transmission.gear.gear.quadrant2_p"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 201,
+          "lineEnd": 202,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 18370,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.startForward"
+      ],
+      "uses": [
+        "$PRE.transmission.gear.gear.mode",
+        "transmission.gear.gear.tauLossMax_p",
+        "transmission.gear.gear.sa"
+      ],
+      "equation": [
+        "pre(transmission.gear.gear.mode) == 0 and transmission.gear.gear.sa > transmission.gear.gear.tauLossMax_p"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 227,
+          "lineEnd": 228,
+          "colStart": 3,
+          "colEnd": 26
+        }
+      }
+    },
+    {
+      "eqIndex": 18371,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.locked"
+      ],
+      "uses": [
+        "transmission.gear.gear.startBackward",
+        "transmission.gear.gear.startForward",
+        "$PRE.transmission.gear.gear.mode",
+        "transmission.gear.gear.ideal"
+      ],
+      "equation": [
+        "not (transmission.gear.gear.ideal or pre(transmission.gear.gear.mode) == 1 or transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == -1 or transmission.gear.gear.startBackward)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 231,
+          "lineEnd": 232,
+          "colStart": 3,
+          "colEnd": 35
+        }
+      }
+    },
+    {
+      "eqIndex": 18372,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tau_eta"
+      ],
+      "uses": [
+        "transmission.gear.gear.tau_bf_a",
+        "$PRE.transmission.gear.gear.mode",
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.startForward",
+        "transmission.gear.gear.ideal",
+        "transmission.gear.gear.locked"
+      ],
+      "equation": [
+        "if transmission.gear.gear.ideal then -motor.rotor.flange_b.tau else if transmission.gear.gear.locked then -motor.rotor.flange_b.tau else if transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == 1 then (-motor.rotor.flange_b.tau) - transmission.gear.gear.tau_bf_a else transmission.gear.gear.tau_bf_a - motor.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 216,
+          "lineEnd": 218,
+          "colStart": 3,
+          "colEnd": 44
+        }
+      }
+    },
+    {
+      "eqIndex": 18373,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tau_aPos"
+      ],
+      "uses": [
+        "transmission.gear.gear.tau_eta"
+      ],
+      "equation": [
+        "transmission.gear.gear.tau_eta >= 0.0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 221,
+          "lineEnd": 221,
+          "colStart": 3,
+          "colEnd": 28
+        }
+      }
+    },
+    {
+      "eqIndex": 18374,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tauLossMin"
+      ],
+      "uses": [
+        "transmission.gear.gear.quadrant3",
+        "transmission.gear.gear.quadrant4",
+        "transmission.gear.gear.tau_aPos"
+      ],
+      "equation": [
+        "if transmission.gear.gear.tau_aPos then transmission.gear.gear.quadrant4 else transmission.gear.gear.quadrant3"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 224,
+          "lineEnd": 224,
+          "colStart": 3,
+          "colEnd": 59
+        }
+      }
+    },
+    {
+      "eqIndex": 18375,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tauLossMax"
+      ],
+      "uses": [
+        "transmission.gear.gear.quadrant2",
+        "transmission.gear.gear.quadrant1",
+        "transmission.gear.gear.tau_aPos"
+      ],
+      "equation": [
+        "if transmission.gear.gear.tau_aPos then transmission.gear.gear.quadrant1 else transmission.gear.gear.quadrant2"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 223,
+          "lineEnd": 223,
+          "colStart": 3,
+          "colEnd": 59
+        }
+      }
+    },
+    {
+      "eqIndex": 18376,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "transmission.gear.gear.tauLoss"
+      ],
+      "uses": [
+        "transmission.gear.gear.sa",
+        "$PRE.transmission.gear.gear.mode",
+        "transmission.gear.gear.startForward",
+        "transmission.gear.gear.tauLossMin",
+        "transmission.gear.gear.ideal",
+        "transmission.gear.gear.locked",
+        "transmission.gear.gear.tauLossMax"
+      ],
+      "equation": [
+        "if transmission.gear.gear.ideal then 0.0 else if transmission.gear.gear.locked then transmission.gear.gear.sa else if transmission.gear.gear.startForward or pre(transmission.gear.gear.mode) == 1 then transmission.gear.gear.tauLossMax else transmission.gear.gear.tauLossMin"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 238,
+          "lineEnd": 239,
+          "colStart": 3,
+          "colEnd": 76
+        }
+      }
+    },
+    {
+      "eqIndex": 18377,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.finalDrive.flange_a.tau"
+      ],
+      "uses": [
+        "motor.rotor.flange_b.tau",
+        "transmission.gear.gear.ratio",
+        "transmission.gear.gear.tauLoss"
+      ],
+      "equation": [
+        "(-transmission.gear.gear.ratio) * (motor.rotor.flange_b.tau + transmission.gear.gear.tauLoss)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 186,
+          "lineEnd": 186,
+          "colStart": 3,
+          "colEnd": 52
+        }
+      }
+    },
+    {
+      "eqIndex": 18378,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.diffInputRotor.flange_a.tau"
+      ],
+      "uses": [
+        "driveline.finalDrive.flange_a.tau",
+        "driveline.finalDrive.ratio"
+      ],
+      "equation": [
+        "driveline.finalDrive.ratio * driveline.finalDrive.flange_a.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/IdealGear.mo",
+          "lineStart": 17,
+          "lineEnd": 17,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 18379,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.T_in"
+      ],
+      "uses": [
+        "driveline.diffInputRotor.J",
+        "driveline.diffInputRotor.a",
+        "driveline.diffInputRotor.flange_a.tau"
+      ],
+      "equation": [
+        "driveline.diffInputRotor.flange_a.tau - driveline.diffInputRotor.J * driveline.diffInputRotor.a"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Inertia.mo",
+          "lineStart": 23,
+          "lineEnd": 23,
+          "colStart": 3,
+          "colEnd": 36
+        }
+      }
+    },
+    {
+      "eqIndex": 18380,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.lockingFraction"
+      ],
+      "uses": [
+        "driveline.differential.pDifferential.coastLockingFraction",
+        "driveline.differential.T_in",
+        "driveline.differential.pDifferential.driveLockingFraction",
+        "driveline.differential.pDifferential.driveSideTorqueSign"
+      ],
+      "equation": [
+        "if noEvent(driveline.differential.pDifferential.driveSideTorqueSign * driveline.differential.T_in >= 0.0) then driveline.differential.pDifferential.driveLockingFraction else driveline.differential.pDifferential.coastLockingFraction"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/Differential1D.mo",
+          "lineStart": 68,
+          "lineEnd": 69,
+          "colStart": 3,
+          "colEnd": 44
+        }
+      }
+    },
+    {
+      "eqIndex": 18381,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.capacity"
+      ],
+      "uses": [
+        "driveline.differential.T_in",
+        "driveline.differential.lockingFraction",
+        "driveline.differential.pDifferential.preloadTorque"
+      ],
+      "equation": [
+        "driveline.differential.pDifferential.preloadTorque + 0.5 * driveline.differential.lockingFraction * abs(driveline.differential.T_in)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/Differential1D.mo",
+          "lineStart": 72,
+          "lineEnd": 75,
+          "colStart": 3,
+          "colEnd": 55
+        }
+      }
+    },
+    {
+      "eqIndex": 18382,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.fn"
+      ],
+      "uses": [
+        "driveline.differential.clutch.fn_max",
+        "driveline.differential.capacity"
+      ],
+      "equation": [
+        "driveline.differential.clutch.fn_max * driveline.differential.capacity"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 54,
+          "lineEnd": 54,
+          "colStart": 3,
+          "colEnd": 27
+        }
+      }
+    },
+    {
+      "eqIndex": 18383,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.free"
+      ],
+      "uses": [
+        "driveline.differential.clutch.fn"
+      ],
+      "equation": [
+        "driveline.differential.clutch.fn <= 0.0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 55,
+          "lineEnd": 55,
+          "colStart": 3,
+          "colEnd": 17
+        }
+      }
+    },
+    {
+      "eqIndex": 18384,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.tau0"
+      ],
+      "uses": [
+        "driveline.differential.clutch.cgeo",
+        "driveline.differential.clutch.mu0",
+        "driveline.differential.clutch.fn"
+      ],
+      "equation": [
+        "driveline.differential.clutch.mu0 * driveline.differential.clutch.cgeo * driveline.differential.clutch.fn"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 56,
+          "lineEnd": 56,
+          "colStart": 3,
+          "colEnd": 21
+        }
+      }
+    },
+    {
+      "eqIndex": 18385,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.tau0_max"
+      ],
+      "uses": [
+        "driveline.differential.clutch.peak",
+        "driveline.differential.clutch.tau0"
+      ],
+      "equation": [
+        "driveline.differential.clutch.peak * driveline.differential.clutch.tau0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 57,
+          "lineEnd": 57,
+          "colStart": 3,
+          "colEnd": 23
+        }
+      }
+    },
+    {
+      "eqIndex": 18386,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.startBackward"
+      ],
+      "uses": [
+        "driveline.differential.clutch.w_rel",
+        "driveline.differential.clutch.sa",
+        "driveline.differential.clutch.tau0",
+        "driveline.differential.clutch.w_small",
+        "$PRE.driveline.differential.clutch.startBackward",
+        "driveline.differential.clutch.tau0_max",
+        "$PRE.driveline.differential.clutch.mode"
+      ],
+      "equation": [
+        "pre(driveline.differential.clutch.mode) == 0 and (driveline.differential.clutch.sa < (-driveline.differential.clutch.tau0_max) or pre(driveline.differential.clutch.startBackward) and driveline.differential.clutch.sa < (-driveline.differential.clutch.tau0)) or pre(driveline.differential.clutch.mode) == 1 and driveline.differential.clutch.w_rel < (-driveline.differential.clutch.w_small)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialFriction.mo",
+          "lineStart": 50,
+          "lineEnd": 52,
+          "colStart": 3,
+          "colEnd": 58
+        }
+      }
+    },
+    {
+      "eqIndex": 18387,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.startForward"
+      ],
+      "uses": [
+        "driveline.differential.clutch.w_rel",
+        "$PRE.driveline.differential.clutch.startForward",
+        "driveline.differential.clutch.sa",
+        "driveline.differential.clutch.tau0",
+        "driveline.differential.clutch.w_small",
+        "driveline.differential.clutch.tau0_max",
+        "$PRE.driveline.differential.clutch.mode"
+      ],
+      "equation": [
+        "pre(driveline.differential.clutch.mode) == 0 and (driveline.differential.clutch.sa > driveline.differential.clutch.tau0_max or pre(driveline.differential.clutch.startForward) and driveline.differential.clutch.sa > driveline.differential.clutch.tau0) or pre(driveline.differential.clutch.mode) == -1 and driveline.differential.clutch.w_rel > driveline.differential.clutch.w_small"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialFriction.mo",
+          "lineStart": 47,
+          "lineEnd": 49,
+          "colStart": 3,
+          "colEnd": 57
+        }
+      }
+    },
+    {
+      "eqIndex": 18388,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.locked"
+      ],
+      "uses": [
+        "driveline.differential.clutch.startForward",
+        "$PRE.driveline.differential.clutch.mode",
+        "driveline.differential.clutch.free",
+        "driveline.differential.clutch.startBackward"
+      ],
+      "equation": [
+        "not driveline.differential.clutch.free and not (pre(driveline.differential.clutch.mode) == 1 or driveline.differential.clutch.startForward or pre(driveline.differential.clutch.mode) == -1 or driveline.differential.clutch.startBackward)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialFriction.mo",
+          "lineStart": 53,
+          "lineEnd": 54,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 18389,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.a_relfric"
+      ],
+      "uses": [
+        "driveline.differential.clutch.startBackward",
+        "driveline.differential.locked",
+        "driveline.differential.clutch.startForward",
+        "$PRE.driveline.differential.clutch.mode",
+        "driveline.differential.clutch.free",
+        "driveline.differential.clutch.tau0_max",
+        "driveline.differential.clutch.w_rel",
+        "driveline.differential.clutch.sa"
+      ],
+      "equation": [
+        "if driveline.differential.locked then 0.0 else if driveline.differential.clutch.free then driveline.differential.clutch.sa else if driveline.differential.clutch.startForward then driveline.differential.clutch.sa - driveline.differential.clutch.tau0_max else if driveline.differential.clutch.startBackward then driveline.differential.clutch.sa + driveline.differential.clutch.tau0_max else if pre(driveline.differential.clutch.mode) == 1 then driveline.differential.clutch.sa - driveline.differential.clutch.tau0_max else if pre(driveline.differential.clutch.mode) == -1 then driveline.differential.clutch.sa + driveline.differential.clutch.tau0_max else driveline.differential.clutch.sa - /*Real*/(sign(driveline.differential.clutch.w_rel)) * driveline.differential.clutch.tau0_max"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialFriction.mo",
+          "lineStart": 56,
+          "lineEnd": 61,
+          "colStart": 3,
+          "colEnd": 50
+        }
+      }
+    },
+    {
+      "eqIndex": 18390,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.table_signs[2]"
+      ],
+      "uses": [
+        "$PRE.driveline.differential.clutch.mode",
+        "driveline.differential.clutch.startBackward",
+        "driveline.differential.clutch.startForward"
+      ],
+      "equation": [
+        "if driveline.differential.clutch.startForward then 1.0 else if driveline.differential.clutch.startBackward then -1.0 else if pre(driveline.differential.clutch.mode) == 1 then 1.0 else -1.0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 60,
+          "lineEnd": 64,
+          "colStart": 3,
+          "colEnd": 45
+        }
+      }
+    },
+    {
+      "eqIndex": 18391,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.table_signs[1]"
+      ],
+      "uses": [
+        "$PRE.driveline.differential.clutch.mode",
+        "driveline.differential.clutch.startBackward",
+        "driveline.differential.clutch.startForward"
+      ],
+      "equation": [
+        "if driveline.differential.clutch.startForward then 1.0 else if driveline.differential.clutch.startBackward then 1.0 else if pre(driveline.differential.clutch.mode) == 1 then 1.0 else -1.0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 60,
+          "lineEnd": 64,
+          "colStart": 3,
+          "colEnd": 45
+        }
+      }
+    },
+    {
+      "eqIndex": 18392,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.clutch.mu"
+      ],
+      "uses": [
+        "driveline.differential.clutch.tableID",
+        "driveline.differential.clutch.smoothness",
+        "driveline.differential.clutch.table_signs[2]",
+        "driveline.differential.clutch.table_signs[1]",
+        "driveline.differential.clutch.w_rel"
+      ],
+      "equation": [
+        "driveline.differential.clutch.table_signs[2] * (if driveline.differential.clutch.smoothness == Modelica.Blocks.Types.Smoothness.ConstantSegments then Modelica.Blocks.Tables.Internal.getTable1DValueNoDer(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel) else if driveline.differential.clutch.smoothness == Modelica.Blocks.Types.Smoothness.LinearSegments then Modelica.Blocks.Tables.Internal.getTable1DValueNoDer2(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel) else Modelica.Blocks.Tables.Internal.getTable1DValue(driveline.differential.clutch.tableID, 1, driveline.differential.clutch.table_signs[1] * driveline.differential.clutch.w_rel))"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 65,
+          "lineEnd": 68,
+          "colStart": 3,
+          "colEnd": 109
+        }
+      }
+    },
+    {
+      "eqIndex": 18393,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.diffLockTorque"
+      ],
+      "uses": [
+        "driveline.differential.clutch.cgeo",
+        "driveline.differential.locked",
+        "driveline.differential.clutch.sa",
+        "driveline.differential.clutch.free",
+        "driveline.differential.clutch.fn",
+        "driveline.differential.clutch.mu"
+      ],
+      "equation": [
+        "if driveline.differential.locked then driveline.differential.clutch.sa else if driveline.differential.clutch.free then 0.0 else driveline.differential.clutch.mu * driveline.differential.clutch.cgeo * driveline.differential.clutch.fn"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 69,
+          "lineEnd": 69,
+          "colStart": 3,
+          "colEnd": 72
+        }
+      }
+    },
+    {
+      "eqIndex": 18394,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.leftHalfshaft.rotor.a"
+      ],
+      "uses": [
+        "driveline.differential.clutch.a_relfric",
+        "driveline.diffInputRotor.a"
+      ],
+      "equation": [
+        "driveline.diffInputRotor.a - 0.5 * driveline.differential.clutch.a_relfric"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 18395,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.T_left_drive"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.rotor.flange_b.tau",
+        "driveline.leftHalfshaft.rotor.J",
+        "driveline.leftHalfshaft.rotor.a"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.rotor.J * driveline.leftHalfshaft.rotor.a - driveline.leftHalfshaft.rotor.flange_b.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Inertia.mo",
+          "lineStart": 23,
+          "lineEnd": 23,
+          "colStart": 3,
+          "colEnd": 36
+        }
+      }
+    },
+    {
+      "eqIndex": 18396,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.T_right_drive"
+      ],
+      "uses": [
+        "driveline.differential.T_left_drive",
+        "driveline.diffLockTorque"
+      ],
+      "equation": [
+        "driveline.differential.T_left_drive - 2.0 * driveline.diffLockTorque"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 18397,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.rightHalfshaft.rotor.a"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.rotor.J",
+        "driveline.rightHalfshaft.rotor.flange_b.tau",
+        "driveline.differential.T_right_drive"
+      ],
+      "equation": [
+        "(driveline.differential.T_right_drive + driveline.rightHalfshaft.rotor.flange_b.tau) / driveline.rightHalfshaft.rotor.J"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Inertia.mo",
+          "lineStart": 23,
+          "lineEnd": 23,
+          "colStart": 3,
+          "colEnd": 36
+        }
+      }
+    },
+    {
+      "eqIndex": 18398,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "torn",
+      "defines": [
+        "driveline.differential.gearing.shaft_right.tau"
+      ],
+      "uses": [
+        "driveline.differential.T_right_drive",
+        "driveline.diffLockTorque"
+      ],
+      "equation": [
+        "(-driveline.diffLockTorque) - driveline.differential.T_right_drive"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/Flange.mo",
+          "lineStart": 5,
+          "lineEnd": 5,
+          "colStart": 3,
+          "colEnd": 48
+        }
+      }
+    },
+    {
+      "eqIndex": 18399,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "residual",
+      "uses": [
+        "driveline.differential.gearing.shaft_right.tau",
+        "driveline.differential.T_in"
+      ],
+      "equation": [
+        "(-0.5) * driveline.differential.T_in - driveline.differential.gearing.shaft_right.tau"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/OpenDifferential1D.mo",
+          "lineStart": 19,
+          "lineEnd": 19,
+          "colStart": 3,
+          "colEnd": 35
+        }
+      }
+    },
+    {
+      "eqIndex": 18400,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "residual",
+      "uses": [
+        "transmission.gear.gear.locked",
+        "transmission.gear.gear.sa",
+        "motor.rotor.a",
+        "transmission.gear.gear.tauLoss"
+      ],
+      "equation": [
+        "(if transmission.gear.gear.locked then 0.0 else transmission.gear.gear.sa - transmission.gear.gear.tauLoss) - motor.rotor.a"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/LossyGear.mo",
+          "lineStart": 241,
+          "lineEnd": 242,
+          "colStart": 3,
+          "colEnd": 16
+        }
+      }
+    },
+    {
+      "eqIndex": 18401,
+      "parent": 18402,
+      "section": "regular",
+      "tag": "residual",
+      "uses": [
+        "driveline.rightHalfshaft.rotor.a",
+        "driveline.diffInputRotor.a",
+        "driveline.leftHalfshaft.rotor.a"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.rotor.a + driveline.leftHalfshaft.rotor.a + (-2.0) * driveline.diffInputRotor.a"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/OpenDifferential1D.mo",
+          "lineStart": 18,
+          "lineEnd": 18,
+          "colStart": 3,
+          "colEnd": 52
+        }
+      }
+    },
+    {
+      "eqIndex": 18402,
+      "section": "regular",
+      "tag": "tornsystem",
+      "display": "non-linear",
+      "unknowns": 48,
+      "defines": [
+        "motor.rotor.flange_b.tau",
+        "driveline.differential.clutch.sa",
+        "transmission.gear.gear.sa"
+      ],
+      "uses": [],
+      "equation": [
+        [
+          18354,
+          18355,
+          18356,
+          18357,
+          18358,
+          18359,
+          18360,
+          18361,
+          18362,
+          18363,
+          18364,
+          18365,
+          18366,
+          18367,
+          18368,
+          18369,
+          18370,
+          18371,
+          18372,
+          18373,
+          18374,
+          18375,
+          18376,
+          18377,
+          18378,
+          18379,
+          18380,
+          18381,
+          18382,
+          18383,
+          18384,
+          18385,
+          18386,
+          18387,
+          18388,
+          18389,
+          18390,
+          18391,
+          18392,
+          18393,
+          18394,
+          18395,
+          18396,
+          18397,
+          18398,
+          18399,
+          18400,
+          18401
+        ],
+        []
+      ]
+    },
+    {
+      "eqIndex": 18417,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.differential.biasRatio"
+      ],
+      "uses": [
+        "driveline.differential.pDifferential.driveTorqueBiasRatio",
+        "driveline.differential.T_in",
+        "driveline.differential.pDifferential.coastTorqueBiasRatio",
+        "driveline.differential.pDifferential.driveSideTorqueSign"
+      ],
+      "equation": [
+        "if noEvent(driveline.differential.pDifferential.driveSideTorqueSign * driveline.differential.T_in >= 0.0) then driveline.differential.pDifferential.driveTorqueBiasRatio else driveline.differential.pDifferential.coastTorqueBiasRatio"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/Differential1D.mo",
+          "lineStart": 66,
+          "lineEnd": 67,
+          "colStart": 3,
+          "colEnd": 44
+        }
+      }
+    },
+    {
+      "eqIndex": 18418,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.differential.clutch.lossPower"
+      ],
+      "uses": [
+        "driveline.differential.clutch.w_rel",
+        "driveline.diffLockTorque"
+      ],
+      "equation": [
+        "driveline.diffLockTorque * driveline.differential.clutch.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/Clutch.mo",
+          "lineStart": 71,
+          "lineEnd": 71,
+          "colStart": 3,
+          "colEnd": 28
+        }
+      }
+    },
+    {
+      "eqIndex": 18419,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.differential.lossPower"
+      ],
+      "uses": [
+        "driveline.differential.dw",
+        "driveline.diffLockTorque"
+      ],
+      "equation": [
+        "(-driveline.diffLockTorque) * driveline.differential.dw"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Drivelines/Internal/Differential1D.mo",
+          "lineStart": 37,
+          "lineEnd": 37,
+          "colStart": 3,
+          "colEnd": 34
+        }
+      }
+    },
+    {
+      "eqIndex": 18420,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.differential.clutch.mode"
+      ],
+      "uses": [
+        "driveline.differential.clutch.startForward",
+        "$PRE.driveline.differential.clutch.mode",
+        "driveline.differential.clutch.free",
+        "driveline.differential.clutch.startBackward",
+        "driveline.differential.clutch.w_rel"
+      ],
+      "equation": [
+        "if driveline.differential.clutch.free then 2 else if (pre(driveline.differential.clutch.mode) == 1 or pre(driveline.differential.clutch.mode) == 2 or driveline.differential.clutch.startForward) and driveline.differential.clutch.w_rel > 0.0 then 1 else if (pre(driveline.differential.clutch.mode) == -1 or pre(driveline.differential.clutch.mode) == 2 or driveline.differential.clutch.startBackward) and driveline.differential.clutch.w_rel < 0.0 then -1 else 0"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialFriction.mo",
+          "lineStart": 69,
+          "lineEnd": 72,
+          "colStart": 3,
+          "colEnd": 31
+        }
+      }
+    },
+    {
+      "eqIndex": 18421,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.differential.clutch.w_rel)"
+      ],
+      "uses": [
+        "driveline.differential.clutch.a_relfric"
+      ],
+      "equation": [
+        "driveline.differential.clutch.a_relfric"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 31,
+          "lineEnd": 31,
+          "colStart": 3,
+          "colEnd": 21
+        }
+      }
+    },
+    {
+      "eqIndex": 18423,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.lossPower"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.compliance.w_rel",
+        "driveline.leftHalfshaft.compliance.tau_d"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.tau_d * driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Components/SpringDamper.mo",
+          "lineStart": 19,
+          "lineEnd": 19,
+          "colStart": 3,
+          "colEnd": 26
+        }
+      }
+    },
+    {
+      "eqIndex": 18424,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.leftHalfshaft.compliance.phi_rel)"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.w_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 18486,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.camber_factor"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PKY3",
+        "chassis.rrAxleDW.rightTire.gamma"
+      ],
+      "equation": [
+        "1.0 - chassis.rrAxleDW.rightTire.slipModel.pSlip.PKY3 * abs(chassis.rrAxleDW.rightTire.gamma)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 48,
+          "lineEnd": 48,
+          "colStart": 3,
+          "colEnd": 44
+        }
+      }
+    },
+    {
+      "eqIndex": 18487,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.sigma_alpha"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.LFZO",
+        "chassis.rrAxleDW.rightTire.slipModel.Fz0",
+        "chassis.rrAxleDW.rightTire.slipModel.Fz_eff",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_alpha_default",
+        "chassis.rrAxleDW.rightTire.slipModel.camber_factor",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGAL",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY2",
+        "chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY1"
+      ],
+      "equation": [
+        "if chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY1 > 0.0 and chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY2 > 0.0 then max(1e-4, chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY1 * sin(2.0 * atan(chassis.rrAxleDW.rightTire.slipModel.Fz_eff / (chassis.rrAxleDW.rightTire.slipModel.pSlip.PTY2 * chassis.rrAxleDW.rightTire.slipModel.Fz0 * chassis.rrAxleDW.rightTire.slipModel.pSlip.LFZO))) * chassis.rrAxleDW.rightTire.slipModel.camber_factor * chassis.rrAxleDW.rightTire.slipModel.pSlip.UNLOADED_RADIUS * chassis.rrAxleDW.rightTire.slipModel.pSlip.LFZO * chassis.rrAxleDW.rightTire.slipModel.pSlip.LSGAL) else chassis.rrAxleDW.rightTire.slipModel.pSlip.sigma_alpha_default"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 57,
+          "lineEnd": 62,
+          "colStart": 3,
+          "colEnd": 32
+        }
+      }
+    },
+    {
+      "eqIndex": 18488,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(chassis.rrAxleDW.rightTire.slipModel.v)"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff",
+        "chassis.rrAxleDW.rightTire.slipModel.Vy",
+        "chassis.rrAxleDW.rightTire.slipModel.sigma_alpha",
+        "chassis.rrAxleDW.rightTire.slipModel.v"
+      ],
+      "equation": [
+        "(-chassis.rrAxleDW.rightTire.slipModel.Vy) - chassis.rrAxleDW.rightTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.rightTire.slipModel.v / chassis.rrAxleDW.rightTire.slipModel.sigma_alpha"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 73,
+          "lineEnd": 73,
+          "colStart": 3,
+          "colEnd": 48
+        }
+      }
+    },
+    {
+      "eqIndex": 18489,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.rightTire.slipModel.alpha_raw"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.rightTire.slipModel.sigma_alpha",
+        "chassis.rrAxleDW.rightTire.slipModel.v"
+      ],
+      "equation": [
+        "atan2(chassis.rrAxleDW.rightTire.slipModel.v, chassis.rrAxleDW.rightTire.slipModel.sigma_alpha)"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 18542,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.camber_factor"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.gamma",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PKY3"
+      ],
+      "equation": [
+        "1.0 - chassis.rrAxleDW.leftTire.slipModel.pSlip.PKY3 * abs(chassis.rrAxleDW.leftTire.gamma)"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 48,
+          "lineEnd": 48,
+          "colStart": 3,
+          "colEnd": 44
+        }
+      }
+    },
+    {
+      "eqIndex": 18543,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.sigma_alpha"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.LFZO",
+        "chassis.rrAxleDW.leftTire.slipModel.Fz0",
+        "chassis.rrAxleDW.leftTire.slipModel.Fz_eff",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_alpha_default",
+        "chassis.rrAxleDW.leftTire.slipModel.camber_factor",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGAL",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY2",
+        "chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY1"
+      ],
+      "equation": [
+        "if chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY1 > 0.0 and chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY2 > 0.0 then max(1e-4, chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY1 * sin(2.0 * atan(chassis.rrAxleDW.leftTire.slipModel.Fz_eff / (chassis.rrAxleDW.leftTire.slipModel.pSlip.PTY2 * chassis.rrAxleDW.leftTire.slipModel.Fz0 * chassis.rrAxleDW.leftTire.slipModel.pSlip.LFZO))) * chassis.rrAxleDW.leftTire.slipModel.camber_factor * chassis.rrAxleDW.leftTire.slipModel.pSlip.UNLOADED_RADIUS * chassis.rrAxleDW.leftTire.slipModel.pSlip.LFZO * chassis.rrAxleDW.leftTire.slipModel.pSlip.LSGAL) else chassis.rrAxleDW.leftTire.slipModel.pSlip.sigma_alpha_default"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 57,
+          "lineEnd": 62,
+          "colStart": 3,
+          "colEnd": 32
+        }
+      }
+    },
+    {
+      "eqIndex": 18544,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(chassis.rrAxleDW.leftTire.slipModel.v)"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.sigma_alpha",
+        "chassis.rrAxleDW.leftTire.slipModel.v",
+        "chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff",
+        "chassis.rrAxleDW.leftTire.slipModel.Vy"
+      ],
+      "equation": [
+        "(-chassis.rrAxleDW.leftTire.slipModel.Vy) - chassis.rrAxleDW.leftTire.slipModel.Vx_abs_eff * chassis.rrAxleDW.leftTire.slipModel.v / chassis.rrAxleDW.leftTire.slipModel.sigma_alpha"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Chassis/Suspension/Tires/MF52/SlipModel/TransientSlip.mo",
+          "lineStart": 73,
+          "lineEnd": 73,
+          "colStart": 3,
+          "colEnd": 48
+        }
+      }
+    },
+    {
+      "eqIndex": 18545,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "chassis.rrAxleDW.leftTire.slipModel.alpha_raw"
+      ],
+      "uses": [
+        "chassis.rrAxleDW.leftTire.slipModel.sigma_alpha",
+        "chassis.rrAxleDW.leftTire.slipModel.v"
+      ],
+      "equation": [
+        "atan2(chassis.rrAxleDW.leftTire.slipModel.v, chassis.rrAxleDW.leftTire.slipModel.sigma_alpha)"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 24011,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(der(driveline.leftHalfshaft.compliance.flange_b.phi))"
+      ],
+      "uses": [
+        "der(driveline.leftHalfshaft.transport.articulationSpeed)",
+        "chassis.rrAxleDW.leftTire.wheelModel.inertia.a"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.leftTire.wheelModel.inertia.a + $DER.driveline.leftHalfshaft.transport.articulationSpeed"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 24012,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.leftHalfshaft.compliance.a_rel"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.rotor.a",
+        "der(der(driveline.leftHalfshaft.compliance.flange_b.phi))"
+      ],
+      "equation": [
+        "$DER.$DER.driveline.leftHalfshaft.compliance.flange_b.phi - driveline.leftHalfshaft.rotor.a"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 24013,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.leftHalfshaft.compliance.w_rel)"
+      ],
+      "uses": [
+        "driveline.leftHalfshaft.compliance.a_rel"
+      ],
+      "equation": [
+        "driveline.leftHalfshaft.compliance.a_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    },
+    {
+      "eqIndex": 24015,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(der(driveline.rightHalfshaft.compliance.flange_b.phi))"
+      ],
+      "uses": [
+        "der(driveline.rightHalfshaft.transport.articulationSpeed)",
+        "chassis.rrAxleDW.rightTire.wheelModel.inertia.a"
+      ],
+      "equation": [
+        "chassis.rrAxleDW.rightTire.wheelModel.inertia.a + $DER.driveline.rightHalfshaft.transport.articulationSpeed"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.cache/vehiclesim-friction-review/candidate-source/BobLib/Utilities/Mechanics/MultiBody/InboardShaft.mo",
+          "lineStart": 58,
+          "lineEnd": 58,
+          "colStart": 3,
+          "colEnd": 47
+        }
+      }
+    },
+    {
+      "eqIndex": 24016,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "driveline.rightHalfshaft.compliance.a_rel"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.rotor.a",
+        "der(der(driveline.rightHalfshaft.compliance.flange_b.phi))"
+      ],
+      "equation": [
+        "$DER.$DER.driveline.rightHalfshaft.compliance.flange_b.phi - driveline.rightHalfshaft.rotor.a"
+      ],
+      "source": {
+        "info": {
+          "file": "/home/rhorvath/.openmodelica/libraries/Modelica 4.1.0+maint.om/Mechanics/Rotational/Interfaces/PartialCompliantWithRelativeStates.mo",
+          "lineStart": 29,
+          "lineEnd": 29,
+          "colStart": 3,
+          "colEnd": 40
+        }
+      }
+    },
+    {
+      "eqIndex": 24017,
+      "section": "regular",
+      "tag": "assign",
+      "defines": [
+        "der(driveline.rightHalfshaft.compliance.w_rel)"
+      ],
+      "uses": [
+        "driveline.rightHalfshaft.compliance.a_rel"
+      ],
+      "equation": [
+        "driveline.rightHalfshaft.compliance.a_rel"
+      ],
+      "source": {
+        "info": {
+          "file": "",
+          "lineStart": 0,
+          "lineEnd": 0,
+          "colStart": 0,
+          "colEnd": 0
+        }
+      }
+    }
+  ],
+  "note": "Compiler records include initialization, parameter and Jacobian equations; their count is not a physical DOF count."
+}

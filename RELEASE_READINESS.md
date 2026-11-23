@@ -318,3 +318,97 @@ passing. The correction is pushed to BobLib drafts #69 and #70; Python CI passes
 and the longer Modelica jobs are pending as of this checkpoint. BobSim drafts
 #165/#166 still fail baseline provenance and require reviewed regeneration of
 the affected standard-workflow reports; their baseline hashes were not changed.
+
+### Equation-level diagnosis: coexisting sliding and stick/slip behavior
+
+The compiled full-MBD diagnostic has 51 selected continuous states and 39,446
+compiler equation records (including initialization, parameter, alias and
+Jacobian records; this is not a physical DOF count). Its drivetrain friction
+block has 48 unknowns before tearing and three iteration variables: motor
+reaction torque, clutch friction path parameter, and transmission friction path
+parameter. The exact block, rear tire relaxation equations, source locations
+and full state list are in `Tests/review_results/friction_compiler_equations.json`;
+the readable counterpart is `friction_compiler_equations.txt`. The complete
+compiler file remains at
+`~/.cache/vehiclesim-friction-review/full-vehicle-scaled/StrengtheningVehicle_info.json`.
+Its SHA256 is retained with the extraction.
+
+The 17.5 m/s strengthening diagnostic releases at the static torque boundary
+to within 3.5e-9 Nm in the last half-second. Each release changes torque from
+about 28.25 to 24.01 Nm, exactly the retained 0.85 sliding/static ratio, while
+capacity is unchanged across that event. Slip lasts 14.14 ms on average; locking
+lasts 42.44 ms. The cycle frequency is 17.677 Hz. These finite dwells distinguish
+the observed cycle from numerical zero-crossing chatter. This trace alone is
+not a convergence study of the full vehicle.
+
+An independent reduction isolates the antisymmetric shaft/wheel/tire mode.
+Let q be left-minus-right shaft twist (shaft angle minus wheel angle), s the
+shaft-speed difference, w the wheel-speed difference, and u the longitudinal
+tire-deformation difference. With equal frozen loads and a linear tire-force
+slope K, the equations are:
+
+```text
+q_dot       = s - w
+Js * s_dot  = -k*q - d*(s-w) + 2*T
+Jw * w_dot  =  k*q + d*(s-w) - R*K*u/sigma
+u_dot       = R*w - deltaV - sqrt(V^2 + Vmin^2)*u/sigma
+sliding: T  = -sign(s)*0.85*C
+locked: s   = 0, T = (k*q - d*w)/2, |T| <= C
+```
+
+This reduction uses the existing isolation-rig calibration: Js=Jw=0.02 kg m2,
+k=15000 Nm/rad, d=34.641 Nm s/rad, R=0.2045 m, sigma=0.5 m, V=12.5 m/s,
+Vmin=0.5 m/s, deltaV=-R*0.45 rad/s and C=26.0375 Nm. K=38605 N per unit
+slip is the previously measured local longitudinal slope at 721 N. Equal
+loads, a frozen linear tire slope and omission of lateral/body/common-mode
+dynamics are explicit approximations; this is not a full-vehicle linearization.
+
+The sliding-mode eigenvalues are approximately -2923.41, -534.27, and
+-15.72 +/- 277.99i per second: its local sliding equilibrium is stable.
+Nevertheless, a start with equal shaft speeds and zero shaft twists produces
+a 14.2122 Hz limit cycle, with peak differential slip magnitude 0.81123 rad/s.
+The original nonlinear Modelica rig gives 14.8017 Hz and 0.81358 rad/s. Thus the
+reduction agrees within about 4% in frequency and 0.3% in amplitude. Changing
+the independent integrator tolerance from 1e-8 to 1e-10 changes frequency by
+less than 5e-8 Hz. The reduced system instead returns to steady sliding when
+started near its sliding equilibrium, with no lock events.
+
+The nonlinear Modelica rig confirms the initial-condition dependence without
+changing its differential law, damping, inertia, tire calibration, road speeds
+or input torque. A diagnostic copy of Halfshaft permits initial twist instead
+of forcing zero twist. The initial twists carry the equilibrium output torques;
+wheel speeds are solved from zero initial wheel acceleration, with each shaft
+perturbed by +/-1e-4 rad/s relative to its wheel. At both 1e-6 and 1e-7 tolerances
+the rig returns to steady sliding near -0.110566 rad/s with no late lock events.
+Maximum mechanical-energy residual is below 6.4e-10 J and maximum differential
+power residual below 1.1e-12 W. The existing unloaded-start runs still oscillate.
+The fixture and reproduction script are retained in
+`Tests/review_results/friction_equation_analysis.json`.
+
+This establishes coexisting steady sliding and persistent stick/slip behavior
+in the reference isolation model. The finite breakaway drop and tire relaxation
+are sufficient to explain the cycle without a vehicle controller or a full-MBD
+algebraic solver. It does not establish that real hardware follows this cycle,
+or that a loaded sliding state is reachable by a particular vehicle maneuver.
+The full-vehicle strengthening case has a different operating point and curve;
+its 17.677 Hz frequency is not the reduction's 14.2122 Hz validation target.
+
+The next formulation work must explicitly define speed-consistent, loaded
+initialization and approach history, and investigate attraction to the sliding
+branch in the full vehicle. Forcing every run onto that branch would hide
+hysteresis; averaging the limit cycle or changing the friction ratio would not
+resolve physical fidelity. No production equations or calibration changed in
+this investigation.
+
+Reproduce the compiler extraction, trace diagnostics and four reduced checks
+with NumPy/SciPy available:
+
+```sh
+python Tests/investigate_friction_equations.py \
+  --info ~/.cache/vehiclesim-friction-review/full-vehicle-scaled/StrengtheningVehicle_info.json \
+  --trace ~/.cache/vehiclesim-friction-review/remaining-strengthening-cases/v17.5-ay2/result.csv \
+  --output ~/.cache/vehiclesim-friction-review/equation-analysis-repeat
+```
+
+The native loaded-initialization probe is separately recorded in the review JSON;
+it is not run by this extraction command. Ruff and whitespace checks pass.
