@@ -188,6 +188,29 @@ getErrorString();
                 print(json.dumps(case), flush=True)
 
 
+def loaded_tire_fixture(tolerance: float) -> str:
+    """Reference tire rig near loaded sliding equilibrium, with a small disturbance.
+
+    Only initial conditions differ from tire_fixture('reference', 0.45, ...).
+    Initial twist follows MSL's wheel-minus-differential angle convention.
+    """
+    source = tire_fixture('reference', 0.45, tolerance)
+    source = source.replace(
+        'fixInitialSpeed=true',
+        'fixInitialSpeed=false, initialTwist=-(34.5/2+0.85*(20+0.35*34.5/2))/15000')
+    source = source.replace(
+        'right(initialAngularVelocity=12.5/radius)',
+        'right(initialAngularVelocity=12.5/radius, initialTwist=-(34.5/2-0.85*(20+0.35*34.5/2))/15000)')
+    source = source.replace('w(start=12.5/radius, fixed=true)',
+                            'w(start=12.5/radius, fixed=false)')
+    return source.replace('initial equation\n', '''initial equation
+  left.rotor.w=leftWheel.w+1e-4;
+  right.rotor.w=rightWheel.w-1e-4;
+  der(leftWheel.w)=0;
+  der(rightWheel.w)=0;
+''')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)

@@ -9,6 +9,7 @@ model Halfshaft "Lumped halfshaft inertia and replaceable torsional compliance"
   parameter Boolean useMount = false "Resolve rotor reaction into a housing frame" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
   parameter Modelica.Mechanics.MultiBody.Types.Axis shaftAxis = {0, 1, 0} "Positive shaft rotation axis resolved in the non-spinning housing frame" annotation(Dialog(group = "Operating settings"), Evaluate = true);
   parameter Modelica.Units.SI.AngularVelocity initialAngularVelocity = 0 "Initial shaft angular velocity; enforced when fixInitialSpeed is true" annotation(Dialog(group = "Initialization"));
+  parameter Modelica.Units.SI.Angle initialTwist = 0 "Initial compliance angle, wheel side minus differential side; negative for positive elastic drive torque" annotation(Dialog(group = "Initialization"));
   parameter Boolean fixInitialSpeed = false "Fix shaft speed to initialAngularVelocity during initialization" annotation(Dialog(group = "Initialization"), choices(checkBox = true), Evaluate = true);
   replaceable model ComplianceModel = Modelica.Mechanics.Rotational.Components.SpringDamper(
     c = pHalfshaft.stiffness, d = pHalfshaft.damping, stateSelect = StateSelect.never)
@@ -49,7 +50,7 @@ model Halfshaft "Lumped halfshaft inertia and replaceable torsional compliance"
       visible = useMount and includeRotorEffects,
       transformation(origin = {-60, 0}, extent = {{-15, -15}, {15, 15}})));
 
-  ComplianceModel compliance(phi_rel(start = 0)) annotation(
+  ComplianceModel compliance(phi_rel(start = initialTwist)) annotation(
     Placement(transformation(origin = {0, 0}, extent = {{-15, -15}, {15, 15}})));
   output Modelica.Units.SI.Torque tau = compliance.tau "Wheel-side reaction torque (MSL compliance convention)";
 
@@ -62,7 +63,7 @@ initial equation
     "Halfshaft: useWheelFrame with a 3D drivetrain requires useMount");
   assert(pHalfshaft.stiffness >= 0 and pHalfshaft.damping >= 0,
     "Halfshaft: stiffness and damping must be nonnegative");
-  compliance.phi_rel = 0;
+  compliance.phi_rel = initialTwist;
 
 equation
   if useMount and not useWheelFrame and not includeRotorEffects then
@@ -115,6 +116,6 @@ equation
         points = {{-42, -32}, {-42, -70}, {0, -70}, {0, -100}},
         color = {95, 95, 95}),
       Text(extent = {{-150, 85}, {150, 45}}, textString = "%name", lineColor = {0, 0, 255})}),
-    Documentation(info = "<html><p>Lumped rotational inertia followed by a replaceable compliance law. Both sides of a differential receive the same pHalfshaft record. Initial twist is zero; the assembly decides which shaft speeds require initial equations.</p><p>The optional mount supplies the sprung reaction reference. includeRotorEffects selects Rotor1D carrier/gyroscopic corrections when mounted and requires world.driveTrainMechanics3D. Shaft reaction transport remains active with scalar inertia. This is a torsional model, with ideal carrier-motion and torque-reaction transport when useWheelFrame is enabled; without CV-joint geometry, plunge forces or bending. The inboard brake taps the shaft before compliance; outboard brakes attach at the external wheel hub. Vehicle mass properties already include the locked rotor inertia.</p><h4>Parameter setup</h4><p>Set physical calibration once through <code>pHalfshaft</code>. The axle-level driveline copies this per-half record to both shafts. <code>useInboardBrake</code> exposes the brake rotor port; <code>useWheelFrame</code> adds carrier motion and the upright reaction path; <code>useMount</code> supplies the housing reference and is required with <code>useWheelFrame</code> when world.driveTrainMechanics3D=true. Rotor gyroscopic effects require both <code>useMount</code> and <code>includeRotorEffects</code>. These connector and physics switches select topology before translation. Set <code>initialAngularVelocity</code> with <code>fixInitialSpeed=true</code> to impose the initial speed; otherwise it is only a start guess.</p>
+    Documentation(info = "<html><p>Lumped rotational inertia followed by a replaceable compliance law. Both sides of a differential receive the same pHalfshaft record. Initial twist defaults to zero; initialTwist permits a loaded shaft state without changing the compliance law. Its sign follows the MSL convention, wheel-side angle minus differential-side angle. The assembly must supply consistent wheel/shaft speeds, tire states and drive torque; setting twist alone does not establish vehicle equilibrium. The assembly decides which shaft speeds require initial equations.</p><p>The optional mount supplies the sprung reaction reference. includeRotorEffects selects Rotor1D carrier/gyroscopic corrections when mounted and requires world.driveTrainMechanics3D. Shaft reaction transport remains active with scalar inertia. This is a torsional model, with ideal carrier-motion and torque-reaction transport when useWheelFrame is enabled; without CV-joint geometry, plunge forces or bending. The inboard brake taps the shaft before compliance; outboard brakes attach at the external wheel hub. Vehicle mass properties already include the locked rotor inertia.</p><h4>Parameter setup</h4><p>Set physical calibration once through <code>pHalfshaft</code>. The axle-level driveline copies this per-half record to both shafts. <code>useInboardBrake</code> exposes the brake rotor port; <code>useWheelFrame</code> adds carrier motion and the upright reaction path; <code>useMount</code> supplies the housing reference and is required with <code>useWheelFrame</code> when world.driveTrainMechanics3D=true. Rotor gyroscopic effects require both <code>useMount</code> and <code>includeRotorEffects</code>. These connector and physics switches select topology before translation. Set <code>initialAngularVelocity</code> with <code>fixInitialSpeed=true</code> to impose the initial speed; otherwise it is only a start guess.</p>
 </html>"));
 end Halfshaft;

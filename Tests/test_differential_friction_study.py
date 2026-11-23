@@ -24,3 +24,19 @@ def test_friction_rig_energy_and_limiting_behavior(tmp_path, curve, rig):
         # The candidate must preserve actual static locking under unequal loads.
         assert result['late_slip_range_rad_s'] == pytest.approx([0, 0], abs=1e-8)
         assert min(result['late_torque_range_Nm']) > 10
+
+
+@pytest.mark.parametrize('tolerance', [1e-6, 1e-7])
+def test_loaded_halfshafts_return_to_sliding_without_changing_friction(tmp_path, tolerance):
+    from investigate_differential_friction import loaded_tire_fixture
+
+    model = tmp_path / 'FrictionRig.mo'
+    model.write_text(loaded_tire_fixture(tolerance))
+    run_model(tmp_path, f'loadFile("{model}"); simulate(FrictionRig, stopTime=1, tolerance={tolerance}, outputFormat="csv");')
+    result = summarize(tmp_path / 'FrictionRig_res.csv')
+    assert result['late_lock_transitions'] == 0
+    assert result['late_slip_range_rad_s'] == pytest.approx([-0.110566, -0.110566], abs=5e-5)
+    assert result['late_torque_range_Nm'] == pytest.approx([22.131875, 22.131875], abs=1e-6)
+    assert result['max_energy_residual_J'] < 1e-6
+    assert result['max_power_residual_W'] < 1e-6
+    assert result['min_clutch_loss_W'] >= 0

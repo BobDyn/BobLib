@@ -412,3 +412,21 @@ python Tests/investigate_friction_equations.py \
 
 The native loaded-initialization probe is separately recorded in the review JSON;
 it is not run by this extraction command. Ruff and whitespace checks pass.
+
+### Loaded halfshaft initialization support
+
+Halfshaft now accepts initialTwist instead of unconditionally imposing zero
+compliance angle. The default remains zero and the constitutive law is unchanged.
+The loaded reference-rig fixture now uses the production class directly, with
+consistent initial torques and wheel speeds plus small shaft-speed perturbations.
+The new regression failed on the old model because the initialization parameter
+was unavailable; it passes at 1e-6 and 1e-7 tolerances on the updated model.
+Ten focused tests passed (eight differential/shaft behavior cases and two
+parameter documentation checks). Ruff and whitespace checks also passed.
+
+`Tests/review_results/loaded_halfshaft_initialization.json` preserves the fixtures
+and conservation/settling results. Existing initialization baselines were not
+regenerated. Full-vehicle loaded equilibrium remains unvalidated; the parameter
+is a necessary capability, not an automatic equilibrium solver or a claimed
+resolution of the full-vehicle stick/slip cases. A separate full-vehicle
+approach-history comparison is being performed with the original friction law.

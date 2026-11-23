@@ -185,3 +185,16 @@ different forces and should be reviewed before comparing with older results.
 No parameter or connector migration is required. The default full-MBD
 transient-slip formulation is unchanged. This regularization does not represent
 static parking contact.
+
+## Loaded halfshaft initialization
+
+`Drivelines.Internal.Halfshaft.initialTwist` now specifies the initial compliance
+angle, using the MSL convention: wheel-side angle minus differential-side angle.
+The default remains zero. For the standard linear spring at zero relative speed,
+a positive transmitted drive torque requires negative initialTwist.
+
+This is an initial condition, not a new stiffness or friction calibration.
+Assemblies using a loaded start must also establish consistent shaft/wheel
+speeds, tire states and applied torques. Specifying twist alone does not solve
+vehicle equilibrium, and a full-vehicle loaded start is not yet validated.
+Rebuild native artifacts before requesting this parameter.
