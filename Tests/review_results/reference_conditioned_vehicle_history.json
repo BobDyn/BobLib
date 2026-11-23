@@ -1,0 +1,180 @@
+{
+  "source_revision": "a71e20e53d5f2bdbe29f046fcc0b7c905cabe833",
+  "binary_sha256": "839b82060c1f00a6e835ba64200ab4db38b05f0a083b64a0c89232daf16f035f",
+  "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-study/BobLib/package.mo\");\nloadFile(\"LoadedVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(LoadedVehicle,stopTime=30,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+  "scope": "Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.",
+  "cases": [
+    {
+      "name": "conditioned-descending",
+      "targets": [
+        0,
+        4,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-conditioned-history/conditioned-descending/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-conditioned-history/conditioned-descending/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-7",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "3",
+        "steadyStateTargets[1]": "0",
+        "steadyStateTargets[2]": "4",
+        "steadyStateTargets[3]": "2"
+      },
+      "wall_budget_s": 240,
+      "exit_code": 0,
+      "wall_s": 113.87370846490376,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=6.699999999999992 target=0",
+        "BOBLIB_STEADY_POINT: index=2 time=12.49999999999997 target=4",
+        "BOBLIB_STEADY_POINT: index=3 time=16.79999999999997 target=2"
+      ],
+      "final": {
+        "time": 16.79999999999997,
+        "terminationStatus": 1.0,
+        "accY": 2.036785485239948,
+        "velX": 15.00338000978765,
+        "yawVel": 0.1357734001541125,
+        "steadyStateCompletedPoints": 3.0,
+        "steadyStatePointIndex": 3.0,
+        "driveline.differential.dw": -0.3712509479370567
+      },
+      "late_lock_transitions": 0,
+      "accepted": true,
+      "state_events": 19,
+      "convergence_failures": 0,
+      "tail_ranges": {
+        "accY": [
+          2.036785485239948,
+          2.051556618348063
+        ],
+        "driveline.differential.dw": [
+          -0.3768698404714996,
+          -0.3712509479370567
+        ],
+        "driveline.differential.T_lock": [
+          22.13072516662538,
+          22.13281790594796
+        ],
+        "driveline.differential.lossPower": [
+          8.2168259865809,
+          8.34040286306471
+        ]
+      },
+      "csv_sha256": "ca7fbb4f3655e853828d4619d4aa2fb698044e108b8c520b2b1bd411a50adeab"
+    },
+    {
+      "name": "conditioned-direct",
+      "targets": [
+        0,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-conditioned-history/conditioned-direct/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-conditioned-history/conditioned-direct/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "2",
+        "steadyStateTargets[1]": "0",
+        "steadyStateTargets[2]": "2"
+      },
+      "wall_budget_s": 120,
+      "timed_out": true,
+      "wall_s": 120.02316088206135,
+      "point_markers": [],
+      "final": {
+        "time": 9.403,
+        "terminationStatus": 0.0,
+        "accY": 1.853018935116301,
+        "velX": 14.99541376265687,
+        "yawVel": 0.1239528862179704,
+        "steadyStateCompletedPoints": 1.0,
+        "steadyStatePointIndex": 2.0,
+        "driveline.differential.dw": -0.02031874231619213
+      },
+      "late_lock_transitions": 32,
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "tail_ranges": {
+        "accY": [
+          1.791639207356682,
+          1.857675481675709
+        ],
+        "driveline.differential.dw": [
+          -0.9934073875365641,
+          1.263913418370066e-10
+        ],
+        "driveline.differential.T_lock": [
+          19.8595364195675,
+          25.96228939201952
+        ],
+        "driveline.differential.lossPower": [
+          -3.281210771317218e-09,
+          22.01424217358763
+        ]
+      },
+      "csv_sha256": "4fe0394a35287ac65429023af672c9f4b0d5f3d9faaad415079c7abd022fefa8"
+    }
+  ],
+  "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'loaded-full-vehicle';binary=build/'LoadedVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'reference-conditioned-history';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.','cases':[]}\nfor name,targets,budget in [('conditioned-descending',[0,4,2],240),('conditioned-direct',[0,2],120)]:\n work=out/name;work.mkdir()\n overrides={**common,'steadyStatePointCount':str(len(targets)),**{f'steadyStateTargets[{i+1}]':str(value) for i,value in enumerate(targets)}}\n for key in overrides:\n  assert key in variables,key\n  assert variables[key].attrib.get('isValueChangeable')=='true',key\n (work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in overrides.items()))\n command=[str(binary),'-r='+str(work/'result.csv'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=0','-stopTime=60','-stepSize=0.001','-s=dassl',('-tolerance=1e-7' if name=='conditioned-descending' else '-tolerance=1e-6'),'-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)']\n case={'name':name,'targets':targets,'command':command,'overrides':overrides,'wall_budget_s':budget}\n start=time.monotonic()\n with (work/'run.log').open('w') as log:\n  try:case['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=budget).returncode\n  except subprocess.TimeoutExpired:case['timed_out']=True\n case['wall_s']=time.monotonic()-start\n text=(work/'run.log').read_text();case['point_markers']=re.findall(r'BOBLIB_STEADY_POINT:[^\\n]+',text)\n rows=[]\n if (work/'result.csv').exists():\n  with (work/'result.csv').open() as f:\n   for r in csv.DictReader(f):\n    try:rows.append({k:float(v) for k,v in r.items()})\n    except (ValueError,TypeError):continue\n if rows:\n  last=rows[-1];keys=['time','terminationStatus','accY','velX','yawVel','steadyStateCompletedPoints','steadyStatePointIndex','driveline.differential.dw']\n  case['final']={k:last[k] for k in keys}\n  tail=[r for r in rows if r['time']>=last['time']-.5]\n  case['late_lock_transitions']=sum(a['driveline.differential.locked']!=b['driveline.differential.locked'] for a,b in zip(tail,tail[1:]))\n  case['accepted']=case.get('exit_code')==0 and last['terminationStatus']==1 and last['steadyStateCompletedPoints']==len(targets)\n for label,pattern in [('state_events',r'(\\d+) state events'),('convergence_failures',r'(\\d+) convergence test failures')]:\n  match=re.search(pattern,text);case[label]=int(match[1]) if match else None\n report['cases'].append(case)\n (out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n print(json.dumps(case),flush=True)\n",
+  "limitations": [
+    "Conditioned descending uses 1e-7; conditioned direct uses 1e-6. The unconditioned comparison uses matched 1e-6 tolerances.",
+    "Native acceptance thresholds are unchanged; final acceleration is approximately 2.037 m/s2 for a 2 m/s2 target.",
+    "Killed processes can leave buffered acceptance log markers unwritten. CSV completed-point counters are retained as diagnostics, not promoted to completed study acceptance.",
+    "Only one speed and two nonzero targets tested; no all-case or hardware validation.",
+    "No nonzero initialTwist override is used in the full-vehicle history runs. Loaded initial conditions are validated only in the component rig."
+  ]
+}

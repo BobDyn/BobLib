@@ -430,3 +430,55 @@ regenerated. Full-vehicle loaded equilibrium remains unvalidated; the parameter
 is a necessary capability, not an automatic equilibrium solver or a claimed
 resolution of the full-vehicle stick/slip cases. A separate full-vehicle
 approach-history comparison is being performed with the original friction law.
+
+### Full-vehicle reference-friction approach-history validation
+
+A fresh native build at a71e20e retains the production 0.85 sliding/static ratio
+and uses the default transient tires. The new initialTwist parameters are
+runtime-changeable in the generated XML, but remain zero in every full-vehicle
+run below. Therefore the full-vehicle success is evidence for continuation,
+not evidence that a loaded full-vehicle initialization has been solved.
+
+All four cases use 15 m/s, matching the saved chassis pose reference speed,
+DASSL, original native settling tolerances, and 1 ms output with events retained.
+Runs were serial with no concurrent local build or test workload. Total native
+wall times include every point in each sequence and exclude compilation.
+
+| Requested Ay path (m/s2) | Solver tolerance | Wall time (s) | Outcome |
+|---|---|---|---|
+| 4 -> 2 | 1e-6 | 80.3 | Both accepted; 18 state events, zero convergence failures |
+| 2 directly | 1e-6 | 120.0 budget | Timed out; no accepted point |
+| 0 -> 4 -> 2 | 1e-7 | 113.9 | All accepted; 19 state events, zero convergence failures |
+| 0 -> 2 | 1e-6 | 120.0 budget | Timed out after straight-line conditioning |
+
+The matched-tolerance first pair isolates approach history. The conditioned
+descending repeat additionally tightens tolerance and exercises BobSim's
+conditioning sequence; it is not a strict tolerance-only convergence comparison.
+Both descending runs have zero lock transitions in their last half-second.
+The direct and conditioned-direct runs have 33 and 32 respectively. The
+conditioned descending run accepts targets at 6.7, 12.5 and 16.8 s; its final
+lateral acceleration is 2.03679 m/s2 and differential slip is -0.37125 rad/s.
+The unchanged 0.1 m/s2 Ay criterion is still the acceptance definition.
+
+This confirms a reachable steady sliding path in the full MBD with reference
+friction. Straight-line conditioning alone does not avoid the oscillation.
+Consequently the study must retain ordered approach history and distinguish
+ascending from descending results. It must not silently retry a failed ascending
+point with descending continuation and label the result history-independent.
+BobSim's existing continuation implementation preserves target order and prepends
+a straight hold; a [4, 2] request therefore produces [0, 4, 2]. No workflow
+default or production friction calibration was changed.
+
+Raw artifacts are retained under
+`~/.cache/vehiclesim-friction-review/reference-approach-history` and
+`reference-conditioned-history`; committed summaries include commands, overrides,
+binary/CSV hashes and reproduction scripts in
+`Tests/review_results/reference_vehicle_history.json` and
+`Tests/review_results/reference_conditioned_vehicle_history.json`. Killed native
+processes can lose buffered acceptance messages even when their CSV shows a
+completed conditioning point; these remain failed studies.
+
+The under-30-second goal remains unmet, and the other speeds/configurations are
+not validated by this comparison. Full-vehicle loaded equilibrium, broader
+approach-history sweeps and hardware correlation remain open. All four native
+runs and the build have finished; no background simulation is left running.

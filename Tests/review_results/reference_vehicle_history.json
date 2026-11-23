@@ -1,0 +1,168 @@
+{
+  "source_revision": "a71e20e53d5f2bdbe29f046fcc0b7c905cabe833",
+  "binary_sha256": "839b82060c1f00a6e835ba64200ab4db38b05f0a083b64a0c89232daf16f035f",
+  "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-study/BobLib/package.mo\");\nloadFile(\"LoadedVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(LoadedVehicle,stopTime=30,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+  "scope": "Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.",
+  "cases": [
+    {
+      "name": "descending",
+      "targets": [
+        4,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-approach-history/descending/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-approach-history/descending/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "2",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2"
+      },
+      "wall_budget_s": 180,
+      "exit_code": 0,
+      "wall_s": 80.25867422495503,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=7.799999999999988 target=4",
+        "BOBLIB_STEADY_POINT: index=2 time=12.19999999999997 target=2"
+      ],
+      "final": {
+        "time": 12.19999999999997,
+        "terminationStatus": 1.0,
+        "accY": 2.034604630665506,
+        "velX": 15.00308171608765,
+        "yawVel": 0.1356298644960852,
+        "steadyStateCompletedPoints": 2.0,
+        "steadyStatePointIndex": 2.0,
+        "driveline.differential.dw": -0.3703421176068105
+      },
+      "late_lock_transitions": 0,
+      "accepted": true,
+      "state_events": 18,
+      "convergence_failures": 0,
+      "tail_ranges": {
+        "accY": [
+          2.034604630665506,
+          2.048519774797302
+        ],
+        "driveline.differential.dw": [
+          -0.3756188381606478,
+          -0.3703421176068105
+        ],
+        "driveline.differential.T_lock": [
+          22.13523152764855,
+          22.13718162784123
+        ],
+        "driveline.differential.lossPower": [
+          8.198330721901275,
+          8.314481985201976
+        ]
+      },
+      "csv_sha256": "3d05ddd7703f8ae303b6bee54d339183c5ad578e96320848e81efe0d3f36ca8e"
+    },
+    {
+      "name": "cold",
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/loaded-full-vehicle/LoadedVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/reference-approach-history/cold/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/reference-approach-history/cold/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 120,
+      "timed_out": true,
+      "wall_s": 120.02124930196442,
+      "point_markers": [],
+      "final": {
+        "time": 5.553201200113012,
+        "terminationStatus": 0.0,
+        "accY": 1.925449071539943,
+        "velX": 14.97422021520901,
+        "yawVel": 0.1282667591949773,
+        "steadyStateCompletedPoints": 0.0,
+        "steadyStatePointIndex": 1.0,
+        "driveline.differential.dw": 1.011812855722383e-10
+      },
+      "late_lock_transitions": 33,
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "tail_ranges": {
+        "accY": [
+          1.887778903806835,
+          1.925449071539943
+        ],
+        "driveline.differential.dw": [
+          -1.027649212643126,
+          1.126636561821215e-10
+        ],
+        "driveline.differential.T_lock": [
+          20.16681740176013,
+          26.18737890185709
+        ],
+        "driveline.differential.lossPower": [
+          -2.945659586050302e-09,
+          22.92554330192531
+        ]
+      },
+      "csv_sha256": "cd1092499f774fdae099964ac0e54a42d131b309b21dcfd09379073647eec1d5"
+    }
+  ],
+  "runner_source": "import csv, hashlib, json, re, subprocess, time, xml.etree.ElementTree as ET\nfrom pathlib import Path\nroot=Path(__file__).parent\nbuild=root/'loaded-full-vehicle';binary=build/'LoadedVehicle'\nsource=Path('/home/rhorvath/.cache/vehiclesim-friction-study')\nout=root/'reference-approach-history';out.mkdir(exist_ok=False)\nxml=ET.parse(build/'LoadedVehicle_init.xml')\nvariables={v.attrib['name']:v for v in xml.findall('.//ScalarVariable')}\nbase=Path('/home/rhorvath/.cache/vehiclesim-measurements-ci/simulations/mbd/BuildBobLib/VehicleSim/results/run_0db85f41/overrides.txt')\ncommon=dict(line.split('=',1) for line in base.read_text().splitlines())\ncommon.update({'initialVel':'15','enableSteadyStateSequence':'true','driver.targetAy':'2'})\nreport={'source_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'binary_sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'build_script':(build/'build.mos').read_text(),'scope':'Reference friction .85; compare approach histories at the saved pose reference speed, preserving full MBD and native acceptance. Shaft initialTwist retains zero default in these runs.','cases':[]}\nfor name,targets,budget in [('descending',[4,2],180),('cold',[2],120)]:\n work=out/name;work.mkdir()\n overrides={**common,'steadyStatePointCount':str(len(targets)),**{f'steadyStateTargets[{i+1}]':str(value) for i,value in enumerate(targets)}}\n for key in overrides:\n  assert key in variables,key\n  assert variables[key].attrib.get('isValueChangeable')=='true',key\n (work/'overrides.txt').write_text(''.join(f'{k}={v}\\n' for k,v in overrides.items()))\n command=[str(binary),'-r='+str(work/'result.csv'),'-overrideFile='+str(work/'overrides.txt'),'-startTime=0','-stopTime=60','-stepSize=0.001','-s=dassl','-tolerance=1e-6','-lv=LOG_STATS','-jacobian=internalNumerical','-ls=totalpivot','-emit_protected','-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|driveline.differential.(dw|T_lock|capacity|locked|lossPower)']\n case={'name':name,'targets':targets,'command':command,'overrides':overrides,'wall_budget_s':budget}\n start=time.monotonic()\n with (work/'run.log').open('w') as log:\n  try:case['exit_code']=subprocess.run(command,cwd=build,stdout=log,stderr=subprocess.STDOUT,timeout=budget).returncode\n  except subprocess.TimeoutExpired:case['timed_out']=True\n case['wall_s']=time.monotonic()-start\n text=(work/'run.log').read_text();case['point_markers']=re.findall(r'BOBLIB_STEADY_POINT:[^\\n]+',text)\n rows=[]\n if (work/'result.csv').exists():\n  with (work/'result.csv').open() as f:\n   for r in csv.DictReader(f):\n    try:rows.append({k:float(v) for k,v in r.items()})\n    except (ValueError,TypeError):continue\n if rows:\n  last=rows[-1];keys=['time','terminationStatus','accY','velX','yawVel','steadyStateCompletedPoints','steadyStatePointIndex','driveline.differential.dw']\n  case['final']={k:last[k] for k in keys}\n  tail=[r for r in rows if r['time']>=last['time']-.5]\n  case['late_lock_transitions']=sum(a['driveline.differential.locked']!=b['driveline.differential.locked'] for a,b in zip(tail,tail[1:]))\n  case['accepted']=case.get('exit_code')==0 and last['terminationStatus']==1 and last['steadyStateCompletedPoints']==len(targets)\n for label,pattern in [('state_events',r'(\\d+) state events'),('convergence_failures',r'(\\d+) convergence test failures')]:\n  match=re.search(pattern,text);case[label]=int(match[1]) if match else None\n report['cases'].append(case)\n (out/'report.json').write_text(json.dumps(report,indent=2)+'\\n')\n print(json.dumps(case),flush=True)\n"
+}
