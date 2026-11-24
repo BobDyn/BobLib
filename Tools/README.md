@@ -162,3 +162,36 @@ solutions, independent calibration across fresh instances, a Python nonlinear
 operating-point solve, state-reset events, artifact integrity, and import/use with
 no compiler on PATH. Full GGV/YMD trim constraints and continuation are separate
 work; this package supplies the equation interface for that work.
+
+The experimental `Tests/benchmark_python_operating_points.py` consumes an existing
+full-vehicle Python bundle and measures constant-speed cornering trim with SciPy.
+For example, using an environment containing the bundle requirements and SciPy:
+
+```sh
+python Tests/benchmark_python_operating_points.py \
+  --system /path/to/vehicle_system --output /tmp/corner-trim-review \
+  --speeds 10 15 20 --ay 0 .5 1 2 4 8 12 16 --budget 15
+```
+
+This is an architecture-specific feasibility benchmark, not the public steady-state
+API or an envelope generator. It checks the audited 49-state ordering and reference
+plate friction calibration. Position/phase gauges permit wheel spin and translation;
+XYZ angle rates and centripetal acceleration describe relative equilibrium. SOC is
+held at its initialized value and battery polarization is equilibrated. Halfshaft
+twist rates vanish. Pedal, steering and yaw rate are solved with the vehicle states.
+
+Acceptance requires a small equation residual, valid differential torque/slip,
+positive wheel loads and a pedal within its limits. Solver success alone is
+insufficient. A failed solve is not an envelope boundary. The benchmark attempts
+the sliding branch when the locked solution exceeds static capacity; it does not
+provide general mode enumeration or adaptive continuation. Its optional one-second
+transients check local consistency and a small rear-wheel-speed perturbation, not
+global stability or reachability from a cold start. The internal FMI state-injection
+experiment establishes discrete friction history before applying a perturbation;
+copying continuous states alone is not a valid checkpoint restore.
+
+The output retains timings, rejected attempts, commands, full state vectors, binary
+and runner hashes, and transient traces. Build time is separate. Acceleration/braking
+GGV constraints, nonzero-yaw-moment YMD constraints, physical boundary searches,
+other architectures, both turn directions and complete-map throughput remain to be
+implemented and validated.

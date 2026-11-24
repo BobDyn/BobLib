@@ -839,3 +839,59 @@ The generated shared library links only libc/libm, with no installed Modelica
 runtime dependency. The local package's Python adapter was refreshed after its
 binary build to add the tested event-history reset; its separate runtime digest
 and update reason are recorded without changing the compiled-model provenance.
+
+### Direct full-MBD cornering operating-point feasibility
+
+`Tests/benchmark_python_operating_points.py` solves relative equilibrium against
+unchanged compiled MBD equations. The audited default plate-differential package
+retains rotor effects, transient tire slip, suspension/shaft compliance and the
+flat 0.85 sliding/static ratio. No friction strengthening or reduced-order vehicle
+was used. It solves continuous states, pedal, steering and world-vertical yaw rate;
+cyclic coordinates receive gauges, halfshaft twist rates vanish, and centripetal
+acceleration/XYZ angle derivatives remain nonzero. SOC is fixed for the operating
+point while polarization equilibrates. Three independent rotation-kinematics tests
+pass against SciPy rotation composition; runner/tests pass lint and whitespace checks.
+
+A serial sweep on the existing binary accepted 20 constant-speed cornering points:
+
+| Speed | Accepted lateral acceleration targets (m/s2) | Wall time per accepted target |
+|---|---|---|
+| 10 m/s | 0, 0.5, 1, 2, 4, 8 | 1.20–5.68 s |
+| 15 m/s | 0, 0.5, 1, 2, 4, 8, 12 | 1.26–10.67 s |
+| 20 m/s | 0, 0.5, 1, 2, 4, 8, 12 | 0.58–10.52 s |
+
+Times include the rejected locked solve plus sliding solve at each mode transition,
+but exclude build, package loading and transient validation. Maximum accepted
+residual was 2.32e-7 across the formulation's mixed-unit equations. Acceptance also
+checks differential torque/slip consistency, positive tire loads and pedal bounds.
+At 15 m/s and Ay=2, a locked root required 41.02 Nm against 26.12 Nm capacity and
+was rejected; the sliding root used 22.15 Nm with -0.35410 rad/s cross-shaft slip.
+The locked/sliding transition occurred at different sampled accelerations at each
+speed. Solver-success flags alone did not determine acceptance.
+
+The 10 m/s solve at Ay=12 and the 15/20 m/s solves at Ay=16 failed the residual
+criterion within the iteration budget. These are unresolved continuation failures,
+not measured grip limits. No complete envelope, braking/acceleration GGV, nonzero
+moment YMD, other architecture or opposite-turn coverage is claimed.
+
+The sweep took 189.08 s total, including rejected attempts and initial transient
+checks, excluding the earlier one-time export/build. Six unperturbed one-second
+CVODE checks (Ay=2 and 8 at each speed) completed, with final Ay error below
+1.52e-4 m/s2. Initially four perturbed sliding-state injections were rejected by
+an explicit mode guard: continuous states alone did not reconstruct friction
+history. The corrected experiment first establishes the nominal discrete mode,
+then adds 0.01 rad/s to rear-left wheel speed. All four corrected checks completed
+one simulated second in 6.52–12.36 s wall, with final Ay error below 7.59e-4 m/s2;
+no locked/sliding transitions were recorded. The two 20 m/s perturbation checks
+in the initial sweep also completed. These finite local checks are not a global
+stability proof and do not show that a cold transient reaches these roots. The
+previously characterized cold-start oscillations have not been removed.
+
+`Tests/review_results/python_operating_points.json` retains every attempt, state,
+command, timing, residual, validation result and provenance notes. It includes the
+initial runner source because the discrete-state injection sequence was corrected
+after that sweep. Raw traces are in `~/.cache/boblib-envelope-probe/`. The public
+runtime remains unchanged; this deliberately scoped benchmark uses internal FMI
+calls and is not yet a general checkpoint or trim API. Next requirements are
+adaptive continuation and physical boundary detection, acceleration/braking and
+nonzero-yaw-moment formulations, and broader mode/stability validation.
