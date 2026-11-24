@@ -795,3 +795,47 @@ The shape is still an illustrative sensitivity, not a calibrated hardware curve
 or a new default. These results do not cover every supported study, and do not
 establish a universal sub-30-second runtime. Production physics/defaults were
 not changed during this benchmark.
+
+### Python-importable equation system export
+
+`Tools/export_python_system.py` exports the backend DAE (equations, MathML,
+adjacency and solving information), an FMI 2 Model Exchange binary, source and
+variable metadata, and a standalone Python package/example. It accepts the
+standard architecture choices or a custom Modelica class and source files.
+The public Python API initializes consistent states, evaluates derivatives and
+`xdot - f(t,x,u)` residuals, reads Real algebraic variables, exposes switching
+surfaces, and simulates with FMPy/CVODE. This is a reduced-state residual API:
+algebraic equations remain solved inside compiled BobLib. It does not yet supply
+vehicle trim constraints, continuation, an arbitrary checkpoint importer, or a
+fully implicit residual with independent algebraic unknowns.
+
+Export probes found and guard three OpenModelica ME runtime defects: derivative
+calls could leave algebraic outputs stale; continuous-time reads committed
+pre-values; and event iteration could fail to report a state reset after internal
+event iteration consumed its flag. Only generated runtime copies are patched,
+with strict source-layout checks. The Python integrator also resets history at
+input/time event boundaries even when no state value changes. Equation-form XML
+is used because OMC 1.27.0's residual-form MathML was malformed in a minimal test.
+
+Nine runtime/export tests passed using actual compiled models. They verify a
+nonlinear algebraic constraint, analytic transients, calibration round trips,
+a SciPy operating-point root solve, state/time/input events, integrity checks,
+and execution without a compiler on PATH. The existing FMU exporter tests also
+passed (183 tests); the existing CS exporter and its runtime are unchanged.
+
+A full rotor-enabled, plate-differential vehicle package was built locally with
+two workers in 353.98 seconds. Its XML contains 6,082 equations and 40,503 variables;
+the exported ME model has 49 continuous states and 15 event indicators. At 5 m/s,
+Python initialization took 0.266 s. Derivatives were finite and repeated residual
+evaluation agreed to 6.43e-20. A 0.05 s transient completed in 0.642 s wall time,
+ending at 4.99650 m/s. This is interface smoke validation, not an operating-point
+speed claim or full vehicle physics regression. The candidate friction curve and
+existing Modelica physics/defaults were not changed by this work.
+
+A further full-vehicle baseline/throttle-step pair ran with PATH empty, each to
+0.15 s, in 1.838 s combined wall time. At the endpoint the baseline longitudinal
+acceleration was -0.06851 m/s2; a 0.2 pedal step at t=0.05 s gave 1.52137 m/s2.
+The generated shared library links only libc/libm, with no installed Modelica
+runtime dependency. The local package's Python adapter was refreshed after its
+binary build to add the tested event-history reset; its separate runtime digest
+and update reason are recorded without changing the compiled-model provenance.

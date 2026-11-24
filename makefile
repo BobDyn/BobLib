@@ -63,6 +63,7 @@ help:
 		'  make modelica-regression  Simulate signal-level regressions and smoke-check BobLib/BobLibTest' \
 		'  make modelica-fmu         Export and drive the FMUs' \
 		'  make modelica-fmu-export  Export VehicleFMI as an FMU' \
+		'  make modelica-python-system Export structured equations and a Python package' \
 		'  make test-modelica        Run all Modelica checks' \
 		'  make ci                   Run the full local CI suite'
 
@@ -128,3 +129,10 @@ modelica-profile:
 .PHONY: modelica-components
 modelica-components: modelica-deps
 	$(PYTEST) $(PYTEST_FLAGS) Tests/test_modelica_components.py
+
+# The output must be a new directory with a valid Python package name.
+PYTHON_SYSTEM_OUTPUT ?= /tmp/boblib_python_system
+PYTHON_SYSTEM_JOBS ?= 2
+.PHONY: modelica-python-system
+modelica-python-system:
+	$(PYTHON) Tools/export_python_system.py --output $(PYTHON_SYSTEM_OUTPUT) --jobs $(PYTHON_SYSTEM_JOBS)

@@ -81,3 +81,84 @@ combined mass, all CG coordinates and all inertia entries. To compare a reused
 full-vehicle artifact with separately translated calibration families, set
 `BOBLIB_CALIBRATION_FMU` and `BOBLIB_CALIBRATION_NATIVE` and run
 `Tests/test_calibration_rebuild.py`.
+
+## Python equation systems
+
+Export the vehicle plant as a Python package with structured equations and a
+compiled FMI 2 Model Exchange model:
+
+```sh
+python Tools/export_python_system.py --output /tmp/vehicle_system --jobs 2
+cd /tmp
+python -m pip install -r vehicle_system/requirements.txt
+python -m vehicle_system.example 0.1
+```
+
+The package runs on the build host's OS/CPU without OpenModelica, BobLib sources,
+or BobSim. Copy the package together with its FMU and metadata. `_build/` contains
+build diagnostics and may be removed before distribution. The exporter refuses
+to overwrite an existing directory; failed builds retain diagnostics. It defaults
+to the plate differential and enables rotor mechanics. Suspension, differential
+and brake choices use the same CLI choices as the existing FMU exporter.
+
+```python
+from vehicle_system import load
+
+system = load()
+with system.initialize() as point:
+    x = point.initial_state.copy()
+    dx = point.rhs(point.initial_time, x)
+    residual = point.residual(point.initial_time, x, dx)
+    signals = point.read(["velX", "accY"])
+    switches = point.event_indicators(point.initial_time, x)
+
+# A separate, fresh simulation with input/state/time-event handling.
+trajectory = system.simulate(0.1, outputs=["velX", "accY"])
+```
+
+`state_names` gives vector order; `state_nominals` supplies scaling after
+initialization. `system.json` records units, variable roles, source hashes, compiler
+version and runtime fixes. `equations.xml` contains the backend DAE equations,
+MathML, adjacency and solving information. This export uses equation form:
+OpenModelica 1.27.0's `dumpResiduals=true` emitted malformed XML in the reproducer.
+
+The callable residual is **xdot - f(t,x,u)** after OpenModelica's state selection
+and index reduction. Algebraic loops remain in the compiled MBD model; algebraic
+variables are readable but are not additional independent Python unknowns. This
+is not a raw, fully implicit F(x,xdot,z,u) evaluation API or a pure Python
+translation of Modelica. FMI-settable initial values are accepted by name; unknown
+and non-settable names fail. Inputs to `rhs` must be continuous Real inputs;
+omitted inputs retain their previous values in that session.
+
+Residual evaluation holds the initialized discrete mode fixed. It does not
+advance integration history or perform event iteration. Event indicators and the
+next scheduled event time are exposed for a future trim solver. A root alone does
+not establish mode validity or dynamic stability. Vehicle trim must specify
+relative-equilibrium derivatives (positions and wheel angles keep advancing),
+freeze selected operating conditions such as charge, and choose independent
+controls/constraints. Do not zero all state derivatives to trim a moving vehicle,
+or integrate `rhs` across events without an event-aware driver. `simulate` delegates
+that lifecycle to FMPy/CVODE and creates a fresh instance; it does not yet resume
+an initialized residual session or accept arbitrary saved-state checkpoints.
+
+The exporter patches only generated runtime copies, with source-layout guards:
+ME derivative/indicator evaluation refreshes algebraic outputs, continuous-time
+reads preserve discrete pre-values, and event iteration reports actual state
+resets. The Python driver conservatively resets external integration history at
+every event boundary, including input changes that do not change state values. These fixes supplement the
+existing guarded homotopy and metadata-compilation fixes; the installed compiler
+is untouched. Custom models with delay/spatial-distribution history or changing
+state selection need separate validation before using residuals for trim.
+
+Custom systems can use a qualified class and additional Modelica source files:
+
+```sh
+python Tools/export_python_system.py --model MyPackage.Plant --load /path/to/MyPackage/package.mo --output /tmp/my_plant
+BOBLIB_TEST_PYTHON_SYSTEM=1 python -m pytest Tests/test_python_system.py
+```
+
+The runtime tests cover a nonlinear algebraic constraint, analytic transient
+solutions, independent calibration across fresh instances, a Python nonlinear
+operating-point solve, state-reset events, artifact integrity, and import/use with
+no compiler on PATH. Full GGV/YMD trim constraints and continuation are separate
+work; this package supplies the equation interface for that work.
