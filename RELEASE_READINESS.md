@@ -577,3 +577,63 @@ Twelve focused regression checks pass: eight friction/halfshaft cases, two
 parameter-documentation checks, native loaded-motor torque/relaxation, and CSV
 phase/timeout bookkeeping. Ruff and whitespace checks pass. Initialization
 baselines were not regenerated. All native experiments have stopped.
+
+### Differential pack mechanics audit
+
+The equivalent cross-shaft clutch has the correct torque and power mapping for
+identical side-gear/carrier packs with ideal symmetric differential gearing.
+Carrier speed is (wL+wR)/2; pack slip speeds are +/- (wL-wR)/2. If each sliding
+pack supplies magnitude C, their output increments are +/-C and their combined
+loss is C*abs(wL-wR). Therefore equivalent capacity is C, not 2*C; the output
+torque difference is 2*C. A measured pack friction curve must use half the
+cross-shaft angular speed (and contact radius when converting to linear speed).
+The current constant sliding coefficient is unaffected by that speed mapping.
+
+Two native prescribed-sliding tests compare the production equivalent with
+explicit packs in both slip directions, sweeping input torque from +34.5 to
+-34.5 Nm through drive/coast selection. Output torque differences are below
+2.9e-14 Nm and loss differences below 2.2e-14 W. This validates sliding
+equivalence, not transition dynamics. An earlier dynamic two-pack fixture
+failed due to redundant states/ideal sticking constraints; it is retained as a
+rejected diagnostic and excluded from accepted results. Replacing the single
+constraint with two independent ideal locks is not a justified improvement.
+
+Six serial tire/shaft-rig runs used the same 0.45 rad/s road-speed split at
+DASSL tolerances 1e-6 and 1e-7. The reference has 14 late lock transitions and
+a 14.8017 Hz last-cycle frequency. Both hypothetical strengthening curves retain
+the 0.85 breakaway ratio and settle without late lock transitions. Applying
+the curve at physical pack speed gives approximately -0.10570 rad/s differential
+slip and 22.4473 Nm transfer torque, versus -0.10047 rad/s and 22.7869 Nm when
+interpreted at cross-shaft speed. The new pack-speed curve reaches unity at
+0.4 rad/s pack slip, equivalent to 0.8 rad/s differential slip. These values
+are sensitivity assumptions, not measurements or an accepted calibration.
+
+The reference cycle at tolerance 1e-7 receives 0.1452077 J of net input-minus-
+wheel work and dissipates 0.1452067 J. Stored mechanical energy changes by
+9.44e-7 J, with a balance residual of -6.25e-8 J. Approximately 0.1441258 J is
+clutch dissipation and 0.0010809 J is shaft damping (clutch work is trapezoidal
+integration; damping is the difference from native integrated total loss).
+This is the rotational assembly balance at the wheel ports, not a tire thermal
+energy model. The oscillation is sustained by boundary work, with no detected
+energy creation in this audit. Numerical energy consistency does not establish
+that the frequency/amplitude matches actual hardware.
+
+The default halfshaft damping is a critical-damping formula for one lumped
+inertia, not measured axle damping. Prior wheel-inertia and tire-relaxation
+sensitivities changed but did not remove this reference oscillation. The remaining
+physical questions are the actual pack friction-speed curve, preload/ramp
+calibration and coupled axle/tire properties. Bench breakaway measurements must
+specify which members are held/driven and any ramp activation before they are
+mapped to preloadTorque. Production physics and the 0.85 reference are unchanged.
+
+Sources and fixture/trace hashes are recorded in
+`Tests/review_results/differential_pack_audit.json`. The manufacturer guide and
+public SAE abstracts support the mechanism; they do not supply this vehicle's
+calibration. Modelica and Chrono are BSD-licensed open source, not public domain.
+Reproduce the sensitivity in a fresh output directory:
+
+```sh
+python Tests/investigate_differential_friction.py --rig tire --splits 0.45 \
+  --curves reference strengthening strengthening_pack_speed --output /tmp/pack-audit
+python -m pytest Tests/test_differential_pack_mapping.py Tests/test_differential_friction_study.py Tests/test_parameter_documentation.py
+```

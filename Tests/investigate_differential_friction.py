@@ -29,6 +29,9 @@ def fixture(curve: str, split: float, tolerance: float) -> str:
         # Literature motivates testing the sign of the velocity gradient, not
         # these unmeasured values. Keep the original breakaway drop for isolation.
         'strengthening': ', clutch(mu_pos=[0,0.85;0.1,0.875;0.2,0.925;0.4,1;0.8,1], peak=1/0.85, smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)',
+        # Same hypothetical pack curve evaluated at |dw|/2, because each pack
+        # connects a side gear to the carrier, not to the opposite side gear.
+        'strengthening_pack_speed': ', clutch(mu_pos=[0,0.85;0.2,0.875;0.4,0.925;0.8,1;1.6,1], peak=1/0.85, smoothness=Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)',
     }[curve]
     return f'''model FrictionRig
   model Differential
@@ -129,6 +132,27 @@ def summarize(path: Path) -> dict:
         raise ValueError(f'Incomplete trace: {path}')
     late = [row for row in rows if row['time'] >= 0.5]
     transitions = sum(a['diff.locked'] != b['diff.locked'] for a, b in zip(late, late[1:], strict=False))
+    releases = [i for i in range(1, len(late))
+                if late[i-1]['diff.locked'] and not late[i]['diff.locked']]
+    cycle = None
+    if len(releases) >= 2:
+        segment = late[releases[-2]:releases[-1]+1]
+        first, last = segment[0], segment[-1]
+        clutch_work = sum((b['time']-a['time'])*(a['diff.lossPower']+b['diff.lossPower'])/2
+                          for a, b in zip(segment, segment[1:], strict=False))
+        dissipated = last['dissipatedEnergy']-first['dissipatedEnergy']
+        supplied = last['suppliedEnergy']-first['suppliedEnergy']
+        stored = last['storedEnergy']-first['storedEnergy']
+        cycle = {
+            'frequency_hz': 1/(last['time']-first['time']),
+            'start_time_s': first['time'], 'end_time_s': last['time'],
+            'net_input_minus_wheel_work_J': supplied,
+            'stored_mechanical_energy_change_J': stored,
+            'total_dissipation_J': dissipated,
+            'clutch_dissipation_trapezoid_J': clutch_work,
+            'shaft_damping_dissipation_by_difference_J': dissipated-clutch_work,
+            'energy_balance_residual_J': stored-supplied+dissipated,
+        }
     return {
         'final_time_s': rows[-1]['time'],
         'late_lock_transitions': transitions,
@@ -137,6 +161,7 @@ def summarize(path: Path) -> dict:
         'max_energy_residual_J': max(abs(r['energyResidual']) for r in rows),
         'max_power_residual_W': max(abs(r['powerResidual']) for r in rows),
         'min_clutch_loss_W': min(r['diff.lossPower'] for r in rows),
+        'last_complete_late_cycle': cycle,
         'csv_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
     }
 
@@ -146,7 +171,7 @@ def run(output: Path, rig: str, splits: list[float], curves: list[str],
     output.mkdir(parents=True, exist_ok=False)
     report = {
         'scope': f'{rig} isolation; not a vehicle fidelity test',
-        'candidate': 'Uncalibrated diagnostic curves: continuous weakens from 1 to 0.85; strengthening rises from 0.85 to 1; both reach their plateau at 0.4 rad/s. Unity removes the breakaway drop.',
+        'candidate': 'Uncalibrated diagnostic curves: continuous weakens from 1 to 0.85; strengthening rises from 0.85 to 1 at 0.4 rad/s cross-shaft speed; strengthening_pack_speed reaches the same plateau at 0.4 rad/s pack speed (0.8 rad/s cross-shaft). Unity removes the breakaway drop.',
         'revision': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
         'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'wheel_inertia_scale': inertia_scale,
@@ -216,7 +241,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--rig', choices=('shaft', 'tire'), default='shaft')
     parser.add_argument('--splits', type=float, nargs='+', default=[0.02, 0.2, 2.0])
-    parser.add_argument('--curves', choices=('reference', 'continuous', 'unity', 'strengthening'), nargs='+', default=['reference', 'continuous', 'unity'])
+    parser.add_argument('--curves', choices=('reference', 'continuous', 'unity', 'strengthening', 'strengthening_pack_speed'), nargs='+', default=['reference', 'continuous', 'unity'])
     parser.add_argument('--inertia-scale', type=float, default=1)
     parser.add_argument('--relaxation-scale', type=float, default=1)
     args = parser.parse_args()

@@ -5,7 +5,7 @@ from investigate_differential_friction import fixture, summarize, tire_fixture
 from test_brake_placement import run_model
 
 
-@pytest.mark.parametrize('curve', ['reference', 'continuous', 'strengthening'])
+@pytest.mark.parametrize('curve', ['reference', 'continuous', 'strengthening', 'strengthening_pack_speed'])
 @pytest.mark.parametrize('rig', ['shaft', 'tire'])
 def test_friction_rig_energy_and_limiting_behavior(tmp_path, curve, rig):
     source = fixture(curve, 2, 1e-7) if rig == 'shaft' else tire_fixture(curve, 0.2, 1e-7)
@@ -18,12 +18,25 @@ def test_friction_rig_energy_and_limiting_behavior(tmp_path, curve, rig):
     assert result['min_clutch_loss_W'] > -1e-6
     if rig == 'shaft':
         # Verify each explicitly specified high-slip plateau.
-        torque = 26.0375 if curve == 'strengthening' else 22.131875
+        torque = 26.0375 if curve.startswith('strengthening') else 22.131875
         assert result['late_torque_range_Nm'] == pytest.approx([torque, torque], abs=1e-6)
     else:
         # The candidate must preserve actual static locking under unequal loads.
         assert result['late_slip_range_rad_s'] == pytest.approx([0, 0], abs=1e-8)
         assert min(result['late_torque_range_Nm']) > 10
+
+
+def test_reference_cycle_energy_accounting(tmp_path):
+    model = tmp_path/'FrictionRig.mo'
+    model.write_text(tire_fixture('reference', 0.45, 1e-7))
+    run_model(tmp_path, f'loadFile("{model}"); simulate(FrictionRig, stopTime=1, numberOfIntervals=10000, tolerance=1e-7, outputFormat="csv");')
+    result = summarize(tmp_path/'FrictionRig_res.csv')
+    cycle = result['last_complete_late_cycle']
+    assert cycle is not None
+    assert cycle['clutch_dissipation_trapezoid_J'] > 0
+    assert cycle['shaft_damping_dissipation_by_difference_J'] > 0
+    assert abs(cycle['energy_balance_residual_J']) < 1e-4
+    assert abs(cycle['stored_mechanical_energy_change_J']) < 1e-4
 
 
 @pytest.mark.parametrize('tolerance', [1e-6, 1e-7])

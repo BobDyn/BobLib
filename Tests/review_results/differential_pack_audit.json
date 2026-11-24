@@ -1,0 +1,252 @@
+{
+  "scope": "Modelica isolation audit, not experimental vehicle validation. Production friction and 0.85 reference unchanged.",
+  "base_revision": "2e8de2b459ddc6211ab4b95cbefeeebc506b9df4",
+  "sources": [
+    {
+      "url": "https://www.cusco.co.jp/en/pdf/CUSCO_LSD_GUIDE.pdf",
+      "use": "Manufacturer description of preload, pressure rings, ramps and plate configuration"
+    },
+    {
+      "url": "https://saemobilus.sae.org/papers/friction-characteristics-controlled-slip-differential-lubricants-660778",
+      "use": "Public abstract: instrumented-car chatter depends on friction-speed trend and lubricant"
+    },
+    {
+      "url": "https://saemobilus.sae.org/papers/traction-clutch-effects-natural-frequency-vibration-stability-limited-slip-differential-axles-2007-01-2295",
+      "use": "Public abstract: axle/tire/clutch coupling and friction-speed slope"
+    },
+    {
+      "url": "https://github.com/projectchrono/chrono/blob/main/src/chrono_vehicle/wheeled_vehicle/driveline/ChShaftsDriveline2WD.cpp",
+      "use": "Independent example of cross-shaft equivalent clutch topology; BSD license, not public domain"
+    },
+    {
+      "url": "https://github.com/modelica/ModelicaStandardLibrary/blob/master/Modelica/Mechanics/Rotational/Components/Clutch.mo",
+      "use": "Static friction constraint and velocity-dependent sliding curve; BSD license, not public domain"
+    }
+  ],
+  "mapping": {
+    "assumptions": "Identical side-gear/carrier packs and ideal symmetric differential gearing",
+    "carrier_speed": "(w_left+w_right)/2",
+    "pack_speed": "plus/minus (w_left-w_right)/2",
+    "equivalent_capacity": "one pack capacity, not sum of pack capacities",
+    "output_torque_difference": "2*T_lock",
+    "total_sliding_loss": "C_sliding*abs(w_left-w_right)",
+    "limitation": "Two independent ideal sticking constraints are redundant. Native two-pack comparison prescribes sliding and does not validate lock transition mechanics."
+  },
+  "campaigns": [
+    {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "Uncalibrated diagnostic curves: continuous weakens from 1 to 0.85; strengthening rises from 0.85 to 1 at 0.4 rad/s cross-shaft speed; strengthening_pack_speed reaches the same plateau at 0.4 rad/s pack speed (0.8 rad/s cross-shaft). Unity removes the breakaway drop. two_pack_reference preserves reference friction with two carrier/side-gear packs.",
+      "revision": "2e8de2b459ddc6211ab4b95cbefeeebc506b9df4",
+      "script_sha256": "6e5b4d6b5d6e98dd0b874521132d32cfdc5716d64ebeaa7df8d86e51cc8b913a",
+      "wheel_inertia_scale": 1,
+      "longitudinal_relaxation_scale": 1,
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.4531844799639657,
+          "fixture_sha256": "ced53a09af14cc7e616005ecfafb09ee487d4d9652a39229231738cdf2a929df",
+          "state_events": 45,
+          "native_simulation_s": 0.28315637800000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8135760754132377,
+            1.022613105305936e-10
+          ],
+          "late_torque_range_Nm": [
+            19.03976115796535,
+            26.03750000274832
+          ],
+          "max_energy_residual_J": 2.685120676915176e-05,
+          "max_power_residual_W": 1.55750967678614e-11,
+          "min_clutch_loss_W": -2.662628873221378e-09,
+          "csv_sha256": "cf3b44f7205b40f2709f729d77ac9b9e8a5bda7f022e194bf6e40901096d32f3",
+          "last_complete_late_cycle": {
+            "frequency_hz": 14.801722860173037,
+            "start_time_s": 0.8817580966865971,
+            "end_time_s": 0.9493177996648698,
+            "net_input_minus_wheel_work_J": 0.14507075849012896,
+            "stored_mechanical_energy_change_J": -0.00013617453839742666,
+            "total_dissipation_J": 0.14520490427214083,
+            "clutch_dissipation_trapezoid_J": 0.14412498464769985,
+            "shaft_damping_dissipation_by_difference_J": 0.0010799196244409837,
+            "energy_balance_residual_J": -2.0287563855525548e-06
+          }
+        },
+        {
+          "curve": "reference",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.4471239619888365,
+          "fixture_sha256": "21fc5da627694a5ba0c2ae7ff670fb0355cf19f7059242db8d320c0b06dd7d13",
+          "state_events": 45,
+          "native_simulation_s": 0.29432475599999997,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 14,
+          "late_slip_range_rad_s": [
+            -0.8135784071270962,
+            1.325872744928347e-11
+          ],
+          "late_torque_range_Nm": [
+            19.03940320222969,
+            26.03750000031965
+          ],
+          "max_energy_residual_J": 1.034106705333215e-05,
+          "max_power_residual_W": 2.989963832078502e-11,
+          "min_clutch_loss_W": -3.293134653894378e-10,
+          "csv_sha256": "7ca0d3a9d12e8976f6cf684cad5c3ee157257cb131e02832bcb48c882b41a4b2",
+          "last_complete_late_cycle": {
+            "frequency_hz": 14.801674409803297,
+            "start_time_s": 0.881745609647571,
+            "end_time_s": 0.9493055337692426,
+            "net_input_minus_wheel_work_J": 0.14520767831484527,
+            "stored_mechanical_energy_change_J": 9.44093301313842e-07,
+            "total_dissipation_J": 0.1452066716965441,
+            "clutch_dissipation_trapezoid_J": 0.1441258181592318,
+            "shaft_damping_dissipation_by_difference_J": 0.0010808535373122985,
+            "energy_balance_residual_J": -6.252499984427118e-08
+          }
+        }
+      ],
+      "artifacts": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-mechanics-audit"
+    },
+    {
+      "scope": "tire isolation; not a vehicle fidelity test",
+      "candidate": "Uncalibrated diagnostic curves: continuous weakens from 1 to 0.85; strengthening rises from 0.85 to 1 at 0.4 rad/s cross-shaft speed; strengthening_pack_speed reaches the same plateau at 0.4 rad/s pack speed (0.8 rad/s cross-shaft). Unity removes the breakaway drop.",
+      "revision": "2e8de2b459ddc6211ab4b95cbefeeebc506b9df4",
+      "script_sha256": "a8ff77702714b3cde7975daebf6cb31f98f4314763bea93aab59da0acb1aed24",
+      "wheel_inertia_scale": 1,
+      "longitudinal_relaxation_scale": 1,
+      "omc_version": "v1.27.0-cmake",
+      "cases": [
+        {
+          "curve": "strengthening",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.4921805260237306,
+          "fixture_sha256": "568493013fbe85612396e1a4c8c0dc9de58de66bee3221e1f2760dcb9bf60243",
+          "state_events": 2,
+          "native_simulation_s": 0.24758981700000002,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1004706336936181,
+            -0.1004647414869027
+          ],
+          "late_torque_range_Nm": [
+            22.78686838226202,
+            22.78692009030743
+          ],
+          "max_energy_residual_J": 1.457018370842889e-05,
+          "max_power_residual_W": 1.023181539494544e-12,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "414d83fafbeba88d3c761675be096d573d5d26a80373d1cadbdc111c613bf0fa",
+          "last_complete_late_cycle": null
+        },
+        {
+          "curve": "strengthening",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.497894459986128,
+          "fixture_sha256": "103e776b5e9e60a7c41fb98d9257bf4ac7ff93f16ab7bcacb873b9a161cd3c0e",
+          "state_events": 2,
+          "native_simulation_s": 0.25928639000000003,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.100470743638752,
+            -0.100464586680701
+          ],
+          "late_torque_range_Nm": [
+            22.78686702383055,
+            22.78692105521722
+          ],
+          "max_energy_residual_J": 6.506516484705571e-06,
+          "max_power_residual_W": 2.000888343900442e-11,
+          "min_clutch_loss_W": -0.0,
+          "csv_sha256": "bc4de2096d23f89379fe768a95c5848ada5c2f759bae335fef87ba8acf1feea9",
+          "last_complete_late_cycle": null
+        },
+        {
+          "curve": "strengthening_pack_speed",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-06,
+          "build_and_run_wall_s": 3.490682315081358,
+          "fixture_sha256": "f274ec322dfb2e510c93ab388057aa7967c023cc4ba035b53839787b26280aaf",
+          "state_events": 5,
+          "native_simulation_s": 0.251777123,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1057106750309913,
+            -0.1056936016488805
+          ],
+          "late_torque_range_Nm": [
+            22.44730093603,
+            22.44735244711148
+          ],
+          "max_energy_residual_J": 2.352900008872894e-05,
+          "max_power_residual_W": 1.193711796076968e-12,
+          "min_clutch_loss_W": -2.603796467596921e-09,
+          "csv_sha256": "4e356ac7613e562ac9bd0ccbd60d501706782b6bad180b1406ae7f243794e231",
+          "last_complete_late_cycle": null
+        },
+        {
+          "curve": "strengthening_pack_speed",
+          "wheel_speed_split_rad_s": 0.45,
+          "tolerance": 1e-07,
+          "build_and_run_wall_s": 3.5797083519864827,
+          "fixture_sha256": "4d40d032de82bd44d43ecd342071cf3670c919416fcd02a8913ad0b922f9f1d8",
+          "state_events": 5,
+          "native_simulation_s": 0.25860562000000004,
+          "final_time_s": 1.0,
+          "late_lock_transitions": 0,
+          "late_slip_range_rad_s": [
+            -0.1057109438092567,
+            -0.1056933826546782
+          ],
+          "late_torque_range_Nm": [
+            22.44730027532767,
+            22.44735325804117
+          ],
+          "max_energy_residual_J": 1.4551014544395e-06,
+          "max_power_residual_W": 2.000888343900442e-11,
+          "min_clutch_loss_W": -2.604906512742457e-10,
+          "csv_sha256": "a4e836d192e4721591d426bd9dba443ee295c1db5ab997024988338e7769e587",
+          "last_complete_late_cycle": null
+        }
+      ],
+      "artifacts": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-speed-sensitivity"
+    }
+  ],
+  "mapping_tests": [
+    {
+      "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-audit-validation/test_pack_mapping_both_slip_di0/PackMapping_res.csv",
+      "csv_sha256": "b08b4e77edac03003edb9a4a67cdc278dc7c71ab363cea147947f7c0a6ac313c",
+      "max_errors": {
+        "leftError": 2.842170943040401e-14,
+        "rightError": 7.105427357601002e-15,
+        "lossError": 2.131628207280301e-14,
+        "packSpeedError": 8.881784197001252e-16
+      }
+    },
+    {
+      "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-audit-validation/test_pack_mapping_both_slip_di1/PackMapping_res.csv",
+      "csv_sha256": "6b761c1cc88fe108d5e7e18445d87a017c0d4bfbebd187367526dcbefeb8e46f",
+      "max_errors": {
+        "leftError": 2.131628207280301e-14,
+        "rightError": 7.105427357601002e-15,
+        "lossError": 2.131628207280301e-14,
+        "packSpeedError": 8.881784197001252e-16
+      }
+    }
+  ],
+  "rejected_diagnostic": {
+    "path": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-mechanics-audit/two_pack_reference-0.45-1e-06",
+    "reason": "Redundant relative states/ideal lock constraints in two-pack dynamic formulation; failed and excluded, not a physical instability result."
+  },
+  "postprocessing_sha256": "7d2fec204deb936d5460332c092940bea7453ab93b92633b6ac04509ac4a8166"
+}
