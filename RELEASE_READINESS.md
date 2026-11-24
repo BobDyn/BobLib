@@ -741,3 +741,57 @@ The formulation is general within a symmetric rate-dependent Coulomb plate LSD.
 Temperature, wear, asymmetric pack properties and pressure-dependent friction
 are not modeled. No new full-vehicle speedup is claimed, and the preserved
 reference calibration can still exhibit the characterized limit cycle.
+
+### Full-MBD benchmark of the general friction interface
+
+A fresh native `GeneralCurveVehicle` was built from revision `3eb3314` using
+the public `pVehicle.driveline.differential.slidingFrictionShape` record. The
+same executable runs both flat reference and diagnostic strengthening curves.
+Within each A/B pair only frictionGain differs. Both retain the 0.85 breakaway
+ratio, original shaft/tire parameters and native settling criteria. All cases
+cold-start; no loaded trim or imported checkpoint is used. Single corners use
+one-target steady sequences. Runs are serial with explicit wall budgets.
+
+| Case | Flat reference | Diagnostic pack-speed curve |
+|---|---|---|
+| 15 m/s, Ay=2 m/s2 | 60.02 s timeout; no accepted target | 36.20 s; accepted at simulated t=6.9 s |
+| 17.5 m/s, Ay=2 m/s2 | 60.02 s timeout; no accepted target | 39.30 s; accepted at simulated t=7.7 s |
+| 15 m/s, Ay sequence 4 -> 2 -> 1 -> 2 | 180.02 s timeout; 3/4 targets accepted | 112.53 s total; all 4 accepted by simulated t=19.2 s |
+
+The candidate sequence accepts targets at t=7.8, 12.3, 15.8 and 19.2 s. Its
+Ay=1 phase is locked; the return to Ay=2 releases and settles. Every accepted
+candidate phase ends with zero lock transitions in the final half-second.
+The reference sequence re-enters cycling on the final return, with 34 lock
+transitions in its final half-second. Thus the candidate resolves this tested
+finite-history failure, rather than merely initializing onto the sliding branch.
+The two reference single-target runs have 29 and 12 final-half-second transitions.
+
+Repeating the 15 m/s candidate with tolerance 1e-7 instead of 1e-6 takes 40.10 s
+and accepts at the same simulated time, t=6.9 s. Final differences are
+-1.10e-5 m/s2 in Ay, -1.00e-5 m/s in forward speed, -2.51e-7 rad/s in yaw rate,
+-2.29e-6 rad/s in differential slip and -1.88e-4 Nm in transfer torque.
+All completed candidate runs, including this repeat, report zero convergence
+test failures. The single corners each have seven state events; the four-target
+candidate sequence has fifteen. The native phase/timeout summary regression and
+runner lint/whitespace checks pass.
+
+One-time translation/compilation took 157.76 s and is excluded from the table.
+These are full-MBD simulation process wall times, not BobSim UI/queue latency.
+Neither cold single corner meets the requested 30-second target yet. The
+15 m/s candidate still requires 52,111 ODE calls and 939 Jacobian evaluations;
+its native statistics attribute 29.20 s to simulation callbacks and 5.90 s to
+event handling. Removing the sustained lock cycle has not removed all solver cost.
+
+`Tests/review_results/general_curve_vehicle_benchmark.json` retains the source
+fixture, build script, binary/trace hashes, override audit, commands, native
+acceptance histories and tolerance comparison. Raw artifacts are under
+`~/.cache/vehiclesim-friction-review/general-curve-mbd*`. Timed-out stdout can
+lose buffered point markers; acceptance is derived from native CSV counters,
+not from absence or presence of console markers. Reproduce with the recorded
+build and base override file using `Tests/benchmark_general_curve_vehicle.py`;
+`--only-case candidate-v15-ay2 --tolerance 1e-7` selects the tighter repeat.
+
+The shape is still an illustrative sensitivity, not a calibrated hardware curve
+or a new default. These results do not cover every supported study, and do not
+establish a universal sub-30-second runtime. Production physics/defaults were
+not changed during this benchmark.

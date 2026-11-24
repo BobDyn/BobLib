@@ -1,0 +1,1019 @@
+{
+  "scope": "Full Modelica MBD cold starts; unchanged native acceptance. Unmeasured candidate, reference ratio 0.85.",
+  "source_revision": "3eb3314c90d824976af7eb3dec47d1069d3d9f93",
+  "binary_sha256": "fdf62ba4792af7dfc468e3445b9b9558a05ab44953d50e740e737803637fadd8",
+  "fixture": "model GeneralCurveVehicle\n parameter Real frictionGain(min=0,max=1)=0 \"Diagnostic strengthening amplitude; zero preserves flat reference\";\n extends BobLib.Experiments.Standards.VehicleSim(pVehicle(driveline(differential(\n  slidingFrictionShape=[0,1;0.1,1+frictionGain*(0.875/0.85-1);0.2,1+frictionGain*(0.925/0.85-1);0.4,1+frictionGain*(1/0.85-1);0.8,1+frictionGain*(1/0.85-1)]))));\n Real frictionProbe=pVehicle.driveline.differential.slidingFrictionShape[4,2]+time;\n Real ratioProbe=pVehicle.driveline.differential.slidingFrictionRatio+time;\nend GeneralCurveVehicle;\n",
+  "build_script": "loadModel(Modelica,{\"4.1.0\"});\nloadModel(VehicleInterfaces,{\"2.0.2\"});\nloadFile(\"/home/rhorvath/.cache/vehiclesim-friction-study/BobLib/package.mo\");\nloadFile(\"GeneralCurveVehicle.mo\");\nsetCommandLineOptions(\"--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection -d=initialization,NLSanalyticJacobian,disableStartCalc --maxSizeLinearTearing=5000 --generateDynamicJacobian=none --homotopyApproach=equidistantLocal\");\nbuildModel(GeneralCurveVehicle,stopTime=30,tolerance=1e-6,outputFormat=\"csv\");\ngetErrorString();\n",
+  "cases": [
+    {
+      "name": "candidate-v15-ay2",
+      "gain": 1,
+      "speed": 15,
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v15-ay2/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v15-ay2/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "1",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 60,
+      "exit_code": 0,
+      "wall_s": 36.20121523097623,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=6.899999999999991 target=2"
+      ],
+      "initial_probes": {
+        "frictionProbe": 1.176470588235294,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v15-ay2/result.csv",
+        "sha256": "7f9a1276db977b2aed4452f8bf7c5db11b3afd217d6323cbe9000027ca918bb8",
+        "final": {
+          "time": 6.899999999999991,
+          "steadyStatePointIndex": 1.0,
+          "steadyStateCompletedPoints": 1.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.968068814440626,
+          "velX": 14.9910810571611,
+          "yawVel": 0.1312677141158423,
+          "driveline.differential.dw": -0.3182578365413065,
+          "driveline.differential.T_lock": 23.60269488514204,
+          "driveline.differential.lossPower": 7.511742610689864
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 1,
+            "accepted_time": 6.899999999999991,
+            "last_time": 6.899999999999991,
+            "tail_duration": 0.49999999999999734,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.954959197906723,
+                1.968068814440626
+              ],
+              "velX": [
+                14.98665911197262,
+                14.9910810571611
+              ],
+              "yawVel": [
+                0.1304259061144746,
+                0.1312677141158423
+              ],
+              "driveline.differential.dw": [
+                -0.3182578365413065,
+                -0.3136680740608426
+              ],
+              "driveline.differential.T_lock": [
+                23.59429525919182,
+                23.60269488514204
+              ],
+              "driveline.differential.lossPower": [
+                7.400777152773567,
+                7.511742610689864
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": true,
+      "state_events": 7,
+      "convergence_failures": 0,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "reference-v15-ay2",
+      "gain": 0,
+      "speed": 15,
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v15-ay2/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v15-ay2/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "0",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 60,
+      "timed_out": true,
+      "wall_s": 60.022655844921246,
+      "point_markers": [],
+      "initial_probes": {
+        "frictionProbe": 1.0,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v15-ay2/result.csv",
+        "sha256": "e99fc00237f4d071ed9b03521305896771406ef0f4c099c0c6d3f213aae98882",
+        "final": {
+          "time": 4.141543000443072,
+          "steadyStatePointIndex": 1.0,
+          "steadyStateCompletedPoints": 0.0,
+          "terminationStatus": 0.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.782483471233548,
+          "velX": 14.9274197330855,
+          "yawVel": 0.119743806229211,
+          "driveline.differential.dw": 1.032276486512274e-10,
+          "driveline.differential.T_lock": 22.56745645425746,
+          "driveline.differential.lossPower": -2.329585465811962e-09
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 85,
+            "accepted_time": null,
+            "last_time": 4.141543000443072,
+            "tail_duration": 0.49954300044307187,
+            "tail_lock_transitions": 29,
+            "tail_ranges": {
+              "accY": [
+                1.691723995976918,
+                1.786223408769639
+              ],
+              "velX": [
+                14.89845852179331,
+                14.9274197330855
+              ],
+              "yawVel": [
+                0.1128568857898847,
+                0.1201853748625095
+              ],
+              "driveline.differential.dw": [
+                -0.9702000581731625,
+                1.110436187445885e-10
+              ],
+              "driveline.differential.T_lock": [
+                20.13391791600545,
+                26.49000090858581
+              ],
+              "driveline.differential.lossPower": [
+                -2.93572106800235e-09,
+                21.84154551357886
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "candidate-v17.5-ay2",
+      "gain": 1,
+      "speed": 17.5,
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v17.5-ay2/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v17.5-ay2/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "17.5",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "1",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 60,
+      "exit_code": 0,
+      "wall_s": 39.304742767009884,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=7.699999999999989 target=2"
+      ],
+      "initial_probes": {
+        "frictionProbe": 1.176470588235294,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-v17.5-ay2/result.csv",
+        "sha256": "47479a444027ad134cdd64286e09b95f7beec29c58cafb9e885e71632aefa6ed",
+        "final": {
+          "time": 7.699999999999989,
+          "steadyStatePointIndex": 1.0,
+          "steadyStateCompletedPoints": 1.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.991534698436948,
+          "velX": 17.49431024065371,
+          "yawVel": 0.113843802188296,
+          "driveline.differential.dw": -0.1263105999209699,
+          "driveline.differential.T_lock": 24.36816809236679,
+          "driveline.differential.lossPower": 3.077957930721887
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 1,
+            "accepted_time": 7.699999999999989,
+            "last_time": 7.699999999999989,
+            "tail_duration": 0.4999999999999982,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.988731813000252,
+                1.991534759165789
+              ],
+              "velX": [
+                17.49131486088762,
+                17.49431024065371
+              ],
+              "yawVel": [
+                0.113702396133799,
+                0.113843802188296
+              ],
+              "driveline.differential.dw": [
+                -0.1263105999209699,
+                -0.1252688568087592
+              ],
+              "driveline.differential.T_lock": [
+                24.36816809236679,
+                24.38209859518376
+              ],
+              "driveline.differential.lossPower": [
+                3.05431761761704,
+                3.077957930721887
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": true,
+      "state_events": 7,
+      "convergence_failures": 0,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "reference-v17.5-ay2",
+      "gain": 0,
+      "speed": 17.5,
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v17.5-ay2/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v17.5-ay2/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "17.5",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "0",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 60,
+      "timed_out": true,
+      "wall_s": 60.02428863500245,
+      "point_markers": [],
+      "initial_probes": {
+        "frictionProbe": 1.0,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-v17.5-ay2/result.csv",
+        "sha256": "5b44a0d8a50801d7ae001ace60d50e65520ac851373de929f80c4992adfee3bd",
+        "final": {
+          "time": 6.999999999999991,
+          "steadyStatePointIndex": 1.0,
+          "steadyStateCompletedPoints": 0.0,
+          "terminationStatus": 0.0,
+          "driveline.differential.locked": 1.0,
+          "accY": 2.074696306857292,
+          "velX": 17.48972802757831,
+          "yawVel": 0.1157675939723011,
+          "driveline.differential.dw": 1.068656274583191e-10,
+          "driveline.differential.T_lock": 28.25529824840764,
+          "driveline.differential.lossPower": -3.019520176338027e-09
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 54,
+            "accepted_time": null,
+            "last_time": 6.999999999999991,
+            "tail_duration": 0.4999999999999982,
+            "tail_lock_transitions": 12,
+            "tail_ranges": {
+              "accY": [
+                1.847905652453147,
+                2.103387186671805
+              ],
+              "velX": [
+                17.48419077969083,
+                17.48972802757831
+              ],
+              "yawVel": [
+                0.1037431806902313,
+                0.1207567102213521
+              ],
+              "driveline.differential.dw": [
+                -0.8808161133833039,
+                1.21843868328142e-10
+              ],
+              "driveline.differential.T_lock": [
+                20.91710081271393,
+                28.37710816860542
+              ],
+              "driveline.differential.lossPower": [
+                -3.434290636293513e-09,
+                21.33157796332694
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "candidate-return-v15",
+      "gain": 1,
+      "speed": 15,
+      "targets": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-return-v15/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-return-v15/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "1",
+        "steadyStatePointCount": "4",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "steadyStateTargets[3]": "1",
+        "steadyStateTargets[4]": "2"
+      },
+      "wall_budget_s": 180,
+      "exit_code": 0,
+      "wall_s": 112.52870783698745,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=7.799999999999988 target=4",
+        "BOBLIB_STEADY_POINT: index=2 time=12.29999999999997 target=2",
+        "BOBLIB_STEADY_POINT: index=3 time=15.79999999999996 target=1",
+        "BOBLIB_STEADY_POINT: index=4 time=19.2 target=2"
+      ],
+      "initial_probes": {
+        "frictionProbe": 1.176470588235294,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/candidate-return-v15/result.csv",
+        "sha256": "5f7ba09abfcf7b2516bc10f90ef0d0bb43abb648dc2f1db482576f7779998547",
+        "final": {
+          "time": 19.2,
+          "steadyStatePointIndex": 4.0,
+          "steadyStateCompletedPoints": 4.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.96793046257511,
+          "velX": 14.99822626020781,
+          "yawVel": 0.1311899827032006,
+          "driveline.differential.dw": -0.3185629631155678,
+          "driveline.differential.T_lock": 23.556461324844,
+          "driveline.differential.lossPower": 7.504216120159579
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 1,
+            "accepted_time": 7.799999999999988,
+            "last_time": 7.799999999999988,
+            "tail_duration": 0.4999999999999982,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                3.955754286031572,
+                3.969110851399264
+              ],
+              "velX": [
+                14.98989658148691,
+                14.99304547793176
+              ],
+              "yawVel": [
+                0.2638850935640728,
+                0.2647221994738623
+              ],
+              "driveline.differential.dw": [
+                -1.017879743014106,
+                -1.012849633932518
+              ],
+              "driveline.differential.T_lock": [
+                26.44017493852011,
+                26.45838179770268
+              ],
+              "driveline.differential.lossPower": [
+                26.79836231824988,
+                26.91291847166886
+              ]
+            }
+          },
+          {
+            "index": 2,
+            "start_time": 7.799999999999988,
+            "lock_transitions": 0,
+            "accepted_time": 12.29999999999997,
+            "last_time": 12.29999999999997,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                2.034414039702164,
+                2.047986698166246
+              ],
+              "velX": [
+                15.00306958469669,
+                15.00415183533438
+              ],
+              "yawVel": [
+                0.1356199110743951,
+                0.1365240767959432
+              ],
+              "driveline.differential.dw": [
+                -0.3455939070622662,
+                -0.3409848565025584
+              ],
+              "driveline.differential.T_lock": [
+                23.70846397485319,
+                23.73868289698009
+              ],
+              "driveline.differential.lossPower": [
+                8.084227186361389,
+                8.203944170879547
+              ]
+            }
+          },
+          {
+            "index": 3,
+            "start_time": 12.29999999999997,
+            "lock_transitions": 1,
+            "accepted_time": 15.79999999999996,
+            "last_time": 15.79999999999996,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.04326063657636,
+                1.057844795182
+              ],
+              "velX": [
+                15.00197278721378,
+                15.00260244479492
+              ],
+              "yawVel": [
+                0.06960154662603979,
+                0.07059151396004218
+              ],
+              "driveline.differential.dw": [
+                1.000159954855917e-10,
+                1.000159954855917e-10
+              ],
+              "driveline.differential.T_lock": [
+                21.77307682874406,
+                22.08645721306175
+              ],
+              "driveline.differential.lossPower": [
+                -2.208999004914298e-09,
+                -2.177655953811107e-09
+              ]
+            }
+          },
+          {
+            "index": 4,
+            "start_time": 15.79999999999996,
+            "lock_transitions": 1,
+            "accepted_time": 19.2,
+            "last_time": 19.2,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.955359995412145,
+                1.96793046257511
+              ],
+              "velX": [
+                14.99786102958104,
+                14.99822626020781
+              ],
+              "yawVel": [
+                0.1303452331788114,
+                0.1311899827032006
+              ],
+              "driveline.differential.dw": [
+                -0.3185629631155678,
+                -0.314327443810015
+              ],
+              "driveline.differential.T_lock": [
+                23.5241231978707,
+                23.55646132484407
+              ],
+              "driveline.differential.lossPower": [
+                7.394277512658574,
+                7.504216120159599
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": true,
+      "state_events": 15,
+      "convergence_failures": 0,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "reference-return-v15",
+      "gain": 0,
+      "speed": 15,
+      "targets": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-return-v15/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-return-v15/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-6",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "0",
+        "steadyStatePointCount": "4",
+        "steadyStateTargets[1]": "4",
+        "steadyStateTargets[2]": "2",
+        "steadyStateTargets[3]": "1",
+        "steadyStateTargets[4]": "2"
+      },
+      "wall_budget_s": 180,
+      "timed_out": true,
+      "wall_s": 180.02370579296257,
+      "point_markers": [],
+      "initial_probes": {
+        "frictionProbe": 1.0,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-results/reference-return-v15/result.csv",
+        "sha256": "f5634e228030aa7699727bd4cc1775a8919d536afcddce1cb946c6a69c7c476e",
+        "final": {
+          "time": 18.38703760005062,
+          "steadyStatePointIndex": 4.0,
+          "steadyStateCompletedPoints": 3.0,
+          "terminationStatus": 0.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.947811599489516,
+          "velX": 14.99800529804495,
+          "yawVel": 0.1303694701744445,
+          "driveline.differential.dw": 1.082867129298393e-10,
+          "driveline.differential.T_lock": 22.21272629893394,
+          "driveline.differential.lossPower": -2.40534311612175e-09
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 7,
+            "accepted_time": 7.799999999999988,
+            "last_time": 7.799999999999988,
+            "tail_duration": 0.4999999999999982,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                3.95702680308825,
+                3.969839526277498
+              ],
+              "velX": [
+                14.99035960660267,
+                14.99335559661533
+              ],
+              "yawVel": [
+                0.2639630428530451,
+                0.2647638235669089
+              ],
+              "driveline.differential.dw": [
+                -1.094437981402962,
+                -1.089664900971371
+              ],
+              "driveline.differential.T_lock": [
+                22.45506571573413,
+                22.46938476367076
+              ],
+              "driveline.differential.lossPower": [
+                24.48409992339258,
+                24.57567679419891
+              ]
+            }
+          },
+          {
+            "index": 2,
+            "start_time": 7.799999999999988,
+            "lock_transitions": 0,
+            "accepted_time": 12.19999999999997,
+            "last_time": 12.19999999999997,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                2.034604781859554,
+                2.048519774797302
+              ],
+              "velX": [
+                15.00308171608765,
+                15.0041266765221
+              ],
+              "yawVel": [
+                0.1356298644960852,
+                0.1365548734795365
+              ],
+              "driveline.differential.dw": [
+                -0.3756188381606478,
+                -0.3703421176068105
+              ],
+              "driveline.differential.T_lock": [
+                22.13523152764855,
+                22.13718162784116
+              ],
+              "driveline.differential.lossPower": [
+                8.198330721901275,
+                8.314481985201976
+              ]
+            }
+          },
+          {
+            "index": 3,
+            "start_time": 12.19999999999997,
+            "lock_transitions": 1,
+            "accepted_time": 15.69999999999996,
+            "last_time": 15.69999999999996,
+            "tail_duration": 0.5,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.041839477910398,
+                1.055943736253915
+              ],
+              "velX": [
+                15.00189422710644,
+                15.00250199596677
+              ],
+              "yawVel": [
+                0.06950520174759678,
+                0.07046262058626197
+              ],
+              "driveline.differential.dw": [
+                1.000728389044525e-10,
+                1.000728389044525e-10
+              ],
+              "driveline.differential.T_lock": [
+                21.74259843427603,
+                22.04569520338317
+              ],
+              "driveline.differential.lossPower": [
+                -2.206175304624825e-09,
+                -2.175843550477506e-09
+              ]
+            }
+          },
+          {
+            "index": 4,
+            "start_time": 15.69999999999996,
+            "lock_transitions": 163,
+            "accepted_time": null,
+            "last_time": 18.38703760005062,
+            "tail_duration": 0.4990376000506167,
+            "tail_lock_transitions": 34,
+            "tail_ranges": {
+              "accY": [
+                1.926999217175807,
+                1.952602783742452
+              ],
+              "velX": [
+                14.99765866298537,
+                14.99801308049505
+              ],
+              "yawVel": [
+                0.1276085308569865,
+                0.1307458549645767
+              ],
+              "driveline.differential.dw": [
+                -1.037992503560133,
+                1.357136625301791e-10
+              ],
+              "driveline.differential.T_lock": [
+                20.06587672792953,
+                25.96029432728194
+              ],
+              "driveline.differential.lossPower": [
+                -3.523069805903358e-09,
+                23.00235102129574
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": false,
+      "state_events": null,
+      "convergence_failures": null,
+      "tolerance": 1e-06
+    }
+  ],
+  "tight_tolerance_cases": [
+    {
+      "name": "candidate-v15-ay2",
+      "gain": 1,
+      "speed": 15,
+      "targets": [
+        2
+      ],
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd/GeneralCurveVehicle",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-tight/candidate-v15-ay2/result.csv",
+        "-overrideFile=/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-tight/candidate-v15-ay2/overrides.txt",
+        "-startTime=0",
+        "-stopTime=60",
+        "-stepSize=0.001",
+        "-s=dassl",
+        "-tolerance=1e-07",
+        "-lv=LOG_STATS",
+        "-jacobian=internalNumerical",
+        "-ls=totalpivot",
+        "-emit_protected",
+        "-variableFilter=time|terminationStatus|accY|velX|yawVel|steadyState.*|frictionProbe|ratioProbe|driveline.differential.(dw|T_lock|capacity|locked|lossPower)"
+      ],
+      "overrides": {
+        "driver.useMode": "3",
+        "driver.steadyStateAyRampRate": "10.0",
+        "driver.steadyStateMaxHandwheel": "3.141592653589793",
+        "driver.steadyStateAyGain": "0.05",
+        "driver.steadyStateAyTi": "1.0",
+        "steadyStateAyTolerance": "0.1",
+        "steadyStateSpeedTolerance": "0.2",
+        "steadyStateSettleTimeout": "30.0",
+        "enableLinearityTermination": "false",
+        "driver.enableNormalLoadSteerLimiter": "false",
+        "driver.velGain": "100.0",
+        "driver.velTi": "2.0",
+        "initialVel": "15",
+        "driver.targetAy": "2",
+        "enableSteadyStateSequence": "true",
+        "frictionGain": "1",
+        "steadyStatePointCount": "1",
+        "steadyStateTargets[1]": "2"
+      },
+      "wall_budget_s": 60,
+      "tolerance": 1e-07,
+      "exit_code": 0,
+      "wall_s": 40.10265478398651,
+      "point_markers": [
+        "BOBLIB_STEADY_POINT: index=1 time=6.899999999999991 target=2"
+      ],
+      "initial_probes": {
+        "frictionProbe": 1.176470588235294,
+        "ratioProbe": 0.85
+      },
+      "trace_summary": {
+        "trace": "/home/rhorvath/.cache/vehiclesim-friction-review/general-curve-mbd-tight/candidate-v15-ay2/result.csv",
+        "sha256": "89a1de62920e839a6407ce087e63444d81b00ae92cee75a95f5854236f3a4bd5",
+        "final": {
+          "time": 6.899999999999991,
+          "steadyStatePointIndex": 1.0,
+          "steadyStateCompletedPoints": 1.0,
+          "terminationStatus": 1.0,
+          "driveline.differential.locked": 0.0,
+          "accY": 1.968057850800341,
+          "velX": 14.99107104199295,
+          "yawVel": 0.1312674635947396,
+          "driveline.differential.dw": -0.3182601217839647,
+          "driveline.differential.T_lock": 23.60250664516184,
+          "driveline.differential.lossPower": 7.511736639296043
+        },
+        "phases": [
+          {
+            "index": 1,
+            "start_time": 0.0,
+            "lock_transitions": 1,
+            "accepted_time": 6.899999999999991,
+            "last_time": 6.899999999999991,
+            "tail_duration": 0.49999999999999734,
+            "tail_lock_transitions": 0,
+            "tail_ranges": {
+              "accY": [
+                1.954946868464476,
+                1.968057850800341
+              ],
+              "velX": [
+                14.98666722122836,
+                14.99107104199295
+              ],
+              "yawVel": [
+                0.1304254621860362,
+                0.1312674635947396
+              ],
+              "driveline.differential.dw": [
+                -0.3182601217839647,
+                -0.3136736636789692
+              ],
+              "driveline.differential.T_lock": [
+                23.59385815265165,
+                23.60250664516191
+              ],
+              "driveline.differential.lossPower": [
+                7.400771927064158,
+                7.511736639296064
+              ]
+            }
+          }
+        ]
+      },
+      "accepted": true,
+      "state_events": 7,
+      "convergence_failures": 0
+    }
+  ],
+  "tight_tolerance_final_minus_nominal": {
+    "accY": -1.0963640284966658e-05,
+    "velX": -1.0015168150800946e-05,
+    "yawVel": -2.505211026959664e-07,
+    "driveline.differential.dw": -2.285242658162101e-06,
+    "driveline.differential.T_lock": -0.00018823998020067734
+  },
+  "build_wall_s": 157.76055396604352,
+  "omc_version": "v1.27.0-cmake",
+  "runner_sha256": "34c7505874d6b17bc5ff8fe81eb3360c2c22aebfb56afe5996c38e9b365f3a69",
+  "comparison_audit": "Each nominal reference/candidate pair uses the same binary and identical overrides except frictionGain. All runs cold-start; no imported checkpoint or loaded trim.",
+  "limitations": "Wall time excludes one-time build. Diagnostic curve is unmeasured and not a default change. Full vehicle studies beyond these corners/sequence have not been benchmarked. Killed stdout can lack point markers; native CSV completed-point counter and phase summaries determine acceptance."
+}
