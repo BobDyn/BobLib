@@ -1019,5 +1019,5 @@
       "reason": "Tolerance was incorrectly passed as a model override and ignored; stopped and all results excluded. Corrected campaign uses the native -tolerance flag."
     }
   ],
-  "hardware_audit": "No hardware-specific friction/damping measurements found in searched BobLib/BobSim sources and configuration documents. UsersGuide explicitly labels default calibration illustrative, not Drexler/Quaife specifications."
+  "hardware_audit": "No hardware-specific friction/damping measurements found in searched BobLib/BobSim sources and configuration documents. UsersGuide explicitly labels default calibration illustrative, not specifications for a particular manufacturer or assembly."
 }

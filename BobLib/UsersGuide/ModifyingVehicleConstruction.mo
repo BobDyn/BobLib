@@ -68,8 +68,8 @@ Changing the number of table rows changes model structure and requires rebuildin
 The inertia is modeled at each differential output; the default damping is
 <code>2*sqrt(stiffness*inertia)</code>. These values are not axle totals.</p>
 <p>ClutchLSD represents plate-LSD behavior; TorqueBiasing represents effective
-helical-LSD behavior. Defaults are illustrative, not calibrated Drexler or
-Quaife specifications. Both use MSL static/sliding friction. Drive/coast selection
+helical-LSD behavior. Defaults are illustrative, not calibrated specifications for a particular
+manufacturer or assembly. Both use MSL static/sliding friction. Drive/coast selection
 uses signed input torque; reverse-direction power-based selection is not modeled.
 The four-post central-brake calculation still assumes an open differential.</p>
 <h4>VehicleInterfaces Boundary</h4>
