@@ -14,8 +14,10 @@ record DifferentialRecord
   parameter Real coastTorqueBiasRatio(min = 1) = 1
     "Effective coast-side high/low output torque limit; requires calibration";
   parameter Real slidingFrictionRatio(min = 1e-6, max = 1) = 0.85
-    "Sliding/static clutch torque capacity";
+    "Low-speed sliding/static clutch torque capacity; scaled by slidingFrictionShape at finite slip";
   parameter Real driveSideTorqueSign = 1
     "Input torque sign selecting drive calibration (reverse operation uses the same sign convention)";
+  parameter Real slidingFrictionShape[:, 2] = [0, 1]
+    "Columns: absolute side-gear/carrier pack slip [rad/s], positive multiplier of slidingFrictionRatio; first row [0,1]; constant beyond final speed";
   annotation(Documentation(info = "<html><p>Component calibration.</p></html>"));
 end DifferentialRecord;

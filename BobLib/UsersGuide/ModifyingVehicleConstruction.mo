@@ -42,13 +42,27 @@ Choices are Open, ClutchLSD, TorqueBiasing, and Locked from
 <ul>
 <li>Open: equal output torques, no slip resistance.</li>
 <li>ClutchLSD: preloadTorque and drive/coastLockingFraction set static transfer
-capacity. slidingFrictionRatio is an Advanced setting. Preload is inter-output
-transfer torque; output torque difference is twice this value.</li>
+capacity. slidingFrictionRatio sets the low-speed sliding/static ratio.
+slidingFrictionShape optionally supplies the speed dependence of sliding friction.
+Preload is inter-output transfer torque; output torque difference is twice this value.</li>
 <li>TorqueBiasing: driveTorqueBiasRatio and coastTorqueBiasRatio bound the
 high/low output torque ratio in same-sign steady transmission. There is no
 preload and capacity vanishes at zero input torque.</li>
 <li>Locked: outputs share one angle; external halfshaft compliance remains.</li>
 </ul>
+<p>The plate-LSD formulation separates static capacity from sliding friction:
+<code>C = preloadTorque + lockingFraction*abs(inputTorque)/2</code> and
+<code>abs(slidingTorque) = C*slidingFrictionRatio*shape(abs(wLeft-wRight)/2)</code>.
+The shape table columns are absolute side-gear/carrier clutch-pack speed in rad/s
+and a positive multiplier. Start with [0,1], then strictly increasing speeds.
+The multiplier may decrease or increase; it is not an absolute coefficient of friction.
+Interpolation is shape-preserving C1 and the final value is held beyond the table.
+The default [0,1] retains constant sliding friction and the original 0.85 ratio.
+Static locking remains a constraint with capacity C, independently of table shape.
+The table describes a general rate-dependent Coulomb law; temperature, wear and
+pressure-dependent friction are not represented. No manufacturer data is required
+to use the formulation, but quantitative hardware predictions require calibration.
+Changing the number of table rows changes model structure and requires rebuilding.</p>
 <p>Halfshaft parameters are per side: one shared <code>pDriveline.halfshaft.stiffness</code>,
 <code>pDriveline.halfshaft.damping</code>, and <code>pDriveline.halfshaft.inertia</code> set configures both branches.
 The inertia is modeled at each differential output; the default damping is

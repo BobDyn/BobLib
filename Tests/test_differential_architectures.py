@@ -54,10 +54,11 @@ end Sticking;
     run_model(tmp_path, f'loadFile("{fixture}"); simulate(Sticking, stopTime=0.1);')
 
 
-def test_clutch_breakaway(tmp_path):
+@pytest.mark.parametrize('shape', ['[0,1]', '[0,1;0.5,0.8]', '[0,1;0.5,1.2]'])
+def test_clutch_breakaway(tmp_path, shape):
     fixture = tmp_path / 'Breakaway.mo'
     fixture.write_text('''model Breakaway
-  BobLib.Drivelines.Internal.Differential1D diff;
+  BobLib.Drivelines.Internal.Differential1D diff(pDifferential(slidingFrictionShape=SHAPE));
   Modelica.Mechanics.Rotational.Sources.ConstantTorque inputTorque(tau_constant=200);
   Modelica.Mechanics.Rotational.Sources.Torque leftLoad, rightLoad;
   Modelica.Mechanics.Rotational.Components.Inertia left(J=1, w(start=10,fixed=true), phi(start=0,fixed=true));
@@ -74,8 +75,31 @@ equation
   assert(time<=0.15 or (diff.dw < -1 and not diff.locked), "Clutch did not release above capacity");
   assert(diff.lossPower >= -1e-6, "Clutch generates energy");
 end Breakaway;
-''')
+'''.replace('SHAPE', shape))
     run_model(tmp_path, f'loadFile("{fixture}"); simulate(Breakaway, stopTime=0.2);')
+
+
+@pytest.mark.parametrize('direction', [-1, 1])
+@pytest.mark.parametrize('multiplier', [0.8, 1.2])
+def test_pack_speed_curve_and_constant_extrapolation(tmp_path, direction, multiplier):
+    fixture = tmp_path/'Curve.mo'
+    fixture.write_text(f'''model Curve
+  BobLib.Drivelines.Internal.Differential1D diff(pDifferential(slidingFrictionShape=[0,1;0.5,{multiplier}]));
+  Modelica.Mechanics.Rotational.Sources.ConstantTorque inputTorque(tau_constant=200);
+  Modelica.Mechanics.Rotational.Sources.Speed left(exact=true), right(exact=true);
+equation
+  connect(inputTorque.flange,diff.shaft_in);
+  connect(left.flange,diff.shaft_left);
+  connect(right.flange,diff.shaft_right);
+  left.w_ref=10;
+  right.w_ref=10+({direction})*(1+time);
+  assert(abs(diff.T_lock-({direction})*0.85*55*{multiplier})<1e-6, "Pack-speed knot or constant extrapolation incorrect");
+  assert(abs(diff.capacity-55)<1e-6, "Sliding curve changed static capacity");
+  assert(diff.lossPower>=0, "Friction generated energy");
+  assert(abs(diff.T_in*diff.w_in-diff.T_left_drive*diff.w_l-diff.T_right_drive*diff.w_r-diff.lossPower)<1e-6, "Power imbalance");
+end Curve;
+''')
+    run_model(tmp_path, f'loadFile("{fixture}"); simulate(Curve, stopTime=1);')
 
 
 def test_vehicle_architecture_choices(tmp_path):

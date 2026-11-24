@@ -9,6 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize('fixture,modification,diagnostic', [
+    ('Drivelines.Internal.TestDifferential1D',
+     'dut(pDifferential(slidingFrictionShape=[0,0.8]))', 'slidingFrictionShape must start at [0,1]'),
+    ('Drivelines.Internal.TestDifferential1D',
+     'dut(pDifferential(slidingFrictionShape=[0,1;0.5,-1]))', 'slidingFrictionShape multipliers must be positive'),
     ('ElectricDrives.Internal.TestPowerLimitedMotor',
      'motoringForward(pMotor(eta_reg=0))', 'PowerLimitedMotor: efficiencies'),
     ('ElectricDrives.Internal.TestPowerLimitedMotor',

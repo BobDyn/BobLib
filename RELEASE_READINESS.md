@@ -701,3 +701,43 @@ threshold or full-vehicle formulation changed. Reproduce in a fresh directory:
 ```sh
 python Tests/investigate_pack_sensitivity.py --output /tmp/pack-damping-sensitivity
 ```
+
+### General configurable plate-friction formulation
+
+The intended product is a general differential formulation, not a preset for a
+specific manufacturer. Hardware identification is not a prerequisite for this
+implementation. The physical sensitivities above motivate separating static
+capacity from the shape of sliding friction; they do not select a default curve.
+
+`DifferentialRecord.slidingFrictionShape[:,2]` is appended after existing fields
+to preserve their order. Its columns are absolute physical pack angular slip
+(rad/s) and a positive multiplier of `slidingFrictionRatio`. The first row must
+be [0,1], and subsequent speeds must strictly increase. Multipliers may weaken
+or strengthen friction. Static capacity remains
+`preloadTorque + lockingFraction*abs(T_in)/2`; sliding magnitude becomes
+`capacity*slidingFrictionRatio*shape(abs(dw)/2)`.
+
+The implementation maps pack speed to the equivalent cross-shaft clutch and
+uses MSL shape-preserving C1 interpolation. A final flat table segment makes
+extrapolation constant, preventing a weakening curve from extrapolating into
+negative dissipation. The single-row default retains the original constant
+0.85 law. True static locking and release remain MSL constraints/events; making
+the sliding curve smooth does not erase the physical breakaway transition.
+The additional curve applies to ClutchLSD; other architecture laws are unchanged.
+Changing the number of table rows requires a model rebuild. This is a Modelica
+record capability; no BobSim UI control was added in this change.
+
+Forty focused checks pass across the validation runs: default architecture
+torque/power behavior, static locking and breakaway, weakening/strengthening
+curves in both slip directions, pack-speed and plateau mapping, invalid curve
+guards, default friction/shaft regressions, equivalent-pack tests, parameter
+documentation, and a full-vehicle checkModel pass for all four differential
+architectures. A public-record curve reproduces the diagnostic steady-sliding
+branch at approximately -0.105703 rad/s with energy/power checks. This example
+remains unmeasured and is not promoted to the default. Lint and whitespace
+checks pass. Initialization baselines and settling criteria are unchanged.
+
+The formulation is general within a symmetric rate-dependent Coulomb plate LSD.
+Temperature, wear, asymmetric pack properties and pressure-dependent friction
+are not modeled. No new full-vehicle speedup is claimed, and the preserved
+reference calibration can still exhibit the characterized limit cycle.

@@ -46,12 +46,35 @@ protected
     if limitedSlip annotation(Placement(visible = limitedSlip, transformation(origin = {80, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
   Real biasRatio;
   Real lockingFraction;
+  final parameter Integer frictionRows = size(pDifferential.slidingFrictionShape, 1)
+    "Number of supplied physical pack-speed friction samples";
+  // Two identical packs each slip at half the output-shaft speed difference.
+  // Append a flat segment so MSL's last-segment extrapolation stays constant.
+  final parameter Real packFrictionTable[frictionRows + 1, 2] = cat(1,
+    [2*pDifferential.slidingFrictionShape[:, 1], frictionRatio*pDifferential.slidingFrictionShape[:, 2]],
+    [2*pDifferential.slidingFrictionShape[frictionRows, 1] + 1,
+     frictionRatio*pDifferential.slidingFrictionShape[frictionRows, 2]])
+    "Equivalent cross-shaft speed [rad/s] and normalized sliding capacity, with flat extrapolation";
 
   Modelica.Mechanics.Rotational.Components.Clutch clutch(
-    fn_max = 1, cgeo = 1, mu_pos = [0, frictionRatio], peak = 1/frictionRatio)
+    fn_max = 1, cgeo = 1,
+    mu_pos = if differentialArchitecture == DifferentialArchitecture.ClutchLSD and frictionRows > 1 then packFrictionTable else [0, frictionRatio],
+    peak = 1/frictionRatio,
+    smoothness = Modelica.Blocks.Types.Smoothness.MonotoneContinuousDerivative1)
     if limitedSlip annotation(Placement(visible = limitedSlip, transformation(origin = {40, 0}, extent = {{-20, -20}, {20, 20}}, rotation = -90)));
 
 equation
+  assert(frictionRows >= 1, "Differential1D: slidingFrictionShape requires at least one row");
+  assert(pDifferential.slidingFrictionShape[1, 1] == 0 and pDifferential.slidingFrictionShape[1, 2] == 1,
+    "Differential1D: slidingFrictionShape must start at [0,1] to preserve static capacity and the low-speed sliding ratio");
+  for i in 1:frictionRows loop
+    assert(pDifferential.slidingFrictionShape[i, 2] > 0,
+      "Differential1D: slidingFrictionShape multipliers must be positive");
+  end for;
+  for i in 2:frictionRows loop
+    assert(pDifferential.slidingFrictionShape[i, 1] > pDifferential.slidingFrictionShape[i - 1, 1],
+      "Differential1D: slidingFrictionShape pack speeds must strictly increase");
+  end for;
   assert(differentialArchitecture <> DifferentialArchitecture.Locked, "Use LockedDifferential1D for spool kinematics");
   assert(abs(abs(pDifferential.driveSideTorqueSign) - 1) < 1e-12, "driveSideTorqueSign must be +1 or -1");
   assert(pDifferential.preloadTorque >= 0 and pDifferential.driveLockingFraction >= 0 and pDifferential.driveLockingFraction <= 1 and
@@ -90,6 +113,6 @@ equation
     T_lock = 0;
     locked = false;
   end if;
-  annotation(Documentation(info = "<html><p>Plate LSD: static transfer capacity is preloadTorque + lockingFraction*abs(T_in)/2. MSL Coulomb friction provides true sticking and sliding. Preload is transfer torque, not an unspecified bench breakaway measurement.</p><p>TorqueBiasing: effective capacity is abs(T_in)/2*(TBR-1)/(TBR+1), with no preload. This bounds the output torque ratio in same-sign steady transmission. At zero input torque capacity vanishes. Equal output speeds can occur below the friction limit; they are not constrained as a spool.</p><p>Calibration is generic, not a manufacturer preset. Drive/coast selection follows signed input torque; reverse-direction power-based selection is not implemented. Gear losses, temperature and wear are omitted.</p></html>"),
+  annotation(Documentation(info = "<html><p>Plate LSD: static transfer capacity is preloadTorque + lockingFraction*abs(T_in)/2. MSL Coulomb friction provides true sticking and sliding. slidingFrictionShape scales the low-speed slidingFrictionRatio against physical pack slip abs(w_l-w_r)/2, with shape-preserving C1 interpolation and constant end extrapolation. The default shape [0,1] preserves the constant sliding law. Static capacity is independent of this shape. Preload is transfer torque, not an unspecified bench breakaway measurement.</p><p>TorqueBiasing: effective capacity is abs(T_in)/2*(TBR-1)/(TBR+1), with no preload. This bounds the output torque ratio in same-sign steady transmission. At zero input torque capacity vanishes. Equal output speeds can occur below the friction limit; they are not constrained as a spool.</p><p>Calibration is generic, not a manufacturer preset. Drive/coast selection follows signed input torque; reverse-direction power-based selection is not implemented. Gear losses, temperature and wear are omitted.</p></html>"),
     Diagram(coordinateSystem(extent = {{-100, -60}, {100, 60}})));
 end Differential1D;

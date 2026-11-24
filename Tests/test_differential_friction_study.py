@@ -59,6 +59,19 @@ def test_reference_cycle_energy_accounting(tmp_path):
     assert abs(cycle['stored_mechanical_energy_change_J']) < 1e-4
 
 
+def test_public_pack_curve_matches_diagnostic_sliding_branch(tmp_path):
+    source = tire_fixture('reference', 0.45, 1e-7).replace('  Differential diff;',
+        '  Differential diff(pDifferential(slidingFrictionShape=[0,1;0.1,0.875/0.85;0.2,0.925/0.85;0.4,1/0.85;0.8,1/0.85]));')
+    model = tmp_path/'FrictionRig.mo'
+    model.write_text(source)
+    run_model(tmp_path, f'loadFile("{model}"); simulate(FrictionRig, stopTime=1, tolerance=1e-7, outputFormat="csv");')
+    result = summarize(tmp_path/'FrictionRig_res.csv')
+    assert result['late_lock_transitions'] == 0
+    assert result['late_slip_range_rad_s'] == pytest.approx([-0.105703, -0.105703], abs=2e-5)
+    assert result['max_energy_residual_J'] < 1e-4
+    assert result['max_power_residual_W'] < 1e-6
+
+
 @pytest.mark.parametrize('tolerance', [1e-6, 1e-7])
 def test_loaded_halfshafts_return_to_sliding_without_changing_friction(tmp_path, tolerance):
     from investigate_differential_friction import loaded_tire_fixture
