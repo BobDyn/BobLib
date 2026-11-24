@@ -1,0 +1,1023 @@
+{
+  "scope": "Unmeasured sensitivity, not calibration; 0.85 low-speed sliding/static ratio retained",
+  "revision": "08d3ce49e5ecd6ed098e82bccf809c0f8cf3e9e9",
+  "fixture_sha256": "7e4ff0e5da36e1a88e3d24dd0ec877cfc7b36455bfdda0d5886ff3eae2d2b10b",
+  "binary_sha256": "6001abeabd874c217e39589c929fd7eb8ff9b01dfe6f1323a251f6067de1b8e1",
+  "omc_version": "v1.27.0-cmake",
+  "artifacts": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4",
+  "cases": [
+    {
+      "gain": 0,
+      "damping_scale": 0.25,
+      "tolerance": 1e-06,
+      "wall_s": 0.5895695840008557,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=0.25",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-0.25-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 14,
+      "late_slip_range_rad_s": [
+        -0.844332325913868,
+        1.062687715602806e-10
+      ],
+      "late_torque_range_Nm": [
+        18.74629684210463,
+        26.03750000290923
+      ],
+      "max_energy_residual_J": 4.779118199849108e-05,
+      "max_power_residual_W": 2.683009370230138e-11,
+      "min_clutch_loss_W": -2.774743457521578e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 14.630680583920213,
+        "start_time_s": 2.877118609862305,
+        "end_time_s": 2.945468130191458,
+        "net_input_minus_wheel_work_J": 0.14785225001889835,
+        "stored_mechanical_energy_change_J": -1.4884226686717739e-05,
+        "total_dissipation_J": 0.14786796881028952,
+        "clutch_dissipation_trapezoid_J": 0.14732021511550583,
+        "shaft_damping_dissipation_by_difference_J": 0.000547753694783687,
+        "energy_balance_residual_J": 8.345647044549764e-07
+      },
+      "csv_sha256": "efd1f04916f7a2e651fcf748c26d6f62b5649a25abf296c08c7abf2bae6a187c",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0,
+      "damping_scale": 0.25,
+      "tolerance": 1e-07,
+      "wall_s": 0.6277827019803226,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=0.25",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-0.25-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 14,
+      "late_slip_range_rad_s": [
+        -0.8435913127029551,
+        1.793409865058493e-11
+      ],
+      "late_torque_range_Nm": [
+        18.74969529009735,
+        26.03750000038821
+      ],
+      "max_energy_residual_J": 5.900907723344062e-06,
+      "max_power_residual_W": 3.04680725093931e-11,
+      "min_clutch_loss_W": -4.669590936206192e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 14.61922919615134,
+        "start_time_s": 2.877536742602684,
+        "end_time_s": 2.945939801791554,
+        "net_input_minus_wheel_work_J": 0.14790805911691862,
+        "stored_mechanical_energy_change_J": -2.3828801829495205e-06,
+        "total_dissipation_J": 0.14791056333228347,
+        "clutch_dissipation_trapezoid_J": 0.1473633098000149,
+        "shaft_damping_dissipation_by_difference_J": 0.0005472535322685601,
+        "energy_balance_residual_J": 1.2133518190182713e-07
+      },
+      "csv_sha256": "492a8b490e91878ca22d3c2b899ff841e55b174c0925cbb4021d2960a0b54285",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0,
+      "damping_scale": 1,
+      "tolerance": 1e-06,
+      "wall_s": 0.5946907979669049,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=1",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-1-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.8135766514511289,
+        1.084430323317065e-10
+      ],
+      "late_torque_range_Nm": [
+        19.04024638894703,
+        26.03750000289383
+      ],
+      "max_energy_residual_J": 7.73012208981072e-05,
+      "max_power_residual_W": 2.97859514830634e-11,
+      "min_clutch_loss_W": -2.823585454636556e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 14.801712102809184,
+        "start_time_s": 2.908545106792981,
+        "end_time_s": 2.97610485887127,
+        "net_input_minus_wheel_work_J": 0.1452538787726363,
+        "stored_mechanical_energy_change_J": 4.774894640036109e-05,
+        "total_dissipation_J": 0.1452045813005558,
+        "clutch_dissipation_trapezoid_J": 0.14412507791018872,
+        "shaft_damping_dissipation_by_difference_J": 0.0010795033903670814,
+        "energy_balance_residual_J": -1.5485256801284208e-06
+      },
+      "csv_sha256": "5f920a60eaf76a1f55c1e72af018e9a65758fd7e7249889cd869ed2b30ec6822",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0,
+      "damping_scale": 1,
+      "tolerance": 1e-07,
+      "wall_s": 0.6403031490044668,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=1",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-1-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.8135778972160921,
+        1.517719283583574e-11
+      ],
+      "late_torque_range_Nm": [
+        19.03931857594126,
+        26.03750000044154
+      ],
+      "max_energy_residual_J": 1.687424239094071e-05,
+      "max_power_residual_W": 3.058175934711471e-11,
+      "min_clutch_loss_W": -3.951761584691956e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 14.801674774107578,
+        "start_time_s": 2.908543551312074,
+        "end_time_s": 2.976103473770936,
+        "net_input_minus_wheel_work_J": 0.1451584218982811,
+        "stored_mechanical_energy_change_J": -4.852993629356206e-05,
+        "total_dissipation_J": 0.1452068321138107,
+        "clutch_dissipation_trapezoid_J": 0.1441258098287105,
+        "shaft_damping_dissipation_by_difference_J": 0.0010810222851001805,
+        "energy_balance_residual_J": -1.1972076396915554e-07
+      },
+      "csv_sha256": "c9a154e1774d928077b462fce6611a79fe17979582be8ee165dbc12dfd693fe6",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0,
+      "damping_scale": 4,
+      "tolerance": 1e-06,
+      "wall_s": 0.5995396120706573,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=4",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-4-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 15,
+      "late_slip_range_rad_s": [
+        -0.7764521188729105,
+        1.058992893376853e-10
+      ],
+      "late_torque_range_Nm": [
+        19.06570129105663,
+        26.03750000290561
+      ],
+      "max_energy_residual_J": 3.58891957432661e-05,
+      "max_power_residual_W": 3.467448550509289e-12,
+      "min_clutch_loss_W": -2.767713170059373e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 15.461843236623551,
+        "start_time_s": 2.925978644392546,
+        "end_time_s": 2.990653986439176,
+        "net_input_minus_wheel_work_J": 0.13709245544939286,
+        "stored_mechanical_energy_change_J": -1.7409661694500755e-05,
+        "total_dissipation_J": 0.13710846562992973,
+        "clutch_dissipation_trapezoid_J": 0.13539988886215043,
+        "shaft_damping_dissipation_by_difference_J": 0.0017085767677793018,
+        "energy_balance_residual_J": -1.3994811576267807e-06
+      },
+      "csv_sha256": "f84fbf36fbb75f44f9e71f0129ec3207d4a396c3c77145f1a97d1ce3988490fb",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0,
+      "damping_scale": 4,
+      "tolerance": 1e-07,
+      "wall_s": 0.6380190280033275,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0,dampingScale=4",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0-damping-4-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 15,
+      "late_slip_range_rad_s": [
+        -0.776409447161754,
+        1.803357463359134e-11
+      ],
+      "late_torque_range_Nm": [
+        19.07060071130998,
+        26.03750000046803
+      ],
+      "max_energy_residual_J": 1.459653785218507e-05,
+      "max_power_residual_W": 1.477928890381008e-12,
+      "min_clutch_loss_W": -4.695491995284243e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 15.4619809007939,
+        "start_time_s": 2.925955020911218,
+        "end_time_s": 2.990629787127535,
+        "net_input_minus_wheel_work_J": 0.13711378953224163,
+        "stored_mechanical_energy_change_J": 3.815628417669359e-06,
+        "total_dissipation_J": 0.13710933954416937,
+        "clutch_dissipation_trapezoid_J": 0.13539593485443333,
+        "shaft_damping_dissipation_by_difference_J": 0.0017134046897360478,
+        "energy_balance_residual_J": -6.343596545832497e-07
+      },
+      "csv_sha256": "a2799a1ea0fcae486483e919ae9596dfaf155261ff8683a7fd99475a028c0eed",
+      "applied_probes": {
+        "gainProbe": 0.0,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.85
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 0.25,
+      "tolerance": 1e-06,
+      "wall_s": 0.6251505300169811,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=0.25",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-0.25-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6946106108583763,
+        1.03270281215373e-10
+      ],
+      "late_torque_range_Nm": [
+        20.31563544956522,
+        26.03750000290007
+      ],
+      "max_energy_residual_J": 2.883319072566337e-05,
+      "max_power_residual_W": 2.671640686457977e-11,
+      "min_clutch_loss_W": -2.706660673652373e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 16.10381053761099,
+        "start_time_s": 2.926197318136028,
+        "end_time_s": 2.988294422275726,
+        "net_input_minus_wheel_work_J": 0.12801676468778656,
+        "stored_mechanical_energy_change_J": -0.00021421035418711654,
+        "total_dissipation_J": 0.12823183880045974,
+        "clutch_dissipation_trapezoid_J": 0.127852838036705,
+        "shaft_damping_dissipation_by_difference_J": 0.00037900076375474434,
+        "energy_balance_residual_J": 8.637584860693437e-07
+      },
+      "csv_sha256": "0ff4e9c8399cab41a6eb625819b1e5fe8f63c7aea2965a8418e4ace32c3d7dba",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 0.25,
+      "tolerance": 1e-07,
+      "wall_s": 0.6660537970019504,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=0.25",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-0.25-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6942151534698837,
+        1.500666257925332e-11
+      ],
+      "late_torque_range_Nm": [
+        20.3181542092824,
+        26.03750000048118
+      ],
+      "max_energy_residual_J": 8.472624841715515e-06,
+      "max_power_residual_W": 3.024069883394986e-11,
+      "min_clutch_loss_W": -3.907359769145291e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 16.096506896073883,
+        "start_time_s": 2.926217169437335,
+        "end_time_s": 2.988342449565281,
+        "net_input_minus_wheel_work_J": 0.12816719594939752,
+        "stored_mechanical_energy_change_J": -1.0338201292370286e-05,
+        "total_dissipation_J": 0.12817754866328013,
+        "clutch_dissipation_trapezoid_J": 0.12779912273389152,
+        "shaft_damping_dissipation_by_difference_J": 0.0003784259293886094,
+        "energy_balance_residual_J": 1.4512590240656209e-08
+      },
+      "csv_sha256": "e1af6ffdf0de08e61fca44f9db9c25f1cfb758353742e21213a8db475bfaa9b8",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 1,
+      "tolerance": 1e-06,
+      "wall_s": 0.6146431680535898,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=1",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-1-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6706617468907865,
+        1.054729636962293e-10
+      ],
+      "late_torque_range_Nm": [
+        20.42664855692338,
+        26.0375000028855
+      ],
+      "max_energy_residual_J": 3.746211135080557e-05,
+      "max_power_residual_W": 3.04680725093931e-11,
+      "min_clutch_loss_W": -2.746252292534886e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 16.290191192655115,
+        "start_time_s": 2.889689195404274,
+        "end_time_s": 2.951075829125975,
+        "net_input_minus_wheel_work_J": 0.12575421430915945,
+        "stored_mechanical_energy_change_J": -0.00026757161089108195,
+        "total_dissipation_J": 0.1260222409847982,
+        "clutch_dissipation_trapezoid_J": 0.12527844512994687,
+        "shaft_damping_dissipation_by_difference_J": 0.0007437958548513202,
+        "energy_balance_residual_J": 4.550647476619929e-07
+      },
+      "csv_sha256": "e718acdae7038675548c6801559925f6c6b331a4a444272613a84d1df05ea72e",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 1,
+      "tolerance": 1e-07,
+      "wall_s": 0.679375157924369,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=1",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-1-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6706677173679765,
+        1.291766693611862e-11
+      ],
+      "late_torque_range_Nm": [
+        20.43001614595562,
+        26.03750000045563
+      ],
+      "max_energy_residual_J": 4.046597751994341e-06,
+      "max_power_residual_W": 3.080913302255794e-11,
+      "min_clutch_loss_W": -3.359737377232628e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 16.29023081681384,
+        "start_time_s": 2.889699024206896,
+        "end_time_s": 2.951085508612498,
+        "net_input_minus_wheel_work_J": 0.12601743609050864,
+        "stored_mechanical_energy_change_J": -4.447998691148314e-06,
+        "total_dissipation_J": 0.1260218478113604,
+        "clutch_dissipation_trapezoid_J": 0.12527916339310724,
+        "shaft_damping_dissipation_by_difference_J": 0.0007426844182531478,
+        "energy_balance_residual_J": -3.627783939919027e-08
+      },
+      "csv_sha256": "1687a6f64ddcbf097785cb30ae1cdcf09f49d8e3da64d10be26cb61a2989baa2",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 4,
+      "tolerance": 1e-06,
+      "wall_s": 0.632142802933231,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=4",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-4-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6466296838629262,
+        1.025171059154673e-10
+      ],
+      "late_torque_range_Nm": [
+        20.3793565858562,
+        26.03750000286907
+      ],
+      "max_energy_residual_J": 4.573306836164193e-05,
+      "max_power_residual_W": 3.637978807091713e-12,
+      "min_clutch_loss_W": -2.684089750745789e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.007914260553036,
+        "start_time_s": 2.896414095550529,
+        "end_time_s": 2.955210252720684,
+        "net_input_minus_wheel_work_J": 0.11955724383633548,
+        "stored_mechanical_energy_change_J": 2.4661403983827768e-05,
+        "total_dissipation_J": 0.11953455764322563,
+        "clutch_dissipation_trapezoid_J": 0.11837733475913728,
+        "shaft_damping_dissipation_by_difference_J": 0.0011572228840883436,
+        "energy_balance_residual_J": 1.975210873972344e-06
+      },
+      "csv_sha256": "6f8dfe2a6ec8051107c25df06c10d0b0c493e583598b59b27dd003a0d9ca91cf",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.25,
+      "damping_scale": 4,
+      "tolerance": 1e-07,
+      "wall_s": 0.6742270520189777,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.25,dampingScale=4",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.25-damping-4-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 16,
+      "late_slip_range_rad_s": [
+        -0.6466365884307521,
+        1.41966438604868e-11
+      ],
+      "late_torque_range_Nm": [
+        20.38460530617893,
+        26.03750000045007
+      ],
+      "max_energy_residual_J": 4.454277757304226e-06,
+      "max_power_residual_W": 1.477928890381008e-12,
+      "min_clutch_loss_W": -3.696451145229909e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.007823904184892,
+        "start_time_s": 2.896424101189181,
+        "end_time_s": 2.955220570721885,
+        "net_input_minus_wheel_work_J": 0.11955890613959852,
+        "stored_mechanical_energy_change_J": 2.6183864008544333e-05,
+        "total_dissipation_J": 0.11953248413216766,
+        "clutch_dissipation_trapezoid_J": 0.1183795743464727,
+        "shaft_damping_dissipation_by_difference_J": 0.001152909785694961,
+        "energy_balance_residual_J": -2.3814342231531782e-07
+      },
+      "csv_sha256": "2ef66701ace705e83eaef6231e321913ec98c58918f1108e5f0b7ac6401f592e",
+      "applied_probes": {
+        "gainProbe": 0.25,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.86875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 0.25,
+      "tolerance": 1e-06,
+      "wall_s": 0.628448190051131,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=0.25",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-0.25-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 17,
+      "late_slip_range_rad_s": [
+        -0.5888559204079087,
+        1.024602624966064e-10
+      ],
+      "late_torque_range_Nm": [
+        21.38171678181955,
+        26.0375000029153
+      ],
+      "max_energy_residual_J": 2.29255322778954e-05,
+      "max_power_residual_W": 3.04680725093931e-11,
+      "min_clutch_loss_W": -2.667809085032475e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.254397187196403,
+        "start_time_s": 2.904569223768784,
+        "end_time_s": 2.962525464670787,
+        "net_input_minus_wheel_work_J": 0.11532562933289014,
+        "stored_mechanical_energy_change_J": -0.00018127590081462586,
+        "total_dissipation_J": 0.11550675696128998,
+        "clutch_dissipation_trapezoid_J": 0.11520607391570402,
+        "shaft_damping_dissipation_by_difference_J": 0.0003006830455859616,
+        "energy_balance_residual_J": -1.482724147905401e-07
+      },
+      "csv_sha256": "d07c3d392c1482e95d235dbfb0cebaf261cf2d015d9ce5d82ba23e83302ec437",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 0.25,
+      "tolerance": 1e-07,
+      "wall_s": 0.6914453339995816,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=0.25",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-0.25-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 17,
+      "late_slip_range_rad_s": [
+        -0.5886532537967071,
+        1.246291958523216e-11
+      ],
+      "late_torque_range_Nm": [
+        21.38234595314983,
+        26.03750000046118
+      ],
+      "max_energy_residual_J": 4.015917085098408e-06,
+      "max_power_residual_W": 2.580691216280684e-11,
+      "min_clutch_loss_W": -3.24503268706128e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.25446759592316,
+        "start_time_s": 2.904429740392048,
+        "end_time_s": 2.962385744797323,
+        "net_input_minus_wheel_work_J": 0.11550006406561852,
+        "stored_mechanical_energy_change_J": -4.773617490627657e-06,
+        "total_dissipation_J": 0.11550482315945665,
+        "clutch_dissipation_trapezoid_J": 0.11520480560433731,
+        "shaft_damping_dissipation_by_difference_J": 0.00030001755511933903,
+        "energy_balance_residual_J": -1.4523652502873574e-08
+      },
+      "csv_sha256": "60f279c188a98464afd75be9fa892cc507305b0a9ff58d0524033309d33ca937",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 1,
+      "tolerance": 1e-06,
+      "wall_s": 0.6430765590630472,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=1",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-1-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 17,
+      "late_slip_range_rad_s": [
+        -0.5712465250705492,
+        1.017070871967007e-10
+      ],
+      "late_torque_range_Nm": [
+        21.39631937867496,
+        26.03750000290265
+      ],
+      "max_energy_residual_J": 2.296537081747374e-05,
+      "max_power_residual_W": 3.115019353572279e-11,
+      "min_clutch_loss_W": -2.648198283162849e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.43071499368316,
+        "start_time_s": 2.930058506051383,
+        "end_time_s": 2.987428499213591,
+        "net_input_minus_wheel_work_J": 0.11384731223622158,
+        "stored_mechanical_energy_change_J": -7.918258970107672e-05,
+        "total_dissipation_J": 0.11392652847282747,
+        "clutch_dissipation_trapezoid_J": 0.11335874138421456,
+        "shaft_damping_dissipation_by_difference_J": 0.0005677870886129088,
+        "energy_balance_residual_J": 3.364690481788557e-08
+      },
+      "csv_sha256": "552385b9f6a16486fb0ea0a968cfe0eab3bf8e5e5c1535b5e7d6ebde7580940a",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 1,
+      "tolerance": 1e-07,
+      "wall_s": 0.6648005259921774,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=1",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-1-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 17,
+      "late_slip_range_rad_s": [
+        -0.5710773775680735,
+        1.217870249092812e-11
+      ],
+      "late_torque_range_Nm": [
+        21.39952820024593,
+        26.0375000004299
+      ],
+      "max_energy_residual_J": 2.891782514780061e-06,
+      "max_power_residual_W": 3.069544618483633e-11,
+      "min_clutch_loss_W": -3.171029661109748e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 17.43058619359664,
+        "start_time_s": 2.930032918537809,
+        "end_time_s": 2.98740333562495,
+        "net_input_minus_wheel_work_J": 0.11391890937216331,
+        "stored_mechanical_energy_change_J": -7.492417779531024e-06,
+        "total_dissipation_J": 0.11392616968334668,
+        "clutch_dissipation_trapezoid_J": 0.1133588167541669,
+        "shaft_damping_dissipation_by_difference_J": 0.0005673529291797819,
+        "energy_balance_residual_J": -2.32106596165238e-07
+      },
+      "csv_sha256": "7c4bee49440b0e442fe8a2cb08e9d836d9e4767e7855c680bc2178485468c40c",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 4,
+      "tolerance": 1e-06,
+      "wall_s": 0.6393331550061703,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=4",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-4-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 19,
+      "late_slip_range_rad_s": [
+        -0.5555564200715253,
+        1.014939243759727e-10
+      ],
+      "late_torque_range_Nm": [
+        21.31694028732162,
+        26.03750000289774
+      ],
+      "max_energy_residual_J": 2.059880551996685e-05,
+      "max_power_residual_W": 3.069544618483633e-12,
+      "min_clutch_loss_W": -2.655228570633958e-09,
+      "last_complete_late_cycle": {
+        "frequency_hz": 18.19067214884215,
+        "start_time_s": 2.927549210328404,
+        "end_time_s": 2.982522440114399,
+        "net_input_minus_wheel_work_J": 0.10859658805903383,
+        "stored_mechanical_energy_change_J": 0.00016787417729346998,
+        "total_dissipation_J": 0.1084295877199617,
+        "clutch_dissipation_trapezoid_J": 0.10757049913978381,
+        "shaft_damping_dissipation_by_difference_J": 0.0008590885801778858,
+        "energy_balance_residual_J": 8.738382213380191e-07
+      },
+      "csv_sha256": "fd8993a37b70e98a09181535e0f5731ae427e58150a40301af0579ef57071a04",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 0.5,
+      "damping_scale": 4,
+      "tolerance": 1e-07,
+      "wall_s": 0.6843338350299746,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=0.5,dampingScale=4",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-0.5-damping-4-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 19,
+      "late_slip_range_rad_s": [
+        -0.5555592398167306,
+        1.188027454190888e-11
+      ],
+      "late_torque_range_Nm": [
+        21.32324253810684,
+        26.03750000044499
+      ],
+      "max_energy_residual_J": 3.547548573124004e-06,
+      "max_power_residual_W": 1.591615728102624e-12,
+      "min_clutch_loss_W": -3.093326483897126e-10,
+      "last_complete_late_cycle": {
+        "frequency_hz": 18.190800931209484,
+        "start_time_s": 2.927495569325645,
+        "end_time_s": 2.98246840992687,
+        "net_input_minus_wheel_work_J": 0.10839361524130187,
+        "stored_mechanical_energy_change_J": -3.367755041949749e-05,
+        "total_dissipation_J": 0.10842726707375938,
+        "clutch_dissipation_trapezoid_J": 0.10756936981334664,
+        "shaft_damping_dissipation_by_difference_J": 0.0008578972604127433,
+        "energy_balance_residual_J": -2.571796198225229e-08
+      },
+      "csv_sha256": "07c5327e2dae36e8cb25cd21ef678adf3aa67e95b3d740405ba9c54a38573d24",
+      "applied_probes": {
+        "gainProbe": 0.5,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.8875
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 0.25,
+      "tolerance": 1e-06,
+      "wall_s": 0.4839607699541375,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=0.25",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-0.25-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496699613,
+        -0.1057029496699471
+      ],
+      "late_torque_range_Nm": [
+        22.44732913915669,
+        22.44732913915673
+      ],
+      "max_energy_residual_J": 1.687358468416278e-05,
+      "max_power_residual_W": 7.389644451905042e-12,
+      "min_clutch_loss_W": -2.603796467597032e-09,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "c893f1d5735aefdb4485122d0dbe4b43ddbdd841a1a0e10b7a004dedf51b39b4",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 0.25,
+      "tolerance": 1e-07,
+      "wall_s": 0.5005763359367847,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=0.25",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-0.25-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496700181,
+        -0.1057029496699897
+      ],
+      "late_torque_range_Nm": [
+        22.4473291391568,
+        22.44732913915688
+      ],
+      "max_energy_residual_J": 2.166235191225496e-06,
+      "max_power_residual_W": 1.250555214937776e-12,
+      "min_clutch_loss_W": -2.604906512742668e-10,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "a65e0f7c24d27b586c7222a55a7ed8cbee1150fd41f832646647ddb46771ed03",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 8.660254037844387,
+        "rightDampingProbe": 8.660254037844387,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 1,
+      "tolerance": 1e-06,
+      "wall_s": 0.4882891640299931,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=1",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-1-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496700181,
+        -0.1057029496700039
+      ],
+      "late_torque_range_Nm": [
+        22.44732913915685,
+        22.44732913915688
+      ],
+      "max_energy_residual_J": 2.352900020241577e-05,
+      "max_power_residual_W": 1.4210854715202e-12,
+      "min_clutch_loss_W": -2.60416648272672e-09,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "c0dc0e4b1e2c2efc36d02de7b01639cf5f642f5d2c98ff86641c1680bdd166d3",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 1,
+      "tolerance": 1e-07,
+      "wall_s": 0.4940645480528474,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=1",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-1-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496699613,
+        -0.1057029496699471
+      ],
+      "late_torque_range_Nm": [
+        22.44732913915669,
+        22.44732913915673
+      ],
+      "max_energy_residual_J": 1.455101568126338e-06,
+      "max_power_residual_W": 2.000888343900442e-11,
+      "min_clutch_loss_W": -2.604906512742455e-10,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "760d8109f7ac3569ad2a6bd5a3f103e3beceeff2919d37859d39f2ab973b0d36",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 34.64101615137755,
+        "rightDampingProbe": 34.64101615137755,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 4,
+      "tolerance": 1e-06,
+      "wall_s": 0.4931240240111947,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=4",
+        "-tolerance=1e-06",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-4-tol-1e-06.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496700181,
+        -0.1057029496700039
+      ],
+      "late_torque_range_Nm": [
+        22.44732913915684,
+        22.44732913915688
+      ],
+      "max_energy_residual_J": 1.42706597898723e-05,
+      "max_power_residual_W": 1.875832822406664e-12,
+      "min_clutch_loss_W": -2.603796467597202e-09,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "97bd63f1c8117bb496125f4ea9c7d57180f22a1406396916df36f3fd038d82a6",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    },
+    {
+      "gain": 1,
+      "damping_scale": 4,
+      "tolerance": 1e-07,
+      "wall_s": 0.4957738360390067,
+      "command": [
+        "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/FrictionRig",
+        "-override=diff.frictionGain=1,dampingScale=4",
+        "-tolerance=1e-07",
+        "-r=/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v4/gain-1-damping-4-tol-1e-07.csv",
+        "-lv=LOG_STATS"
+      ],
+      "final_time_s": 3.0,
+      "late_lock_transitions": 0,
+      "late_slip_range_rad_s": [
+        -0.1057029496700324,
+        -0.1057029496700181
+      ],
+      "late_torque_range_Nm": [
+        22.44732913915687,
+        22.44732913915693
+      ],
+      "max_energy_residual_J": 2.713589992708876e-06,
+      "max_power_residual_W": 1.4210854715202e-12,
+      "min_clutch_loss_W": -2.604906512742707e-10,
+      "last_complete_late_cycle": null,
+      "csv_sha256": "8b8084633cb63f402b80c6f6673261129c357009f0a0f2d0bfa90ad262f3e3bf",
+      "applied_probes": {
+        "gainProbe": 1.0,
+        "leftDampingProbe": 138.5640646055102,
+        "rightDampingProbe": 138.5640646055102,
+        "diff.frictionTableProbe": 0.9249999999999999
+      }
+    }
+  ],
+  "script_sha256": "27cf5d477de69ccc16ffba171e441a78b1da7eb79eeb3dbb5f30b8a3b5b6c440",
+  "summary_sha256": "2e79c829c7cc537c47f1b42b551b6574ae7b5252530b46c033a854d41581182c",
+  "excluded_attempts": [
+    {
+      "path": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity",
+      "reason": "Probe absent from CSV; aborted before accepted result"
+    },
+    {
+      "path": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v2",
+      "reason": "Protected-component probe access prevented build"
+    },
+    {
+      "path": "/home/rhorvath/.cache/vehiclesim-friction-review/pack-damping-sensitivity-v3",
+      "reason": "Tolerance was incorrectly passed as a model override and ignored; stopped and all results excluded. Corrected campaign uses the native -tolerance flag."
+    }
+  ],
+  "hardware_audit": "No hardware-specific friction/damping measurements found in searched BobLib/BobSim sources and configuration documents. UsersGuide explicitly labels default calibration illustrative, not Drexler/Quaife specifications."
+}

@@ -637,3 +637,67 @@ python Tests/investigate_differential_friction.py --rig tire --splits 0.45 \
   --curves reference strengthening strengthening_pack_speed --output /tmp/pack-audit
 python -m pytest Tests/test_differential_pack_mapping.py Tests/test_differential_friction_study.py Tests/test_parameter_documentation.py
 ```
+
+### Pack friction versus shaft damping sensitivity
+
+`Tests/investigate_pack_sensitivity.py` builds one native diagnostic rig and
+runs a serial 4-by-3-by-2 matrix: hypothetical friction gains 0, 0.25, 0.5, 1;
+halfshaft damping scales 0.25, 1, 4; and DASSL tolerances 1e-6, 1e-7. All runs
+last three simulated seconds, with diagnostics over the final half-second.
+The road-speed split remains 0.45 rad/s and the sliding/static ratio at
+breakaway remains 0.85. Gain scales the rise of the existing hypothetical
+pack-speed curve, giving a high-speed plateau of 0.85+0.15*gain. The plateau
+is reached at 0.4 rad/s physical pack slip (0.8 rad/s differential slip).
+This is a bounded sensitivity study, not a search for a production calibration.
+
+At tolerance 1e-7, late peak differential-slip magnitudes are:
+
+| Friction gain | Damping x0.25 | Damping x1 | Damping x4 |
+|---|---|---|---|
+| 0 (reference) | 0.844 rad/s, cycling | 0.814 rad/s, cycling | 0.776 rad/s, cycling |
+| 0.25 | 0.694 rad/s, cycling | 0.671 rad/s, cycling | 0.647 rad/s, cycling |
+| 0.5 | 0.589 rad/s, cycling | 0.571 rad/s, cycling | 0.556 rad/s, cycling |
+| 1 | 0.105703 rad/s, steady sliding | 0.105703 rad/s, steady sliding | 0.105703 rad/s, steady sliding |
+
+Both tolerances agree on cycling versus steady sliding for all twelve parameter
+pairs. Reference cycle frequency changes from 14.62 to 15.46 Hz across the
+damping range. Strengthening gain 0.5 reduces amplitude but raises cycle
+frequency to 17.25-18.19 Hz. Event frequency alone is therefore not a useful
+measure of physical improvement. Damping alone did not remove the reference
+cycle within the tested sixteenfold range; a positive friction slope alone
+was not sufficient at every tested gain. No universal threshold is inferred.
+
+The maximum rotational-assembly energy residual across all cases is 7.74e-5 J;
+maximum differential power residual is 3.12e-11 W. Tiny negative clutch powers
+at events are below 2.9e-9 W in magnitude. Actual friction-table and damping
+parameters are checked through trace probes after each runtime override.
+Simulation wall times total 14.49 s for all 24 cases, excluding build and
+postprocessing. These are component-rig costs, not full-MBD vehicle runtimes.
+
+An initial campaign incorrectly supplied tolerance as a model parameter override;
+OpenModelica warned that it was ignored. That campaign was stopped and excluded.
+Accepted runs use the native `-tolerance` flag, and the runner rejects unknown
+override warnings. Earlier full-vehicle loaded-start comparisons already used
+the native flag and are unaffected. Failed probe/build attempts are also excluded.
+Evidence, commands, actual parameter probes and exclusions are retained in
+`Tests/review_results/pack_damping_sensitivity.json`.
+
+The searched BobLib/BobSim sources contain no hardware-specific friction or
+damping measurements; the user guide explicitly calls the defaults illustrative.
+To distinguish plausible calibrations, the priority evidence is:
+
+1. Differential identity, plate arrangement, drive/coast ramp specification,
+   preload measurement procedure and lubricant/temperature conditions.
+2. Transfer torque versus physical pack slip speed near zero, approached from
+   both directions and from both locked and already-sliding histories, at
+   several known input torques. Record breakaway separately from sliding torque.
+3. Independent shaft/axle torsional stiffness and decay measurements, with tire
+   loading and boundary conditions specified. Do not fit shaft damping to hide
+   an unknown clutch characteristic or tire relaxation response.
+
+The strongest curve remains diagnostic. No production calibration, acceptance
+threshold or full-vehicle formulation changed. Reproduce in a fresh directory:
+
+```sh
+python Tests/investigate_pack_sensitivity.py --output /tmp/pack-damping-sensitivity
+```

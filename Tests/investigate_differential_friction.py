@@ -123,14 +123,14 @@ def tire_fixture(curve: str, split: float, tolerance: float,
     return source
 
 
-def summarize(path: Path) -> dict:
+def summarize(path: Path, stop_time: float = 1) -> dict:
     with path.open() as stream:
         rows = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)]
     if not rows or any(not math.isfinite(v) for row in rows for v in row.values()):
         raise ValueError(f'Empty or nonfinite trace: {path}')
-    if abs(rows[-1]['time'] - 1) > 1e-9:
+    if abs(rows[-1]['time'] - stop_time) > 1e-9:
         raise ValueError(f'Incomplete trace: {path}')
-    late = [row for row in rows if row['time'] >= 0.5]
+    late = [row for row in rows if row['time'] >= stop_time - 0.5]
     transitions = sum(a['diff.locked'] != b['diff.locked'] for a, b in zip(late, late[1:], strict=False))
     releases = [i for i in range(1, len(late))
                 if late[i-1]['diff.locked'] and not late[i]['diff.locked']]

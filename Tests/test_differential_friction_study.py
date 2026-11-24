@@ -1,8 +1,28 @@
 """Mechanical checks for the diagnostic rig, not vehicle acceptance criteria."""
 
+import csv
+
 import pytest
 from investigate_differential_friction import fixture, summarize, tire_fixture
 from test_brake_placement import run_model
+
+
+def test_summary_uses_last_half_second_of_requested_duration(tmp_path):
+    path = tmp_path/'trace.csv'
+    fields = ['time', 'diff.locked', 'diff.dw', 'diff.T_lock', 'energyResidual',
+              'powerResidual', 'diff.lossPower']
+    with path.open('w') as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for time, locked, slip in [(0, 1, 0), (0.6, 0, -1), (0.7, 1, 0),
+                                   (1, 0, -1), (2.5, 0, -0.1), (3, 0, -0.1)]:
+            writer.writerow(dict(zip(fields, [time, locked, slip, 1, 0, 0, -slip], strict=True)))
+    result = summarize(path, stop_time=3)
+    assert result['late_lock_transitions'] == 0
+    assert result['late_slip_range_rad_s'] == [-0.1, -0.1]
+    assert result['last_complete_late_cycle'] is None
+    with pytest.raises(ValueError, match='Incomplete trace'):
+        summarize(path, stop_time=4)
 
 
 @pytest.mark.parametrize('curve', ['reference', 'continuous', 'strengthening', 'strengthening_pack_speed'])
