@@ -8,7 +8,9 @@ remain MSL 4.1.0 and VehicleInterfaces 2.0.2.
 
 VehicleSim, VehicleFMI and FourPostSim remain under Experiments.Standards.
 KnCSteerable and KnCLocked add single-axle rigs. The dynamic maneuver controller
-remains; VehicleSimSS and GGV analysis are excluded.
+remains; VehicleSimSS and production GGV analysis are excluded. The experimental
+compiled-MBD GGV benchmark under `Tests` evaluates feasibility without adding a
+production Modelica model or changing vehicle calibration.
 
 Chassis.DoubleWishbone replaces the ChassisBase/Chassis_* family. Shared chassis
 implementations live in Chassis.BaseClasses. Select front/rear axles independently

@@ -895,3 +895,76 @@ runtime remains unchanged; this deliberately scoped benchmark uses internal FMI
 calls and is not yet a general checkpoint or trim API. Next requirements are
 adaptive continuation and physical boundary detection, acceleration/braking and
 nonzero-yaw-moment formulations, and broader mode/stability validation.
+
+### Experimental compiled-MBD GGV map
+
+The next local stack layer adds `Tests/benchmark_python_ggv.py`, its kinematics
+tests, a plot/CSV exporter and an event-aware transient validator. It uses the
+same compiled 49-state vehicle, rotor effects, compliant suspension/shafts and
+flat 0.85 reference plate friction. No Modelica equations or calibration changed.
+The formulation retains accelerating wheel/driveline inertia and the yaw
+acceleration of a constant-curvature maneuver; relaxation/actuator states are
+equilibrated instantaneously at fixed SOC. This is quasi-steady, not an exact
+accelerating equilibrium or a calibrated hardware prediction.
+
+The recorded grid has 16 radial acceleration directions at each of 12 speeds:
+1, 2.5, 5, 10, 15, 20, 25, 30, 35, 40, 41 and 41.5 m/s. **191/192 sampled
+directions have verified local boundaries**, with maximum accepted mixed-unit
+equation residual 1.93e-9. Both turn directions are solved independently.
+Operating policies are a 120-degree handwheel bound and the configured 6500 rpm
+peak-speed reference imposed as a ceiling. Neither is presented as a measured
+hardware stop/cutout. The 80 kW controller request cap remains in the equations.
+
+Representative axis intersections, in m/s2:
+
+| Speed (m/s) | Drive | Brake | Positive lateral | Negative lateral magnitude |
+|---|---:|---:|---:|---:|
+| 1 | 12.258 | -14.994 | 0.309 | 0.310 |
+| 5 | 12.219 | -15.183 | 7.581 | 7.587 |
+| 15 | 11.638 | -16.668 | 17.272 | 17.401 |
+| 25 | 8.942 | -19.398 | 24.116 | 24.662 |
+| 35 | 4.324 | -23.579 | 20.879 | 22.107 |
+| 41.5 | 1.015 | -27.127 | 11.630 | 12.568 |
+
+Low-speed lateral boundaries are steering-limited; high-speed drive is first
+power-limited and then RPM-limited. At 41.5 m/s, lateral axis intersections also
+reach the RPM ceiling. Interior candidates receive neighboring branch solves;
+active operating bounds receive an outward-tangent check. Power saturation can
+produce a verified plateau rather than a strict peak. Staged optimization,
+shared constraint Jacobians, pedal-branch retries and explicit differential-mode
+enumeration resolved most numerical failures without changing vehicle physics.
+
+Verified ray costs are 1.85–25.05 s, median 7.83 s and 95th percentile 17.06 s.
+The selected ray costs sum to **1682.25 s (28.04 min)**. These are measurements
+assembled across resumed runs, not a fresh end-to-end throughput measurement;
+some diagnostics overlapped another single-thread process. Compilation is
+excluded. Generation-history records separately retain previous rejected work
+and stage overhead; the final resume itself took 197.58 s and reused most rays.
+
+The unresolved direction is 30 m/s at 112.5 degrees (combined braking/turning).
+A feasible point exists at Ax=-8.41904, Ay=20.32535 with residual 1.44e-10, but
+the outer boundary did not converge. The final adaptive retry took 40.70 s;
+a separate central-difference diagnostic took 72.62 s without certifying it.
+This remains a gap, not a grip limit. The CSV includes the best feasible sample
+separately, and the plot marks it without closing the boundary across the gap.
+
+Fifty short event-aware transient checks covering 45 speed/direction pairs all
+completed; 49 passed the endpoint consistency criterion. The 25 m/s full-power
+case lost 5.18% acceleration over 0.1 s as speed rose 3.49%, exceeding the fixed
+5% acceleration threshold. A shorter 0.06990 s check retained that threshold and
+passed: speed rose 2.46%, acceleration fell 3.54%. Both results remain recorded.
+These checks support local consistency, not cold-start reachability or stability
+over a maneuver. At 41.5 m/s, constant-command drive traces crossed the imposed
+RPM ceiling to about 6515.6 rpm; a lateral trace exceeded it by 0.002 rpm. The
+separate load/RPM-bound flag records those failures. An envelope-following
+controller must change commands with speed; the motor has no hard RPM cutout.
+
+`Tests/review_results/python_ggv.json` retains boundary states, branch history,
+checks, timings, provenance, historical runner sources and transient summaries.
+The adjacent `python_ggv.csv` and `python_ggv.png` provide reviewable exports;
+full raw reports, PDF and traces are in `~/.cache/boblib-ggv/review-map/` and
+the sibling validation directories. Nine independent kinematics/pedal tests,
+Python lint and whitespace checks pass. This remains an audited-configuration
+benchmark, not a general trim API or BobSim UI integration. Competing branches,
+denser sampling, the unresolved boundary, longer transients, architectures and
+speeds without a feasible zero-acceleration origin remain outside the claim.

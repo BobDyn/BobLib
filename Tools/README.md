@@ -191,7 +191,105 @@ experiment establishes discrete friction history before applying a perturbation;
 copying continuous states alone is not a valid checkpoint restore.
 
 The output retains timings, rejected attempts, commands, full state vectors, binary
-and runner hashes, and transient traces. Build time is separate. Acceleration/braking
-GGV constraints, nonzero-yaw-moment YMD constraints, physical boundary searches,
-other architectures, both turn directions and complete-map throughput remain to be
-implemented and validated.
+and runner hashes, and transient traces. Build time is separate. The experimental
+GGV extension below adds acceleration/braking and boundary searches. Nonzero-yaw-
+moment YMD constraints and other architectures remain separate work.
+
+### Experimental MBD GGV search
+
+`Tests/benchmark_python_ggv.py` extends the audited vehicle operating-point
+benchmark to both steering directions, acceleration and mechanical braking:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python Tests/benchmark_python_ggv.py \
+  --system /path/to/vehicle_system --output /tmp/mbd-ggv \
+  --speeds 5 10 15 20 25 30 35 40
+python Tests/plot_python_ggv.py /tmp/mbd-ggv/report.json /tmp/mbd-ggv
+python Tests/validate_python_ggv.py \
+  --system /path/to/vehicle_system --report /tmp/mbd-ggv/report.json \
+  --output /tmp/mbd-ggv-transients --speeds 15 --angles 0 45 90 135 180 270 315
+```
+
+The new benchmark also requires SciPy; plotting requires Matplotlib. It consumes
+an existing binary and runs serially. Its default grid contains 16 acceleration
+directions at speeds 1, 2.5, 5, 10, 15, 20, 25, 30, 35, 40, 41 and 41.5 m/s.
+`--resume-report /path/to/report.json` reuses verified rays only when the binary
+hash and operating bounds match, retaining previous attempts and provenance.
+The budget applies per numerical solve, not per complete ray. Equality and
+inequality Jacobians share compiled evaluations to reduce runtime.
+`ggv.csv`, `ggv.png` and `ggv.pdf` contain the sampled local
+boundaries. Unresolved directions remain gaps; no ellipse, left/right reflection,
+or interpolation across missing solutions supplies uncomputed points.
+
+The speed coordinate is horizontal ground-speed magnitude. Longitudinal and
+lateral acceleration are resolved along and perpendicular to horizontal travel,
+not the pitched/rolled chassis axes. At a point with speed V, longitudinal
+acceleration ax and world-vertical yaw rate r, the closure uses growth=ax/V,
+world acceleration = cross({0,0,r}, velocity) + growth*velocity, and yaw-rate
+derivative = growth*r. Wheel and differential spin rates also have derivatives
+growth*spin. Thus the search retains wheel/driveline inertia and the yaw acceleration
+of a constant-curvature, constant-sideslip maneuver. It does not incorrectly force
+all derivatives to zero during acceleration or braking.
+
+Suspension deflection, tire relaxation displacement, motor torque-actuator state
+and battery polarization are equilibrated at each frozen operating condition;
+SOC stays at its initialized value. Their actual evolution as speed/load changes
+is checked with short transients, not assumed to vanish along an entire trajectory.
+This is an instantaneous quasi-steady approximation using compiled MBD equations,
+not an exact accelerating relative equilibrium or proof of timescale separation.
+It retains the reference 0.85 sliding/static friction ratio and default calibration.
+
+Each ray starts with continuation from a verified zero-acceleration point and then
+maximizes its acceleration radius under the MBD constraints. The signed pedal
+selects drive or braking without overlapping commands. The search includes
+nonnegative normal loads, forward wheel rotation, the applicable differential
+friction branch, pedal bounds, the configured `pVehicle.motor.rpm_max_peak` as an
+explicit operating ceiling, and a configurable handwheel bound. The default
+`--max-handwheel-deg 120` matches the existing native maneuver study limit in
+`Drivers.Internal.Maneuver`; it is an operating policy, not a measured steering
+stop. The RPM reference is likewise applied as a study constraint, since the
+compiled torque law does not itself enforce a hard speed cutout. The result is
+for the model's initial/peak operating state, not a continuous thermal rating.
+`--continuation-radius` controls the initial continuation distance (default
+6 m/s2; 12 m/s2 is useful for the higher-speed slices). Subsequent optimization
+advances its numerical radius ceiling in 4 m/s2 stages to avoid large assembly
+configuration jumps. These intermediate ceilings are never reported as physical
+boundaries. A slowing vehicle can still need positive drive to offset tire scrub;
+failed Newton solves retry both pedal signs, retaining assembly failures in the
+report. Failed locked roots can seed a sliding solve when static capacity is
+exceeded; only a subsequent fully converged physical point is accepted.
+
+At zero differential slip, the solver can enumerate a fresh locked branch and
+verify its static torque capacity. This avoids pretending that continuous states
+alone restore the friction state machine's hidden history. All mode changes and
+rejected attempts remain in the report; enumeration does not establish dynamic
+reachability. Interior stationary candidates receive neighboring equilibrium
+solves on both sides of the branch to check for a local maximum. At the compiled
+controller's power-request ceiling, a plateau is permitted only when neighboring
+feasible points do not produce higher acceleration. Active operating bounds
+receive an outward tangent check. No global-optimum
+or global-stability claim follows from this local test.
+
+The short validation script initializes the appropriate friction branch and runs
+CVODE with events and constant commands. It caps the horizon at 0.1 s and at an
+expected 5% speed change (`--speed-fraction` can shorten that), records actual path-frame acceleration, normal loads,
+RPM and mode changes, and reports failures explicitly. Its local-consistency flag
+requires a completed run, small initial acceleration error, and endpoint error
+below 5% of the target acceleration magnitude (with a 1 m/s2 floor). This numerical
+check is not hardware validation, a cold-start settling test, or a durability test.
+At a power-limited point, acceleration normally changes as speed changes; compare
+different horizons before interpreting an endpoint threshold failure as drift.
+`load_rpm_bounds_respected` separately checks the transient's normal loads and
+motor speed. A constant-command transient starting on the imposed RPM ceiling
+can cross it immediately; the compiled motor has no hard cutout. Such a trace
+can be locally consistent while failing the operating-bound check. Following
+the envelope requires changing commands as speed changes.
+
+The acceleration search cap is a numerical budget boundary, never a grip limit.
+The benchmark requires positive speeds; this tire formulation does not model
+static parking contact. The map remains conditional on the sampled speeds,
+architecture, calibration, operating bounds and local branch found.
+The radial search assumes a feasible zero-acceleration origin at each speed and
+does not cover disconnected branches or speeds at which only deceleration is
+feasible. A complete physical envelope additionally needs competing-branch
+searches, denser speed/direction sampling and wider transient validation.
