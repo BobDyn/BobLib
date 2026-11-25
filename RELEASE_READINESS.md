@@ -968,3 +968,59 @@ Python lint and whitespace checks pass. This remains an audited-configuration
 benchmark, not a general trim API or BobSim UI integration. Competing branches,
 denser sampling, the unresolved boundary, longer transients, architectures and
 speeds without a feasible zero-acceleration origin remain outside the claim.
+
+## Velocity continuation benchmark (2026-11-24)
+
+`Tests/benchmark_ggv_continuation.py` implements velocity continuation over the
+same compiled MBD operating-point equations. Eight verified 15 m/s rays seed
+16 and 17 m/s slices: 16 newly solved boundaries. No physics/calibration changes.
+The explicit tangent predictor solves `J dy/dV = -dF/dV`; damped modified Newton
+reuses LU factors, followed by SLSQP boundary refinement and the existing local
+verification. Row-scaled line-search merit resolves stiffness-related step
+rejection, while convergence uses the unscaled residual tolerance of 1e-7.
+
+Fresh incremental wall times on a Ryzen 9 7940HS with one BLAS thread per process:
+
+| Method | Workers | Wall time | Speedup over serial independent rays | Verified |
+|---|---:|---:|---:|---:|
+| Independent rays | 1 | 117.859 s | 1.00x | 16/16 |
+| Warm-start continuation | 1 | 67.123 s | 1.76x | 16/16 |
+| Predictor/corrector | 1 | 71.590 s | 1.65x | 16/16 |
+| Predictor/corrector | 2 | 41.637 s | 2.83x | 16/16 |
+
+Worker startup and fallback are included. Compilation and the common seed slice
+are excluded; its historical ray costs sum to 78.182 s, not remeasured here.
+These are single measurements, not repeated-trial confidence intervals or a
+fresh full-GGV runtime. The explicit predictor did not outperform simple warm
+starts overall. No two-worker independent-ray or warm-start comparison was run.
+
+All continuation variants recover the same sampled boundaries as the baseline;
+maximum acceleration-radius difference is 1.30e-10 m/s2. Each variant falls back
+on two lateral directions at 16 m/s after local boundary verification fails.
+The baseline boundary switches from sliding at 15 m/s to locked at 16 m/s in
+both directions. Smooth same-mode continuation alone does not handle that branch
+change; the independent fallback searches it explicitly. These failures and
+costs remain in the report.
+
+For the 14 successful serial predictor continuations, prediction/correction
+costs 2.700 s total, against 32.014 s total point time; compiled RHS evaluation
+across correction, refinement and verification accounts for 28.724 s. Corrector
+linear back-solves account for only 0.00413 s (excluding factorization/predictor).
+Thus further work should target branch transitions and boundary optimality/
+verification evaluations, not merely parallelize tiny dense linear solves.
+Analytic/sparse compiler Jacobians and direct boundary optimality equations are
+not implemented in this prototype; Jacobians remain finite differences.
+
+All eight resulting 17 m/s points pass short event-aware CVODE checks and the
+separate load/RPM-bound flag. These are local checks up to 0.1 s, not proof of
+cold-start reachability, global stability or measured-vehicle agreement. This
+experiment reuses a verified algebraic seed slice, rather than timing a single
+transient bootstrap. Broad speed coverage, steering/RPM-bound transitions,
+competing branches and adaptive velocity steps remain to be benchmarked.
+
+`Tests/review_results/ggv_continuation.json` records states, checks, timings,
+comparison metrics, binary/source/dependency hashes and transient summaries.
+Full histories and source snapshot remain in
+`~/.cache/boblib-continuation/benchmark/`; transient traces are in the sibling
+`validation/` directory. Regression checks: 17 passed, five optional compiler
+fixture tests skipped; Python lint and whitespace checks pass.

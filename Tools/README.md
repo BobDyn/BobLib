@@ -293,3 +293,41 @@ The radial search assumes a feasible zero-acceleration origin at each speed and
 does not cover disconnected branches or speeds at which only deceleration is
 feasible. A complete physical envelope additionally needs competing-branch
 searches, denser speed/direction sampling and wider transient validation.
+
+### Velocity continuation benchmark
+
+`Tests/benchmark_ggv_continuation.py` compares fresh independent rays against
+warm-start and tangent-predictor/modified-Newton chains across velocity. Example:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python Tests/benchmark_ggv_continuation.py \
+  --system /path/to/export --seed-report /path/to/ggv/report.json \
+  --output /path/to/new-benchmark --speeds 15 16 17 \
+  --angles 0 45 90 135 180 225 270 315 --workers 2 --baseline
+```
+
+The first speed must have verified rays in the seed report, from the same FMU.
+Those existing operating points bootstrap every method; their historical solve
+cost is reported separately, not included in the new incremental wall times.
+This experiment does not remeasure a transient bootstrap or a full surface.
+
+The predictor solves `J dy/dV = -dF/dV`. The corrector reuses an LU factorization
+until contraction deteriorates. Its line search scales residual rows by their
+initial Jacobian norms; convergence still requires the original unscaled
+residual below 1e-7. A transverse section closes the underdetermined ray equations
+at interior peaks; active controls or the RPM ceiling close constrained sections.
+SLSQP then refines the new boundary, followed by the existing physical, local
+maximum/outward-tangent, and FMI event-mode checks. Thus this is a continuation
+prototype with boundary optimization, not a direct Newton solve of all boundary
+optimality equations. Derivatives are finite differences of the compiled MBD
+residual, not exported analytic Jacobians.
+
+Each angular chain owns a persistent FMU and replays friction history rather
+than copying hidden discrete flags. Independent chains can run in separate
+Python processes; threads only supervise process launch. Failed continuation
+falls back to the original independent ray search, including its full cost and
+any unresolved result. Reports retain per-point errors, Newton iterations,
+factorization counts, compiled RHS costs, and final rays for transient validation.
+Compilation and initial seed acquisition are excluded from incremental timings;
+worker startup and fallback are included. These are locally verified branches,
+not proof of a global envelope or hardware agreement.
