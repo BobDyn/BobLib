@@ -31,7 +31,10 @@ partial model PartialDoubleWishboneAxle
     annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters", enable = not quasiStatic));
   parameter String runtimeDamperTableFile = "damper_tables.txt" "File containing the runtime force-velocity tables"
     annotation(Evaluate = false, Dialog(group = "Damper Parameters", enable = useRuntimeDamperTable and not quasiStatic));
-  parameter String runtimeDamperTableName = "front" "Named table used by both dampers on this axle"
+  parameter String runtimeDamperTableName = "front" "Runtime table name for the left damper"
+    annotation(Dialog(group = "Damper Parameters", enable = useRuntimeDamperTable and not quasiStatic));
+  parameter String runtimeRightDamperTableName = runtimeDamperTableName
+    "Runtime table name for the right damper, shared with the left by default"
     annotation(Dialog(group = "Damper Parameters", enable = useRuntimeDamperTable and not quasiStatic));
 
   // Record parameters
@@ -171,6 +174,11 @@ partial model PartialDoubleWishboneAxle
     Placement(transformation(origin = {0, 110}, extent = {{-20, -20}, {20, 20}})));
 
 protected
+  model AxleTabularDamper "Tabular damper with the table selected by its owning shock linkage"
+    outer parameter String shockRuntimeDamperTableName "Runtime table name from the owning shock linkage";
+    extends BobLib.Chassis.Suspension.Components.TabularDamper(runtimeTableName = shockRuntimeDamperTableName);
+  end AxleTabularDamper;
+
   Modelica.Mechanics.MultiBody.Parts.FixedTranslation toRack(
     r = {pAxle.steering.leftPickup[1], 0, pAxle.steering.leftPickup[3]} - effectiveCenter,
     animation = false) annotation(
