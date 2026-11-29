@@ -3,16 +3,19 @@ within BobLib.Experiments.Standards;
 model VehicleSim
 
   "VehicleInterfaces-aligned BobLib vehicle simulation entrypoint"
-  parameter Boolean useRuntimeDamperTables = false "Read named front and rear damper curves when the simulation starts"
+  parameter Boolean useRuntimeDamperTables = false "Read named damper curves when the simulation starts"
     annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters"));
   parameter String damperTableFile = "damper_tables.txt" "File containing the runtime force-velocity tables"
     annotation(Evaluate = false, Dialog(group = "Damper Parameters", enable = useRuntimeDamperTables));
+  parameter Boolean useCornerDamperTables = false "Read a separate runtime curve for each corner"
+    annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters", enable = useRuntimeDamperTables));
 
   extends BaseClasses.PartialVehicleSim(
     rearBrakePlacement = BobLib.Brakes.Types.Placement.Inboard,
     chassis(
       useRuntimeDamperTable = useRuntimeDamperTables,
       runtimeDamperTableFile = damperTableFile,
+      useCornerDamperTables = useCornerDamperTables,
       chassisReferencePosition = pInitialization.chassisReferencePosition,
       chassisReferenceAngles = pInitialization.chassisReferenceAngles,
       fixInitialSuspensionAngles = true,
