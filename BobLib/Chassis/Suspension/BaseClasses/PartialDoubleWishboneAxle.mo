@@ -175,7 +175,9 @@ partial model PartialDoubleWishboneAxle
 
 protected
   model AxleTabularDamper "Tabular damper with the table selected by its owning shock linkage"
+
     outer parameter String shockRuntimeDamperTableName "Runtime table name from the owning shock linkage";
+
     extends BobLib.Chassis.Suspension.Components.TabularDamper(runtimeTableName = shockRuntimeDamperTableName);
   end AxleTabularDamper;
 
