@@ -18,7 +18,8 @@ Neither path uses an FMU. FMU tooling remains in the parent directory.
 Keep generated libraries, manifests and simulation output under the ignored
 repository `build/` directory or an external output directory. Do not check them
 into this source directory. Benchmark drivers and tests live in `Tests/`; portable
-review evidence lives in `Tests/review_results/`.
+historical review evidence remains in the original research checkout. Generated
+reports are excluded from this source checkpoint.
 
 Run from the repository root:
 
@@ -29,11 +30,15 @@ make test-native-wrappers
 
 The first builds `build/native/solver-cache/cached_nls.so`; pass `PROFILE=1` to
 include profiling timers. The second exercises the solver fallback harness and
-compiles small DAE fixtures, including dependency trials. It requires Linux,
+compiles small DAE fixtures. Dependency-trial helpers are preserved for research;
+the current exporter does not enable those experimental paths. It requires Linux,
 OpenModelica, a C compiler, LAPACK and the Python development dependencies.
 
 See [research notes](../../docs/native-research.md) for the DAE/operating-point
 validation history. Commands below also run from the repository root.
+
+The measurements below are historical results, not fresh qualification of this
+source port against the current vehicle model.
 
 ### Experimental transient nonlinear solver cache
 

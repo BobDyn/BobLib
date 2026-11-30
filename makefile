@@ -128,3 +128,19 @@ modelica-profile:
 .PHONY: modelica-components
 modelica-components: modelica-deps
 	$(PYTEST) $(PYTEST_FLAGS) Tests/test_modelica_components.py
+
+# Opt-in research tools; generated artifacts stay outside source control.
+NATIVE_CACHE_OUTPUT ?= build/native/solver-cache
+PYTHON_SYSTEM_OUTPUT ?= build/python_system
+PYTHON_SYSTEM_JOBS ?= 2
+PROFILE ?= 0
+
+.PHONY: native-solver-cache test-native-wrappers modelica-python-system
+native-solver-cache:
+	$(PYTHON) Tools/native/build_solver_cache.py --output $(NATIVE_CACHE_OUTPUT) $(if $(filter 1,$(PROFILE)),--profile,)
+
+test-native-wrappers:
+	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 $(PYTEST) $(PYTEST_FLAGS) Tests/test_cached_nls.py Tests/test_dae_system.py
+
+modelica-python-system:
+	$(PYTHON) Tools/export_python_system.py --output $(PYTHON_SYSTEM_OUTPUT) --jobs $(PYTHON_SYSTEM_JOBS)
