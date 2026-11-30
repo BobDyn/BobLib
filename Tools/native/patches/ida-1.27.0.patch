@@ -1,0 +1,54 @@
+--- a/ida_solver.c
++++ b/ida_solver.c
+@@ -523,7 +523,7 @@
+ 
+   /* configure algebraic variables as such */
+   if (idaData->daeMode) {
+-    if (omc_flag[FLAG_NO_SUPPRESS_ALG]) {
++    if (!omc_flag[FLAG_NO_SUPPRESS_ALG]) {
+       flag = IDASetSuppressAlg(idaData->ida_mem, 1 /* TRUE */);
+       checkReturnFlag_SUNDIALS(flag, SUNDIALS_IDA_FLAG, "IDASetSuppressAlg");
+     }
+@@ -703,9 +703,9 @@
+   }
+ 
+   /* increase limits of the non-linear solver */
+-  IDASetMaxNumStepsIC(idaData->ida_mem, 2*idaData->N*10);
+-  IDASetMaxNumJacsIC(idaData->ida_mem, 2*idaData->N*10);
+-  IDASetMaxNumItersIC(idaData->ida_mem, 2*idaData->N*10);
++  IDASetMaxNumStepsIC(idaData->ida_mem, 5);
++  IDASetMaxNumJacsIC(idaData->ida_mem, 4);
++  IDASetMaxNumItersIC(idaData->ida_mem, 10);
+   /* Calc Consistent y_algebraic and y_prime with current y */
+   flag = IDACalcIC(idaData->ida_mem, IDA_YA_YDP_INIT, data->localData[0]->timeValue+init_h);
+ 
+@@ -887,6 +887,11 @@
+   {
+     tout = solverInfo->currentTime + solverInfo->currentStepSize;
+     stepsMode = IDA_NORMAL;
++    double boundary = fmin(data->simulationInfo->nextSampleEvent, data->simulationInfo->stopTime);
++    if (boundary > solverInfo->currentTime) {
++      flag = IDASetStopTime(idaData->ida_mem, boundary);
++      checkReturnFlag_SUNDIALS(flag, SUNDIALS_IDA_FLAG, "IDASetStopTime");
++    }
+   }
+ 
+ 
+@@ -1391,7 +1396,7 @@
+       if(sparsePattern->colorCols[ii]-1 == i)
+       {
+         delta_hhh = currentStep * yprime[ii];
+-        delta_hh[ii] = delta_h * fmax(fmax(fabs(states[ii]),fabs(delta_hhh)), 1./errwgt[ii]);
++        delta_hh[ii] = delta_h * fmax(fmax(fabs(states[ii]),fabs(delta_hhh)), (idaData->daeMode ? fmax(1.0,fabs(getNominalFromScalarIdx(data->simulationInfo, data->modelData, VAR_KIND_VARIABLE, ii<data->modelData->nStates ? ii : data->simulationInfo->daeModeData->algIndexes[ii-data->modelData->nStates]))) : 1./errwgt[ii]));
+         delta_hh[ii] = (delta_hhh >= 0 ? delta_hh[ii] : -delta_hh[ii]);
+         delta_hh[ii] = (states[ii] + delta_hh[ii]) - states[ii];      // Due to floating-point arithmetic rounding errors can result in: delta_hh[ii] != (states[ii] + delta_hh[ii]) - states[ii]
+         ysave[ii] = states[ii];
+@@ -1704,7 +1709,7 @@
+       if(sparsePattern->colorCols[ii]-1 == i)
+       {
+         delta_hhh = currentStep * yprime[ii];
+-        delta_hh[ii] = delta_h * fmax(fmax(fabs(states[ii]), fabs(delta_hhh)), 1./errwgt[ii]);
++        delta_hh[ii] = delta_h * fmax(fmax(fabs(states[ii]), fabs(delta_hhh)), (idaData->daeMode ? fmax(1.0,fabs(getNominalFromScalarIdx(data->simulationInfo, data->modelData, VAR_KIND_VARIABLE, ii<data->modelData->nStates ? ii : data->simulationInfo->daeModeData->algIndexes[ii-data->modelData->nStates]))) : 1./errwgt[ii]));
+         delta_hh[ii] = (delta_hhh >= 0 ? delta_hh[ii] : -delta_hh[ii]);
+         delta_hh[ii] = (states[ii] + delta_hh[ii]) - states[ii];     // Due to floating-point arithmetic rounding errors can result in: delta_hh[ii] != (states[ii] + delta_hh[ii]) - states[ii]
+         ysave[ii] = states[ii];

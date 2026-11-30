@@ -335,3 +335,37 @@ def test_dependent_calibration_is_never_editable(tmp_path, name, causality):
         manifest = fmu.parameter_manifest(xml)
         assert name not in manifest['parameters']
         assert name in manifest['derived']
+
+
+@pytest.mark.parametrize('causality, group', [('calculatedParameter', 'derived'), ('parameter', 'parameters')])
+def test_bearing_curve_loads_keep_their_actual_dependency(tmp_path, causality, group):
+    xml = description(tmp_path)
+    root = ET.parse(xml)
+    name = 'pVehicle.chassis.frontAxle.tire.wheel.compliance.translationXTable[3,2]'
+    variable = ET.SubElement(root.find('ModelVariables'), 'ScalarVariable', name=name, causality=causality)
+    ET.SubElement(variable, 'Real', start='10000')
+    root.write(xml)
+    assert name in fmu.parameter_manifest(xml)[group]
+
+
+@pytest.mark.parametrize('suffix', ['translationXTable[3,2]', 'translationXTable[2,2]', 'rotationZTable[1,1]'])
+def test_bearing_table_exception_does_not_accept_frozen_values(tmp_path, suffix):
+    xml = description(tmp_path)
+    root = ET.parse(xml)
+    variable = ET.SubElement(root.find('ModelVariables'), 'ScalarVariable',
+                            name='pVehicle.chassis.frontAxle.tire.wheel.compliance.' + suffix, causality='local')
+    ET.SubElement(variable, 'Real', start='0')
+    root.write(xml)
+    with pytest.raises(ValueError, match='Numeric vehicle calibration was frozen'):
+        fmu.parameter_manifest(xml)
+
+
+def test_cvode_discovery_uses_the_compilers_installation(tmp_path):
+    compiler = tmp_path / 'bin/omc'
+    compiler.parent.mkdir()
+    compiler.touch()
+    assert fmu.cvode_cmake_options(compiler) == []
+    library = tmp_path / 'lib/omc/libsundials_cvode.so'
+    library.parent.mkdir(parents=True)
+    library.touch()
+    assert fmu.cvode_cmake_options(compiler) == ['-DCVODE_DIRECTORY=' + str(library.parent)]

@@ -282,7 +282,14 @@ def parameter_manifest(xml: Path, *, controller: bool = False) -> dict:
             if name.endswith(('springPoints', 'damperPoints', 'frontPoints', 'rearPoints')) and kind != 'parameter':
                 unexpected.append(name)
                 continue
-            if name.startswith(DERIVED) or name in DERIVED_NAMES:
+            # Default bearing curves derive their two nonzero loads from the
+            # corresponding stiffness. Explicit table bindings can instead
+            # make these independent setters; preserve the compiler causality.
+            bearing_load = re.fullmatch(
+                r'pVehicle\.chassis\.(frontAxle|rearAxle)\.tire\.wheel\.compliance\.'
+                r'(translation|rotation)[XYZ]Table\[(1|3),2\]', name)
+            if (name.startswith(DERIVED) or name in DERIVED_NAMES
+                    or (bearing_load and kind == 'calculatedParameter')):
                 if kind != 'calculatedParameter':
                     raise ValueError('Derived vehicle calibration lost its dependency: ' + name)
                 group = 'derived'
@@ -371,7 +378,16 @@ def compiler_timings(log: str, *, template_phase: str = 'buildModelFMU: Generate
 def run(command: list[str], cwd: Path, log: Path) -> None:
     with log.open('w') as stream:
         subprocess.run(command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT,
-                       check=True)
+                   check=True)
+
+
+def cvode_cmake_options(compiler: Path) -> list[str]:
+    """Use the compiler's bundled solver on non-multiarch installations too."""
+    directory = compiler.resolve().parent.parent / 'lib/omc'
+    if any(directory.glob('*sundials_cvode*')):
+        return ['-DCVODE_DIRECTORY=' + str(directory)]
+    # Keep the generated platform-specific discovery when this layout is absent.
+    return []
 
 
 def build(front: str, rear: str, output: Path, jobs: int, *, rotor_effects: bool = False,
@@ -469,7 +485,8 @@ getErrorString();
         cmake = work / 'cmake'
         before = time.perf_counter()
         run(['cmake', '-S', str(sources), '-B', str(cmake),
-             '-DCMAKE_C_COMPILER=clang', '-DCMAKE_C_FLAGS_RELEASE=-Os -DNDEBUG'],
+             '-DCMAKE_C_COMPILER=clang', '-DCMAKE_C_FLAGS_RELEASE=-Os -DNDEBUG',
+             *cvode_cmake_options(Path(shutil.which('omc')))],
             work, destination / 'configure.log')
         phases['cmake_configure_seconds'] = time.perf_counter() - before
         before = time.perf_counter()

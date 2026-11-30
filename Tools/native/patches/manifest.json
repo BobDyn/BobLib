@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "omc_version": "v1.27.0-cmake",
+  "qualification": "experimental",
+  "policies": {
+    "ida": {
+      "source_sha256": "bdf536f66305ee42f6a227cea8f1afa2e4ccee72d3b3902671e2953745b1ba79",
+      "patched_sha256": "89619aed086afe8bedf4ba067a7f90b4614a6443cf9520c6dd142552edf1bbe5",
+      "patch": "ida-1.27.0.patch"
+    },
+    "cvode": {
+      "source_sha256": "7e397968b02a8ee34b6a2037fb9a77d88ccd94aebc8a84e9f183093727e7635f",
+      "patched_sha256": "7dcfa0d91c62550a9f06fa87b84fbd2cddcb0c423ce5ce5bdddcdd8ef802f7c1",
+      "patch": "cvode-1.27.0.patch"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+--- a/cvode_solver.c
++++ b/cvode_solver.c
+@@ -902,11 +902,11 @@
+   /* Check current step size */
+   if (solverInfo->currentStepSize < DASSL_STEP_EPS)
+   {
+-    throwStreamPrint(threadData, "##CVODE## Desired step to small!");
+-    infoStreamPrint(OMC_LOG_SOLVER, 0, "Interpolate constant");
+-
+-    /* Constant extrapolation */
+-    /* TODO: Interpolate linear solution */
++    infoStreamPrint(OMC_LOG_SOLVER, 0, "Desired step too small try next one");
++    infoStreamPrint(OMC_LOG_SOLVER, 0, "Interpolate linear");
++    for (long int i = 0; i < cvodeData->N; i++) {
++      simulationData->realVars[i] += simulationData->realVars[cvodeData->N + i] * solverInfo->currentStepSize;
++    }
+     simulationData->timeValue = solverInfo->currentTime + solverInfo->currentStepSize;
+     if (measure_time_flag)
+       rt_accumulate(SIM_TIMER_SOLVER);
+@@ -918,7 +918,7 @@
+ 
+   /* Set stop time */
+   tout = solverInfo->currentTime + solverInfo->currentStepSize;
+-  flag = CVodeSetStopTime(cvodeData->cvode_mem, tout);
++  flag = CVodeSetStopTime(cvodeData->cvode_mem, fmax(tout, fmin(data->simulationInfo->nextSampleEvent, data->simulationInfo->stopTime)));
+   checkReturnFlag_SUNDIALS(flag, SUNDIALS_CV_FLAG, "CVodeSetStopTime");
+   /* Integrator loop */
+   do
