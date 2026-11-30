@@ -19,7 +19,7 @@ model Rod
   parameter Modelica.Mechanics.MultiBody.Types.Axis n1_a = {1, 0, 0} "Axis 1 of universal joint resolved in frame_a (axis 2 is orthogonal to axis 1 and to rod)" annotation(
     Evaluate = false, Dialog(group = "Geometry"));
 
-  parameter Boolean kinematicConstraint = true "Enforce the rod length constraint; disable when the surrounding loop already determines it" annotation(choices(checkBox = true),
+  parameter Boolean kinematicConstraint = true "False enables editing the inner joint constraintResidue; the default rod length constraint remains unless replaced" annotation(choices(checkBox = true),
     Evaluate = false, Dialog(group = "Geometry"));
 
   // Visual parameters
@@ -51,7 +51,7 @@ protected
     Placement(visible = useMass, transformation(origin = {-8, 60}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   // Kinematics
-  Modelica.Mechanics.MultiBody.Joints.UniversalSpherical rod(n1_a = n1_a,
+  BobLib.Utilities.Mechanics.MultiBody.Joints.Internal.UniversalSpherical rod(n1_a = n1_a,
                                                              rRod_ia = r_b - r_a,
                                                              sphereDiameter = jointDiameter,
                                                              rodWidth = linkDiameter,
