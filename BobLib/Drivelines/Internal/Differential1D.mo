@@ -44,11 +44,11 @@ protected
 
   Modelica.Blocks.Sources.RealExpression capacitySignal(y = capacity/unitTorque)
     if limitedSlip annotation(Placement(visible = limitedSlip, transformation(origin = {80, 0}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
-  Real biasRatio;
-  Real lockingFraction;
+  SI.Torque driveTorque "Nonnegative input torque magnitude on the drive ramp";
+  SI.Torque coastTorque "Nonnegative input torque magnitude on the coast ramp";
 
-  Modelica.Mechanics.Rotational.Components.Clutch clutch(
-    fn_max = 1, cgeo = 1, mu_pos = [0, frictionRatio], peak = 1/frictionRatio)
+  ConstantFrictionClutch clutch(
+    fn_max = 1, cgeo = 1, slidingFrictionRatio = frictionRatio, peak = 1/frictionRatio)
     if limitedSlip annotation(Placement(visible = limitedSlip, transformation(origin = {40, 0}, extent = {{-20, -20}, {20, 20}}, rotation = -90)));
 
 equation
@@ -61,16 +61,19 @@ equation
   connect(shaft_in, gearing.shaft_in) annotation(Line(points = {{-100, 0}, {-60, 0}}));
   connect(gearing.shaft_left, shaft_left) annotation(Line(points = {{-20, 8}, {-20, 40}, {100, 40}}));
   connect(gearing.shaft_right, shaft_right) annotation(Line(points = {{-20, -8}, {-20, -40}, {100, -40}}));
-  biasRatio = if noEvent(pDifferential.driveSideTorqueSign*T_in >= 0) then pDifferential.driveTorqueBiasRatio
-    else pDifferential.coastTorqueBiasRatio;
-  lockingFraction = if noEvent(pDifferential.driveSideTorqueSign*T_in >= 0) then pDifferential.driveLockingFraction
-    else pDifferential.coastLockingFraction;
+  // Keep every algebraic unknown continuous when input torque changes sign.
+  // Selecting a discontinuous coefficient under noEvent prevents a DAE
+  // integrator from crossing zero even though coefficient*abs(T_in) is continuous.
+  driveTorque = noEvent(max(pDifferential.driveSideTorqueSign*T_in, 0));
+  coastTorque = noEvent(max(-pDifferential.driveSideTorqueSign*T_in, 0));
 
   // shortcut: effective helical friction bound; use measured maps for hardware-specific calibration.
   capacity = if differentialArchitecture == DifferentialArchitecture.ClutchLSD then
-    pDifferential.preloadTorque + lockingFraction*abs(T_in)/2
+    pDifferential.preloadTorque +
+      (pDifferential.driveLockingFraction*driveTorque + pDifferential.coastLockingFraction*coastTorque)/2
       elseif differentialArchitecture == DifferentialArchitecture.TorqueBiasing then
-    (biasRatio - 1)/(biasRatio + 1)*abs(T_in)/2 else 0;
+    ((pDifferential.driveTorqueBiasRatio - 1)/(pDifferential.driveTorqueBiasRatio + 1)*driveTorque +
+      (pDifferential.coastTorqueBiasRatio - 1)/(pDifferential.coastTorqueBiasRatio + 1)*coastTorque)/2 else 0;
 
   if limitedSlip then
 
