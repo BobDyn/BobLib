@@ -1,3 +1,9 @@
 Tensor
 Vector
 extendLinearTable
+bearingTable
+bearingCenterStiffness
+bearingInterval
+bearingLoad
+bearingLoad_der
+bearingLoad_der2
