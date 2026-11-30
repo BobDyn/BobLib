@@ -168,3 +168,12 @@ CVODE implementation; it is not a full runtime upgrade.
 Source references: [OpenModelica IDA](https://github.com/OpenModelica/OpenModelica/blob/v1.27.0/OMCompiler/SimulationRuntime/c/simulation/solver/ida_solver.c),
 [upstream CVODE](https://github.com/OpenModelica/OpenModelica/blob/master/OMCompiler/SimulationRuntime/c/simulation/solver/cvode_solver.c),
 and [SUNDIALS initial-consistency controls](https://sundials.readthedocs.io/en/latest/ida/Usage/index.html).
+
+## Operating-envelope and response research
+
+[Native wrappers](native/README.md) document the opt-in solver cache and
+GGV/YMD benchmark entry points. [Research notes](../docs/native-research.md)
+and [YMD formulation](../docs/native-ymd.md) preserve historical validation and
+its limits. These tools require fresh model-specific acceptance checks before
+production use. `export_python_system.py` provides the earlier FMI-backed
+Python interface for comparison; it is distinct from the native DAE export.
