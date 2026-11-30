@@ -338,6 +338,13 @@
       "stop_time": 0.01
     },
     {
+      "model": "BobLib.Drivelines.Internal.ConstantFrictionClutch",
+      "test": "BobLibTest.Drivelines.Internal.TestConstantFrictionClutch",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.4
+    },
+    {
       "model": "BobLib.Drivelines.Internal.Differential1D",
       "test": "BobLibTest.Drivelines.Internal.TestDifferential1D",
       "mode": "simulate",

@@ -3,6 +3,36 @@ import pytest
 from test_brake_placement import run_model
 
 
+@pytest.mark.parametrize('kind', ['ClutchLSD', 'TorqueBiasing'])
+@pytest.mark.parametrize('direction', [-1, 1])
+def test_dae_drive_coast_crossing_preserves_capacity(tmp_path, kind, direction):
+    """Cross zero torque in direct DAE mode without jumping an algebraic coefficient."""
+    fixture = tmp_path / 'Crossing.mo'
+    fixture.write_text(f'''model Crossing
+  BobLib.Drivelines.Internal.Differential1D diff(
+    pDifferential(driveSideTorqueSign={direction}, coastTorqueBiasRatio=2),
+    differentialArchitecture=BobLib.Drivelines.Types.DifferentialArchitecture.{kind});
+  Modelica.Mechanics.Rotational.Sources.Torque inputTorque;
+  Modelica.Mechanics.Rotational.Sources.Speed left(exact=true), right(exact=true);
+equation
+  connect(inputTorque.flange,diff.shaft_in);
+  connect(left.flange,diff.shaft_left);
+  connect(right.flange,diff.shaft_right);
+  inputTorque.tau=200*cos(2*Modelica.Constants.pi*time);
+  left.w_ref=10;
+  right.w_ref=20;
+  assert(noEvent(abs(diff.capacity-(if "{kind}"=="ClutchLSD" then
+    20+(if {direction}*inputTorque.tau>=0 then 0.35 else 0.15)*abs(inputTorque.tau)/2
+    else (if {direction}*inputTorque.tau>=0 then 0.5 else 1/3)*abs(inputTorque.tau)/2))<1e-6), "Drive/coast capacity changed");
+  assert(noEvent(abs(diff.T_left_drive+diff.T_right_drive-inputTorque.tau)<1e-6), "Torque imbalance");
+  assert(noEvent(diff.lossPower>=-1e-6), "Differential generates energy");
+end Crossing;
+''')
+    run_model(tmp_path, f'''loadFile("{fixture.as_posix()}");
+setCommandLineOptions("--daeMode --generateDynamicJacobian=numeric --numProcs=2");
+simulate(Crossing, stopTime=1, numberOfIntervals=500, tolerance=1e-8, method="ida");''')
+
+
 @pytest.mark.parametrize('kind', ['Open', 'ClutchLSD', 'TorqueBiasing'])
 @pytest.mark.parametrize('torque', [200, -200, 0])
 def test_sliding_torque_and_power(tmp_path, kind, torque):
