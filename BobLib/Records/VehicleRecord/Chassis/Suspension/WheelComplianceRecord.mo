@@ -13,6 +13,18 @@ record WheelComplianceRecord "Wheel-stack elastic and damping calibration"
   parameter SI.Inertia referenceInertia[3] = fill(
     0.1,
     3) "Effective inertias used only to derive rotational damping; do not add physical inertia";
-  final parameter SI.TranslationalDampingConstant translationDamping[3] = {2*dampingRatio*sqrt(translationStiffness[i]*referenceMass) for i in 1:3} "Derived translational damping; rigs disable its application without changing calibration";
-  final parameter SI.RotationalDampingConstant rotationDamping[3] = {2*dampingRatio*sqrt(rotationStiffness[i]*referenceInertia[i]) for i in 1:3} "Derived rotational damping; rigs disable its application without changing calibration";
+  parameter Integer translationXPoints(min = 2, max = 64) = 3 "Active translation X bearing curve rows" annotation(Evaluate = false);
+  parameter Real translationXTable[64, 2] = cat(1, [-0.001, -0.001*translationStiffness[1]; 0, 0; 0.001, 0.001*translationStiffness[1]], zeros(61, 2)) "Local X signed deflection/load curve (m, N); unused rows ignored" annotation(Evaluate = false);
+  parameter Integer translationYPoints(min = 2, max = 64) = 3 "Active translation Y bearing curve rows" annotation(Evaluate = false);
+  parameter Real translationYTable[64, 2] = cat(1, [-0.001, -0.001*translationStiffness[2]; 0, 0; 0.001, 0.001*translationStiffness[2]], zeros(61, 2)) "Local Y signed deflection/load curve (m, N); unused rows ignored" annotation(Evaluate = false);
+  parameter Integer translationZPoints(min = 2, max = 64) = 3 "Active translation Z bearing curve rows" annotation(Evaluate = false);
+  parameter Real translationZTable[64, 2] = cat(1, [-0.001, -0.001*translationStiffness[3]; 0, 0; 0.001, 0.001*translationStiffness[3]], zeros(61, 2)) "Local Z signed deflection/load curve (m, N); unused rows ignored" annotation(Evaluate = false);
+  parameter Integer rotationXPoints(min = 2, max = 64) = 3 "Active rotation X bearing curve rows" annotation(Evaluate = false);
+  parameter Real rotationXTable[64, 2] = cat(1, [-0.01, -0.01*rotationStiffness[1]; 0, 0; 0.01, 0.01*rotationStiffness[1]], zeros(61, 2)) "Local X signed deflection/load curve (rad, N.m); unused rows ignored" annotation(Evaluate = false);
+  parameter Integer rotationYPoints(min = 2, max = 64) = 3 "Active rotation Y bearing curve rows" annotation(Evaluate = false);
+  parameter Real rotationYTable[64, 2] = cat(1, [-0.01, -0.01*rotationStiffness[2]; 0, 0; 0.01, 0.01*rotationStiffness[2]], zeros(61, 2)) "Local Y signed deflection/load curve (rad, N.m); unused rows ignored" annotation(Evaluate = false);
+  parameter Integer rotationZPoints(min = 2, max = 64) = 3 "Active rotation Z bearing curve rows" annotation(Evaluate = false);
+  parameter Real rotationZTable[64, 2] = cat(1, [-0.01, -0.01*rotationStiffness[3]; 0, 0; 0.01, 0.01*rotationStiffness[3]], zeros(61, 2)) "Local Z signed deflection/load curve (rad, N.m); unused rows ignored" annotation(Evaluate = false);
+  final parameter SI.TranslationalDampingConstant translationDamping[3] = {2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(translationXTable, translationXPoints)*referenceMass), 2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(translationYTable, translationYPoints)*referenceMass), 2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(translationZTable, translationZPoints)*referenceMass)} "Damping derived from neutral table slopes; rigs disable its application";
+  final parameter SI.RotationalDampingConstant rotationDamping[3] = {2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(rotationXTable, rotationXPoints)*referenceInertia[1]), 2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(rotationYTable, rotationYPoints)*referenceInertia[2]), 2*dampingRatio*sqrt(BobLib.Utilities.Math.bearingCenterStiffness(rotationZTable, rotationZPoints)*referenceInertia[3])} "Damping derived from mean neutral table slopes, not outer stiffness";
 end WheelComplianceRecord;
