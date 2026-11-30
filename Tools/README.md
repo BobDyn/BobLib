@@ -1,4 +1,4 @@
-# Reusable native binaries and FMUs
+# Reusable native binaries, FMUs, and DAE exports
 
 Build a fixed vehicle architecture once, then set its independent calibration
 before each new run. This includes suspension hardpoints, masses and inertias,
@@ -33,7 +33,9 @@ fails the export.
 Only `manifest.json`'s `parameters` entries are editable. Set these before FMI
 initialization and create a fresh instance for each configuration. `derived`
 entries are read-only diagnostics: combined mass/inertia, geometry aliases and
-derived damping must recalculate from their independent inputs. `structural`
+derived damping must recalculate from their independent inputs. Default bearing
+curve loads that depend on stiffness are also derived; explicit independent table
+bindings remain setters when the compiler confirms parameter causality. `structural`
 entries describe fixed choices, not setters. Export fails when a numeric
 calibration is silently frozen, a known dependency becomes editable, or a
 VehicleDefn field disappears from compiler metadata.
@@ -81,3 +83,88 @@ combined mass, all CG coordinates and all inertia entries. To compare a reused
 full-vehicle artifact with separately translated calibration families, set
 `BOBLIB_CALIBRATION_FMU` and `BOBLIB_CALIBRATION_NATIVE` and run
 `Tests/test_calibration_rebuild.py`.
+
+## Native DAE interface
+
+`Tools/export_dae_system.py` exports OpenModelica's **index-reduced** system
+`F(t, x, xdot, z, u) = 0` as generated C equations, sparse Jacobian metadata,
+a compiled bridge and a Python package. This is not an FMU or a dump of the
+original symbolic equation graph. The bridge and Python runtime live together
+under `Tools/native/`.
+
+```sh
+python3 Tools/export_dae_system.py MyVehicle build/vehicle_dae --source MyVehicle.mo --lto --jobs 2
+```
+
+With `build` on Python's import path:
+
+```python
+from vehicle_dae import load
+
+system = load()
+point = system.solve_consistent()  # fixes x; solves for xdot and algebraics
+residual = system.residual(0, point['x'], point['xdot'], point['z'])
+jacobian = system.jacobian(0, point['x'], point['xdot'], point['z'])
+```
+
+Initialization supplies a guess; use `solve_consistent` before interpreting its
+derivatives and algebraic variables. Consistency is not steady state: the state
+derivatives need not vanish. Operating-point constraints, event-mode validity,
+transient reproduction and physical acceptance remain the study runner's job.
+The bridge holds discrete modes fixed during residual/Jacobian trials; callers
+perform event iteration explicitly. Use one instance per process, on its owning
+thread. Input channels depend on the exported model wrapper; a maneuver-driver
+wrapper does not become a controlled YMD experiment merely by exporting its DAE.
+
+Current support is Linux with a matching OpenModelica C runtime. The package is
+not a standalone cross-platform wheel and does not bundle shared dependencies.
+BobSim's `common.model_bundles` pairs exports with executable wrappers, fingerprints
+the bridge/compiler/runtime, validates relocation and consistency, and packages
+them for the binary catalog. The standalone exporter above does not perform that
+catalog validation. Runtime calibration parity with the executable must be
+demonstrated before reusing its setter contract with the DAE.
+
+`Tests/test_dae_system.py` compiles a small nonlinear DAE and checks both algebraic
+branches, sparse Jacobians, an implicit step, explicit events, exception recovery,
+and process/thread restrictions.
+
+FMU CMake configuration uses the compiler’s installed `lib/omc` CVODE directory
+when available, rather than assuming a distribution-specific multiarch layout.
+It falls back to the generated discovery rules on other installation layouts.
+
+### Experimental native solver corrections
+
+`Tools/native/runtime_corrections.py` retains the source-locked Linux
+OpenModelica `v1.27.0-cmake` IDA and CVODE investigations. It builds an isolated
+shared library, rejects other compiler versions/source hashes, and records the
+patch, compiler command, library dependencies and output hash. It does not install
+anything, change solver defaults, or qualify an artifact for distribution.
+
+```sh
+python3 Tools/native/runtime_corrections.py ida --source /path/to/ida_solver.c --output build/ida-candidate
+```
+
+Supply the unmodified upstream solver source matching the hash in
+`Tools/native/patches/manifest.json`. To test the resulting adapter, set
+`LD_PRELOAD` to the manifest's absolute `library` path **only in the benchmark
+child process**. Use the same OpenModelica installation for model compilation,
+adapter compilation and execution. Keep the manifest with measurements; an
+adapter is not a portable binary. Generated build products remain untracked.
+
+The IDA candidate addresses cancellation in numerical DAE Jacobians, makes
+`noSuppressAlg` agree with its documented meaning, bounds integration at known
+sample events, and restores initial-consistency limits of 5 step attempts,
+4 Jacobians and 10 Newton iterations. The existing line-search fallback remains.
+Suppressing algebraic local error estimates still requires solving the algebraic
+residuals. The unit floor in the finite-difference scaling is experimental and
+requires calibration/units coverage before broader use. These changes apply to
+the generated `--daeMode` executable, not the Python bridge's nonlinear solver.
+
+The CVODE candidate replaces the installed runtime's tiny-step assertion with
+linear advancement and permits interpolation between output points up to known
+sample events. It follows the corresponding logic in upstream OpenModelica's
+CVODE implementation; it is not a full runtime upgrade.
+
+Source references: [OpenModelica IDA](https://github.com/OpenModelica/OpenModelica/blob/v1.27.0/OMCompiler/SimulationRuntime/c/simulation/solver/ida_solver.c),
+[upstream CVODE](https://github.com/OpenModelica/OpenModelica/blob/master/OMCompiler/SimulationRuntime/c/simulation/solver/cvode_solver.c),
+and [SUNDIALS initial-consistency controls](https://sundials.readthedocs.io/en/latest/ida/Usage/index.html).
