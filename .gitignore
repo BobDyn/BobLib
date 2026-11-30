@@ -21,6 +21,9 @@
 *.exp
 *.fmu
 *.o
+*.so
+*.dll
+*.dylib
 *.pyc
 *venv
 

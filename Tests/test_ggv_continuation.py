@@ -43,3 +43,12 @@ def test_scaled_merit_still_requires_unscaled_convergence():
 
     x, _, _ = correct(fun, jac, np.array([1., 1.]), maxiter=60)
     assert max(abs(fun(x))) < 1e-7
+
+
+def test_converged_trial_overrides_scaled_merit_noise():
+    """Roundoff in a small row must not reject a fully converged Newton trial."""
+    def fun(x):
+        return np.array([1e8*(x[0]-1.),x[1]+(1e-8 if x[0] == 1. else 0.)])
+
+    x,_,_ = correct(fun,lambda x: np.diag([1e8,1.]),np.array([1.+2e-14,0.]))
+    assert max(abs(fun(x))) < 1e-7

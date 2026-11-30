@@ -6,6 +6,8 @@ MODELICA_INIT_TIMEOUT_S ?= 600
 MODELICA_LINT_PATHS ?= BobLib Tests/BobLibTest
 MODELICA_FMU_OUTPUT_DIR ?= build
 MODELICA_FMU_TIMEOUT_S ?= 900
+NATIVE_CACHE_OUTPUT ?= build/native/solver-cache
+PROFILE ?= 0
 
 PYTHON_TESTS := \
 	Tests/test_modelica_linter.py \
@@ -65,6 +67,8 @@ help:
 		'  make modelica-fmu-export  Export VehicleFMI as an FMU' \
 		'  make modelica-python-system Export structured equations and a Python package' \
 		'  make test-modelica        Run all Modelica checks' \
+		'  make native-solver-cache  Build the opt-in native solver wrapper (PROFILE=1 for timers)' \
+		'  make test-native-wrappers Test solver fallbacks and compiled DAE adapters' \
 		'  make ci                   Run the full local CI suite'
 
 lint:
@@ -82,7 +86,7 @@ test-python:
 	$(PYTEST) $(PYTEST_FLAGS) $(PYTHON_TESTS)
 
 modelica-deps:
-	omc msl_setup.mos
+	omc Tools/msl_setup.mos
 
 modelica-smoke: modelica-deps
 	$(PYTHON) Tests/modelica_translation_checks.py --package-root $(PACKAGE_ROOT) $(MODELICA_SMOKE_FLAGS)
@@ -136,3 +140,10 @@ PYTHON_SYSTEM_JOBS ?= 2
 .PHONY: modelica-python-system
 modelica-python-system:
 	$(PYTHON) Tools/export_python_system.py --output $(PYTHON_SYSTEM_OUTPUT) --jobs $(PYTHON_SYSTEM_JOBS)
+
+.PHONY: native-solver-cache test-native-wrappers
+native-solver-cache:
+	$(PYTHON) Tools/native/build_solver_cache.py --output $(NATIVE_CACHE_OUTPUT) $(if $(filter 1,$(PROFILE)),--profile,)
+
+test-native-wrappers:
+	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 $(PYTEST) $(PYTEST_FLAGS) Tests/test_cached_nls.py Tests/test_dae_system.py

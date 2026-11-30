@@ -29,11 +29,12 @@ from benchmark_python_ggv import (
 from scipy.linalg import lu_factor, lu_solve
 
 
-def correct(fun, jac, seed, factor=None, tolerance=1e-7, maxiter=20):
+def correct(fun, jac, seed, factor=None, tolerance=1e-7, maxiter=20, row_weights=None):
     """Damped modified Newton; refresh the factorization on poor contraction."""
     y = seed.copy()
     stats = dict(iterations=0, factorizations=0, linear_s=0.)
-    weights = 1/np.maximum(np.linalg.norm(jac(y), axis=1), 1.)
+    weights = (1/np.maximum(np.linalg.norm(jac(y), axis=1), 1.)
+               if row_weights is None else np.asarray(row_weights))
     for _iteration in range(maxiter):
         f = fun(y)
         norm = np.linalg.norm(f, np.inf)
@@ -51,12 +52,13 @@ def correct(fun, jac, seed, factor=None, tolerance=1e-7, maxiter=20):
         for alpha in (2.**-k for k in range(13)):
             candidate = y+alpha*step
             try:
-                next_merit = np.linalg.norm(fun(candidate)*weights)
+                candidate_residual = fun(candidate)
+                next_merit = np.linalg.norm(candidate_residual*weights)
             except TimeoutError:
                 raise
             except Exception:
                 continue
-            if next_merit < merit:
+            if np.linalg.norm(candidate_residual, np.inf) < tolerance or next_merit < merit:
                 y = candidate
                 accepted = True
                 if next_merit > .5*merit or alpha < 1:

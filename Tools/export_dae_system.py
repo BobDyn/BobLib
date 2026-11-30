@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Export native, index-reduced Modelica DAE residuals and a Python interface.
+
+Requires the local OpenModelica C runtime and compiler. No FMU is built or used.
+Generated artifacts are local research builds, not portable wheels.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FLAGS = ('--daeMode --generateDynamicJacobian=numeric '
+         '--ignoreCommandLineOptionsAnnotation=true --ignoreSimulationFlagsAnnotation=true')
+
+
+def bridge_makefile(generated, *, lto=False, jobs=2, dependency_trials=False):
+    # Preserve compiler-selected external libraries, including Modelica tables.
+    links = [line for line in generated.splitlines()
+             if line.startswith('\t$(CC) -shared ') and 'model$(DLLEXT)' in line]
+    if len(links) != 1:
+        raise ValueError('Unsupported OpenModelica shared-library makefile layout')
+    link = links[0].replace('model$(DLLEXT)', 'bridge.so').replace('$(OFILES)', '$(OFILES) bridge.o')
+    flags = '-DOMC_DISABLE_OPT= -O2 -ffp-contract=off'
+    targets = '$(filter model_16dae%.o,$(OFILES))'
+    if lto:
+        targets += ' model_functions.o'
+        flags += f' -fno-semantic-interposition -flto={jobs}'
+        # Last optimization flag wins over the compiler makefile's -Os.
+        link += f' -O2 -ffp-contract=off -fno-semantic-interposition -flto={jobs}'
+    bridge = 'trial_bridge.o' if dependency_trials else 'bridge.o'
+    link = link.replace('bridge.o', bridge)
+    dependency = 'trial_bridge.o: bridge.c dae_subset.h\n' if dependency_trials else ''
+    return ('include model.makefile\n'
+            + f'{targets}: CFLAGS += {flags}\n'
+            + dependency + f'bridge.so: $(MAINOBJ) $(OFILES) {bridge}\n'
+            + link + ' -Wl,-z,defs\n')
+
+
+def export_system(name, output, *, source='', load_files=(), jobs=2, timeout=900, lto=False, dependency_trials=False):
+    if not re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*', name):
+        raise ValueError('Expected an unquoted qualified Modelica class name')
+    output = Path(output).resolve()
+    if not output.name.isidentifier() or jobs < 1 or timeout <= 0:
+        raise ValueError('Use a Python package name and positive jobs/timeout')
+    output.mkdir(parents=True, exist_ok=False)
+    work = output / '_build'
+    work.mkdir()
+    started = time.perf_counter()
+    wrapper = work / 'System.mo'
+    wrapper.write_text(source)
+    loads = [ROOT / 'BobLib/package.mo', *(Path(p).resolve() for p in load_files)]
+    if source:
+        loads.append(wrapper)
+    script = '\n'.join([
+        'loadModel(Modelica, {"4.1.0"});',
+        'loadModel(VehicleInterfaces, {"2.0.2"});',
+        *(f'loadFile({json.dumps(str(p))});' for p in loads),
+        f'setCommandLineOptions({json.dumps(FLAGS + f" --numProcs={jobs}")});',
+        f'translateModel({name}, fileNamePrefix="model");',
+        'getErrorString();',
+    ])
+    (work / 'export.mos').write_text(script)
+    with (work / 'export.log').open('w') as log:
+        subprocess.run(['omc', 'export.mos'], cwd=work, stdout=log, stderr=subprocess.STDOUT,
+                       check=True, timeout=timeout)
+    diagnostics = (work / 'export.log').read_text()
+    if 'Error:' in diagnostics or not (work / 'model_16dae.c').is_file():
+        raise RuntimeError(f'Native DAE generation failed; inspect {work / "export.log"}')
+    residual_source = '\n'.join(p.read_text() for p in sorted(work.glob('model_16dae*.c')))
+    if re.search(r'\bsolve_(?:linear|nonlinear|mixed)_system\s*\(', residual_source):
+        raise RuntimeError('Unexpected inner system solver in native DAE residual code')
+    shutil.copy2(ROOT / 'Tools/native/dae_bridge.c', work / 'bridge.c')
+    if dependency_trials:
+        if __package__:
+            from .native.dae_dependencies import generate
+        else:
+            from native.dae_dependencies import generate
+        generate(work)
+        shutil.copy2(ROOT / 'Tools/native/dae_trial_bridge.c', work / 'trial_bridge.c')
+    (work / 'bridge.makefile').write_text(bridge_makefile((work / 'model.makefile').read_text(), lto=lto, jobs=jobs, dependency_trials=dependency_trials))
+    with (work / 'build.log').open('w') as log:
+        subprocess.run(['make', '-f', 'bridge.makefile', f'-j{jobs}', 'bridge.so'], cwd=work,
+                       stdout=log, stderr=subprocess.STDOUT, check=True, timeout=timeout)
+    shutil.copy2(ROOT / 'Tools/native/dae_system.py', output / '_runtime.py')
+    if dependency_trials:
+        with (output / '_runtime.py').open('a') as runtime:
+            runtime.write('\n' + (ROOT / 'Tools/native/dae_trials.py').read_text())
+            runtime.write('\nclass System(DependencyTrials, System):\n    pass\n')
+    (output / 'requirements.txt').write_text('numpy\nscipy\n')
+    (output / '__init__.py').write_text(
+        'from pathlib import Path\nfrom ._runtime import System\n\n'
+        'def load(**kwargs):\n    return System(Path(__file__).resolve().parent, **kwargs)\n')
+    metadata = {
+        'model': name, 'interface': 'native_dae', 'flags': FLAGS,
+        'compiler': subprocess.check_output(['omc', '--version'], text=True).strip(),
+        'residual': 'F(t,x,xdot,z,u)', 'jacobian': 'compiler-colored finite difference',
+        'residual_optimization': '-DOMC_DISABLE_OPT= -O2 -ffp-contract=off',
+        'link_time_optimization': lto,
+        'experimental_dependency_trials': dependency_trials,
+        'runtime_context': 'cached owner-thread stack bounds; per-call exception context',
+        'mode_policy': 'fixed mode during residual trials; explicit native event iteration',
+        'lifetime': 'one instance per process; process exit releases runtime',
+        'portable': False,
+        'build_seconds': time.perf_counter() - started,
+        'sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in (work / 'model_16dae.c', work / 'bridge.so', work / 'model_init.xml')},
+    }
+    if dependency_trials:
+        for name in ('dae_dependencies.json', 'dae_subset.h'):
+            metadata['sha256'][name] = hashlib.sha256((work/name).read_bytes()).hexdigest()
+    (output / 'system.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('model')
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--load', action='append', type=Path, default=[])
+    parser.add_argument('--dependency-trials', action='store_true',
+                        help='Experimental dependency-limited Jacobian trials; recognized compiler layouts only')
+    parser.add_argument('--lto', action='store_true', help='Enable GCC link-time optimization')
+    parser.add_argument('--jobs', type=int, default=2)
+    parser.add_argument('--timeout', type=float, default=900)
+    args = parser.parse_args()
+    print(export_system(args.model, args.output,
+                        source=args.source.read_text() if args.source else '',
+                        load_files=args.load, jobs=args.jobs, timeout=args.timeout, lto=args.lto,
+                        dependency_trials=args.dependency_trials))
+
+
+if __name__ == '__main__':
+    main()

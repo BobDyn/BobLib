@@ -38,7 +38,7 @@ def yaw_rates(q, rate):
     return np.array([-np.cos(a)*np.tan(b), np.sin(a), np.cos(a)/np.cos(b)])*rate
 
 
-def check_layout(system):
+def check_state_layout(state_names):
     """Reject any state ordering different from this experimental formulation."""
     expected = ['battery.battery.SOC_state', 'battery.battery.v_rc']
     for field in ('phi', 'phi_d', 'r_rel_a', 'v_rel_a'):
@@ -57,8 +57,12 @@ def check_layout(system):
                  'driveline.rightHalfshaft.transport.articulationAngle',
                  'driverEnvironment.steeringPosition.phi', 'driverEnvironment.steeringPosition.w',
                  'motor.motor.tau_act']
-    if tuple(expected) != system.state_names:
+    if tuple(expected) != tuple(state_names):
         raise ValueError('Unsupported state layout; derive and audit new trim constraints')
+
+
+def check_layout(system):
+    check_state_layout(system.state_names)
     config = system.metadata['configuration']
     if config.get('differential') != 'ClutchLSD':
         raise ValueError('This benchmark requires the plate-differential export')
