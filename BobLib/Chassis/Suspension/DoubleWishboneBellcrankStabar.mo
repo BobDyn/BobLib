@@ -75,13 +75,18 @@ model DoubleWishboneBellcrankStabar "Double wishbone axle with bellcranks mounti
     linkDiameter = linkDiameter) annotation(
     Placement(transformation(origin = {0, -145}, extent = {{20, -20}, {-20, 20}}, rotation = -180)));
 
+  // In MSL 4.1 this flag selects direct endpoint subtraction. Retain the
+  // default constraintResidue = rRod_0*rRod_0 - rodLength^2: the droplink
+  // remains rigid; only the rotation-dependent displacement expression changes.
   Modelica.Mechanics.MultiBody.Joints.SphericalSpherical rightDroplink(
+    final kinematicConstraint = false,
     rodLength = Vectors.norm(mirrorXZ(pAxle.actuation.bellcrankStabarPickup - pAxle.stabilizer.leftArmEnd)),
     sphereDiameter = jointDiameter,
     rodDiameter = linkDiameter) annotation(
     Placement(transformation(origin = {85, -100}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
 
   Modelica.Mechanics.MultiBody.Joints.SphericalSpherical leftDroplink(
+    final kinematicConstraint = false,
     rodLength = Vectors.norm(pAxle.actuation.bellcrankStabarPickup - pAxle.stabilizer.leftArmEnd),
     sphereDiameter = jointDiameter,
     rodDiameter = linkDiameter) annotation(

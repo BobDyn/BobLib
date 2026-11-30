@@ -74,7 +74,7 @@ model UniversalSpherical
     annotation(Dialog(tab = "Animation", group = "if animation = true", enable = animation));
 
   parameter Boolean kinematicConstraint = true
-    "= false, if no constraint shall be defined, due to analytically solving a kinematic loop"
+    "False enables editing constraintResidue for analytic loops; the default length constraint remains unless replaced"
     annotation(choices(checkBox = true), Dialog(tab = "Advanced"));
   Real constraintResidue = rRod_0*rRod_0 - rodLength*rodLength
     "Constraint equation of joint in residue form: Either length constraint (= default) or equation to compute rod force (for analytic solution of loops in combination with Internal.RevoluteWithLengthConstraint/PrismaticWithLengthConstraint)"
@@ -199,14 +199,10 @@ end if;
 equation
   Connections.branch(frame_a.R, frame_ia.R);
 
-  if kinematicConstraint then
-    rRod_0 = transpose(frame_b.R.T)*(frame_b.R.T*frame_b.r_0) - transpose(
-      frame_a.R.T)*(frame_a.R.T*frame_a.r_0);
-  else
-    rRod_0 = frame_b.r_0 - frame_a.r_0;
-  end if;
-
-  //rRod_0 = frame_b.r_0 - frame_a.r_0;
+  // Subtract endpoints before resolving into a local frame. Multiplying each
+  // world position by transpose(T)*T couples displacement to rotation errors
+  // during DAE iterations, with sensitivity growing with distance from origin.
+  rRod_0 = frame_b.r_0 - frame_a.r_0;
   rRod_a = Frames.resolve2(frame_a.R, rRod_0);
 
   // Constraint equation
