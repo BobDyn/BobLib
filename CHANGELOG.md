@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expose an opt-in linear tearing limit in the VehicleFMI exporter and embed
+  its compiler configuration in the FMU. The default configuration is unchanged.
 - Consolidate typed VI contracts, nested records and replaceable assemblies.
 - Make brake reactions, halfshafts, mounts and wheel compliance explicit.
 - Add single-axle KnC rigs and mirrored component fixtures.

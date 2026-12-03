@@ -6,10 +6,12 @@ MODELICA_INIT_TIMEOUT_S ?= 600
 MODELICA_LINT_PATHS ?= BobLib Tests/BobLibTest
 MODELICA_FMU_OUTPUT_DIR ?= build
 MODELICA_FMU_TIMEOUT_S ?= 900
+MODELICA_FMU_LINEAR_TEARING_LIMIT ?=
 
 PYTHON_TESTS := \
 	Tests/test_modelica_linter.py \
 	Tests/test_modelica_fmu_source_edits.py \
+	Tests/test_fmu_linear_tearing.py \
 	Tests/test_fmu_export.py \
 	Tests/test_native_artifact.py \
 	Tests/test_modelica_fmu_export_timeout.py \
@@ -109,7 +111,7 @@ modelica-fmu: modelica-deps
 	$(PYTEST) $(PYTEST_FLAGS) $(MODELICA_FMU_TESTS) --boblib-package-root $(PACKAGE_ROOT) --boblib-fmu-timeout-s $(MODELICA_FMU_TIMEOUT_S)
 
 modelica-fmu-export: modelica-deps
-	$(PYTHON) Tests/modelica_fmu_export.py --package-root $(PACKAGE_ROOT) --output-dir $(MODELICA_FMU_OUTPUT_DIR) --timeout-s $(MODELICA_FMU_TIMEOUT_S)
+	$(PYTHON) Tests/modelica_fmu_export.py --package-root $(PACKAGE_ROOT) --output-dir $(MODELICA_FMU_OUTPUT_DIR) --timeout-s $(MODELICA_FMU_TIMEOUT_S) $(if $(strip $(MODELICA_FMU_LINEAR_TEARING_LIMIT)),--linear-tearing-limit $(MODELICA_FMU_LINEAR_TEARING_LIMIT))
 
 test-modelica: modelica-fmu modelica-translation modelica-initialization modelica-physics modelica-regression modelica-components
 

@@ -248,11 +248,27 @@ def default_package_root() -> Path:
     )
 
 
-def render_mos(package_root: Path, work_dir: Path, name: str, model: str) -> str:
+def command_line_options(linear_tearing_limit: int | None = None) -> str:
+    """Select linear assembly without changing the default export configuration."""
+    if linear_tearing_limit is None:
+        return OMC_COMMAND_LINE_OPTIONS
+    if type(linear_tearing_limit) is not int or linear_tearing_limit < 0:
+        raise ValueError("linear_tearing_limit must be a nonnegative integer")
+    # VehicleFMI's annotation otherwise reinstates its own limit of 5000.
+    return OMC_COMMAND_LINE_OPTIONS.replace(
+        "--maxSizeLinearTearing=5000",
+        f"--maxSizeLinearTearing={linear_tearing_limit} --ignoreCommandLineOptionsAnnotation=true",
+    )
+
+
+def render_mos(
+    package_root: Path, work_dir: Path, name: str, model: str,
+    *, linear_tearing_limit: int | None = None,
+) -> str:
     model_string = model.replace("\\", "\\\\").replace('"', '\\"')
     return f"""
 clear();
-setCommandLineOptions("{OMC_COMMAND_LINE_OPTIONS}");
+setCommandLineOptions("{command_line_options(linear_tearing_limit)}");
 setCommandLineOptions("{FMI_COMMAND_LINE_OPTIONS}");
 loadModel(Modelica, {{"{MODELICA_VERSION}"}});
 loadModel(VehicleInterfaces, {{"{VEHICLE_INTERFACES_VERSION}"}});
@@ -357,8 +373,10 @@ def export_fmu(
     timeout_s: int,
     name: str = FMU_NAME,
     model: str = EXPORT_MODEL,
+    linear_tearing_limit: int | None = None,
 ) -> Path:
     """Export the top-level Modelica class ``name``, defined by ``model``, to output_dir."""
+    options = command_line_options(linear_tearing_limit)
     if os.name == "nt":
         # On Windows, buildModelFMU compiles with OpenModelica's own MSYS
         # toolchain, which this export does not set up.
@@ -373,7 +391,9 @@ def export_fmu(
     with tempfile.TemporaryDirectory(prefix="boblib_fmu_export_") as raw_dir:
         work_dir = Path(raw_dir)
         mos_path = work_dir / "export.mos"
-        mos_path.write_text(render_mos(package_root, work_dir, name, model), encoding="utf-8")
+        mos_path.write_text(render_mos(
+            package_root, work_dir, name, model, linear_tearing_limit=linear_tearing_limit,
+        ), encoding="utf-8")
         output = run_command([omc, str(mos_path)], cwd=work_dir, timeout_s=timeout_s)
         # omc exits 0 when a script call fails, so check what it wrote instead.
         source_fmu = work_dir / f"{name}.fmu"
@@ -394,6 +414,12 @@ def export_fmu(
         if flags.get("s") != "cvode":
             raise RuntimeError(f"omc did not apply {FMI_COMMAND_LINE_OPTIONS}:\n{output}")
         apply_source_edits(unpacked / "sources", name)
+        (unpacked / "resources" / "boblib-export.json").write_text(json.dumps({
+            "schema": "boblib.fmu-export.v1", "model": name,
+            "omc_command_line_options": options,
+            "fmi_command_line_options": FMI_COMMAND_LINE_OPTIONS,
+            "linear_tearing_limit": linear_tearing_limit,
+        }, indent=2) + "\n", encoding="utf-8")
         build_dir = work_dir / "build"
         run_command(
             [
@@ -434,6 +460,13 @@ def parse_args() -> argparse.Namespace:
         description="Export BobLib.Experiments.Standards.VehicleFMI as an FMI 2.0 FMU."
     )
     parser.add_argument(
+        "--linear-tearing-limit",
+        type=int,
+        default=None,
+        help="Maximum linear system size eligible for tearing. Use 0 for direct assembly. "
+             "Omit to retain the default compiler configuration.",
+    )
+    parser.add_argument(
         "--package-root",
         type=Path,
         default=None,
@@ -451,18 +484,23 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_TIMEOUT_S,
         help="Timeout in seconds for each OpenModelica and CMake step.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.linear_tearing_limit is not None and args.linear_tearing_limit < 0:
+        parser.error("--linear-tearing-limit must be nonnegative")
+    return args
 
 
 def main() -> None:
     args = parse_args()
+    command_line_options(args.linear_tearing_limit)
     package_root = args.package_root or default_package_root()
     package_root = package_root.resolve()
 
     if not (package_root / "package.mo").is_file():
         raise FileNotFoundError(f"package.mo not found under {package_root}")
 
-    fmu_path = export_fmu(package_root, args.output_dir.resolve(), timeout_s=args.timeout_s)
+    fmu_path = export_fmu(package_root, args.output_dir.resolve(), timeout_s=args.timeout_s,
+                          linear_tearing_limit=args.linear_tearing_limit)
     print(f"Wrote {fmu_path}")
 
 
