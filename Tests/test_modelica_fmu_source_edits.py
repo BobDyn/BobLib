@@ -1,5 +1,5 @@
-"""Guard the OMC 1.27.1 edits to optional runtime sources: the nonlinear
-initial-guess correction and the linear solver's factor reuse."""
+"""Guard the OMC 1.27.1 runtime source edits: the nonlinear initial-guess
+correction, the linear solver's factor reuse and CVODE's Jacobian age."""
 from pathlib import Path
 
 import pytest
@@ -76,3 +76,12 @@ def test_unknown_linear_runtime_is_rejected(tmp_path: Path) -> None:
     (tmp_path / fmu_export.LAPACK).write_text("changed upstream runtime")
     with pytest.raises(RuntimeError, match="no longer matches"):
         fmu_export.apply_source_edits(tmp_path, "Probe")
+
+
+def test_cvode_keeps_its_jacobian(tmp_path: Path) -> None:
+    original_sources(tmp_path)
+    fmu_export.apply_source_edits(tmp_path, "Probe")
+    cvode = (tmp_path / "simulation/solver/cvode_solver.c").read_text()
+    steps = fmu_export.CVODE_JACOBIAN_STEPS
+    assert steps > 51
+    assert f"CVodeSetJacEvalFrequency(cvodeData->cvode_mem, {steps});" in cvode
