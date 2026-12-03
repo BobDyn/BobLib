@@ -116,6 +116,10 @@ with editable independent calibration. SS/GGV analysis remains excluded.
 The FMU export/test support already merged in #30 is retained: use
 `make modelica-fmu-export` to export VehicleFMI and `make modelica-fmu`
 to run its checks. See Tests/modelica_fmu_export.py for runtime limitations.
+For controlled compiler experiments, `MODELICA_FMU_LINEAR_TEARING_LIMIT=0`
+requests direct linear assembly. Omitting the variable preserves the existing
+configuration. This can be much slower with the FMU's dense linear solver.
+See [the linear assembly experiment](development/fmu-linear-assembly.md).
 
 Python tooling versions are pinned in `Tests/requirements-dev.txt` and the ruff
 rule selection is pinned in `ruff.toml`, so a new ruff or pytest release cannot
