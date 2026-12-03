@@ -37,6 +37,14 @@ DEFAULT_TIMEOUT_S = 3600
 # An ordinary step raises a few at most (VehicleFMI: up to 4 in stress runs);
 # OpenModelica's simulation runtime warns about chattering from 100 in a row.
 CHATTERING_STATE_EVENTS = 100
+# CVODE rebuilds its Jacobian when Newton's iteration fails to converge, and
+# otherwise at least every 51 steps (its default). OpenModelica 1.27.1's FMU
+# runtime builds that Jacobian by finite differences, one model evaluation per
+# state. The error test, not the Jacobian, sets the accuracy, so an older
+# Jacobian can cost only Newton iterations. In lhre's FMU real-time test, the
+# 51-step limit caused nearly all rebuilds, about 40% of all model evaluations,
+# and 500 steps kept the Newton iterations per step the same.
+CVODE_JACOBIAN_STEPS = 500
 # A torn linear system (OpenModelica's method 1) of two or more unknowns first
 # tries the LU factors of its last fresh solve, starting from its last
 # solution. Each pass corrects the unknowns by the old factors applied to the
@@ -130,6 +138,14 @@ def source_edits(name: str) -> tuple[SourceEdit, ...]:
             cvode,
             "  if (!success)\n  {\n    retVal = -1;\n  }\n",
             "  if (!success)\n  {\n    retVal = 1;\n  }\n",
+        ),
+        # Keep CVODE's Jacobian for up to CVODE_JACOBIAN_STEPS steps, see there.
+        SourceEdit(
+            cvode,
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetLinearSolver");\n',
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetLinearSolver");\n'
+            f"  flag = CVodeSetJacEvalFrequency(cvodeData->cvode_mem, {CVODE_JACOBIAN_STEPS});\n"
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetJacEvalFrequency");\n',
         ),
         # fmi2Instantiate and fmi2Reset set CVODE up with the model's default
         # tolerance before fmi2SetupExperiment is called, so the requested
