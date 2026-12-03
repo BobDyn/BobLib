@@ -1,4 +1,5 @@
-"""Guard the OMC 1.27.1 nonlinear initial-guess correction."""
+"""Guard the OMC 1.27.1 edits to optional runtime sources: the nonlinear
+initial-guess correction and the linear solver's factor reuse."""
 from pathlib import Path
 
 import pytest
@@ -39,5 +40,39 @@ def test_models_without_nonlinear_solver_still_export(tmp_path: Path) -> None:
 def test_unknown_nonlinear_runtime_is_rejected(tmp_path: Path) -> None:
     original_sources(tmp_path)
     (tmp_path / HOMOTOPY).write_text("changed upstream runtime")
+    with pytest.raises(RuntimeError, match="no longer matches"):
+        fmu_export.apply_source_edits(tmp_path, "Probe")
+
+
+def _original_linear_solver(root: Path) -> None:
+    for edit in fmu_export.linear_solver_edits():
+        path = root / edit.path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as stream:
+            stream.write(edit.old)
+
+
+def test_linear_solver_reuses_factors(tmp_path: Path) -> None:
+    original_sources(tmp_path)
+    _original_linear_solver(tmp_path)
+    fmu_export.apply_source_edits(tmp_path, "Probe")
+    solver = (tmp_path / fmu_export.LAPACK).read_text()
+    assert "static int boblibRefineLapack(" in solver
+    assert f"k < {fmu_export.LINEAR_REFINE_PASSES};" in solver
+    assert f"step <= {fmu_export.LINEAR_REFINE_TOLERANCE!r} * size" in solver
+    assert "boblibRefineLapack(solverData, systemData, &resUserData, sysNumber)" in solver
+    assert "double *boblibLast;" in (tmp_path / fmu_export.LAPACK_H).read_text()
+
+
+def test_models_without_linear_systems_still_export(tmp_path: Path) -> None:
+    original_sources(tmp_path)
+    fmu_export.apply_source_edits(tmp_path, "Probe")
+    assert not (tmp_path / fmu_export.LAPACK).exists()
+
+
+def test_unknown_linear_runtime_is_rejected(tmp_path: Path) -> None:
+    original_sources(tmp_path)
+    _original_linear_solver(tmp_path)
+    (tmp_path / fmu_export.LAPACK).write_text("changed upstream runtime")
     with pytest.raises(RuntimeError, match="no longer matches"):
         fmu_export.apply_source_edits(tmp_path, "Probe")
