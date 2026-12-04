@@ -41,6 +41,15 @@ change to user models.
   nothing. Default results are unchanged. Suspension hardpoints still need a
   rebuild.
 
+### Performance
+
+- FMUs from `Tests/modelica_fmu_export.py` solve faster. Torn linear systems
+  of two or more unknowns reuse their last LU factors with refinement, and
+  CVODE keeps its Jacobian for up to 500 steps instead of 51. Results change
+  only within the solver's error. In lhre's Orion FMU, a 20 ms step takes
+  43.3 ms of CPU on x86 instead of 140.9 ms. `Tools/export_fmu.py` does not
+  get these edits.
+
 ## 0.2.0 - 2026-08-09
 
 Minor release focused on physically consistent vehicle initialization, correct
