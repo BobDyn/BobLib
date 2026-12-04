@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -47,6 +49,33 @@ DECAY_PROBE = """model DecayProbe
 equation
   der(x) = -x;
 end DecayProbe;"""
+
+
+# A torn linear system in a, b and c. Its matrix changes with time and the
+# state x at every call, and one coefficient changes sign at 1 s, which the LU
+# factors kept from before cannot follow.
+LINEAR_PROBE = """model LinearProbe
+  Real x(start = 0, fixed = true);
+  Real a;
+  Real b;
+  Real c;
+equation
+  (2 + sin(time)) * a + b - c = cos(time);
+  a - (3 + x) * b + 0.5 * c = 1;
+  a + b + (if time < 1 then 4 else -4) * c = time;
+  der(x) = 0.1 * a;
+end LinearProbe;"""
+
+
+def _linear_probe_solution(time: float, x: float) -> np.ndarray:
+    matrix = np.array(
+        [
+            [2 + math.sin(time), 1.0, -1.0],
+            [1.0, -(3 + x), 0.5],
+            [1.0, 1.0, 4.0 if time < 1 else -4.0],
+        ]
+    )
+    return np.linalg.solve(matrix, [math.cos(time), 1.0, time])
 
 
 def _configured_package_root(config: pytest.Config) -> Path:
@@ -100,6 +129,14 @@ def decay_probe_fmu(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Path:
     return _export(pytestconfig, tmp_path_factory, name="DecayProbe", model=DECAY_PROBE)
+
+
+@pytest.fixture(scope="module")
+def linear_probe_fmu(
+    pytestconfig: pytest.Config,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Path:
+    return _export(pytestconfig, tmp_path_factory, name="LinearProbe", model=LINEAR_PROBE)
 
 
 def test_state_events_are_found_inside_a_step(reset_probe_fmu: Path) -> None:
@@ -158,6 +195,35 @@ def test_requested_tolerance_reaches_cvode(decay_probe_fmu: Path) -> None:
     # Before the tolerance edit both runs used the default 1e-6 and erred by 7.8e-7.
     assert errors[1e-9] < 1e-7, errors
     assert errors[1e-2] > 100 * errors[1e-9], errors
+
+
+def test_linear_systems_solve_exactly_with_reused_factors(linear_probe_fmu: Path) -> None:
+    # The export reuses LU factors between calls of a torn linear system
+    # (LINEAR_REFINE). The unknowns must still solve the current system, also
+    # after the jump at 1 s, where reuse must fall back to a fresh solve.
+    with zipfile.ZipFile(linear_probe_fmu) as archive:
+        systems = archive.read("sources/LinearProbe_03lsy.c").decode()
+    # Reuse applies to torn (method 1) systems of two or more unknowns only.
+    assert re.search(r"linearSystemData\[\d+\]\.size = [2-9];", systems), systems[:2000]
+    assert "linearSystemData[0].method = 1;" in systems
+    result = fmpy.simulate_fmu(
+        str(linear_probe_fmu),
+        fmi_type="CoSimulation",
+        stop_time=2.0,
+        output_interval=0.01,
+        relative_tolerance=1e-8,
+        output=["x", "a", "b", "c"],
+    )
+
+    worst = 0.0
+    for row in result:
+        if abs(row["time"] - 1.0) < 1e-9:
+            continue  # both sides of the jump are reported at 1 s
+        exact = _linear_probe_solution(float(row["time"]), float(row["x"]))
+        got = np.array([row["a"], row["b"], row["c"]])
+        worst = max(worst, float(np.abs(got - exact).max() / np.abs(exact).max()))
+    assert worst < 1e-10, worst
+    assert math.isclose(result["time"][-1], 2.0)
 
 
 def test_vehicle_fmu_exposes_driver_inputs(vehicle_fmu: Path) -> None:
