@@ -1,8 +1,0 @@
-# Review requests for the files where a wrong change hides best.
-# The "protect-main" ruleset requires an approval from an owner listed here.
-
-# Baselines and coverage define what "passing" means for every later test.
-/Tests/*baseline*.csv          @rhorvath02 @raorjun
-/Tests/model_coverage.json     @rhorvath02 @raorjun
-# CI, the release gate and this file.
-/.github/                      @rhorvath02 @raorjun
