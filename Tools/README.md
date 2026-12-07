@@ -96,5 +96,6 @@ python3 Tools/docs_check.py
 It skips placeholders (`<name>`, `*`), paths that `.gitignore` covers, bare
 folder names and paths inside a submodule. If a doc names a missing path on
 purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
-comment that says why. A `doc: <glob>` line skips whole files. BobSim and
+comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
+target that no makefile here defines. BobSim and
 lhre run the same script. Keep the copies the same.
