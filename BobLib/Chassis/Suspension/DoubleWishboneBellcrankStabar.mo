@@ -19,9 +19,9 @@ model DoubleWishboneBellcrankStabar "Double wishbone axle with bellcranks mounti
     springPoints = pAxle.actuation.springPoints, springTable = pAxle.actuation.springTable, s_0 = pAxle.actuation.springFreeLength)
     constrainedby Modelica.Mechanics.Translational.Interfaces.PartialTwoFlanges
     "Spring law used on both axle sides" annotation(choicesAllMatching = true);
-  replaceable model DamperModel = BobLib.Chassis.Suspension.Components.TabularDamper(
+  replaceable model DamperModel = AxleTabularDamper(
     useRuntimeTable = useRuntimeDamperTable,
-    runtimeTableFile = runtimeDamperTableFile, runtimeTableName = runtimeDamperTableName,
+    runtimeTableFile = runtimeDamperTableFile,
     damperPoints = pAxle.actuation.damperPoints, damperTable = pAxle.actuation.damperTable)
     constrainedby Modelica.Mechanics.Translational.Interfaces.PartialTwoFlanges
     "Damper law used on both axle sides" annotation(choicesAllMatching = true);
@@ -41,6 +41,7 @@ model DoubleWishboneBellcrankStabar "Double wishbone axle with bellcranks mounti
   // Left shock
   BobLib.Chassis.Suspension.Components.ShockLinkage leftShockLinkage(
     useDamping = not quasiStatic,
+    shockRuntimeDamperTableName = runtimeDamperTableName,
     redeclare replaceable SpringModel TabularSpring,
     redeclare replaceable DamperModel TabularDamper,
     s_0 = pAxle.actuation.springFreeLength,
@@ -63,6 +64,7 @@ model DoubleWishboneBellcrankStabar "Double wishbone axle with bellcranks mounti
   // Right shock
   BobLib.Chassis.Suspension.Components.ShockLinkage rightShockLinkage(
     useDamping = not quasiStatic,
+    shockRuntimeDamperTableName = runtimeRightDamperTableName,
     redeclare replaceable SpringModel TabularSpring,
     redeclare replaceable DamperModel TabularDamper,
     s_0 = pAxle.actuation.springFreeLength,
