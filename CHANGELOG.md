@@ -35,6 +35,12 @@ change to user models.
 
 ### Fixed
 
+- A failed solve of a bellcrank pushrod loop or a stabilizer-bar drop-link loop
+  can no longer move the linkage to its second assembly (#91). These loops are
+  now solved in closed form, like the wishbone loop, on the branch chosen at
+  initialization. The bellcranks now contain their push/pullrods and the
+  stabilizer bar contains its drop links. Results on the original branch are
+  unchanged to 1e-12.
 - Frame mass, CG, inertia and reference points, the aero mount offset and
   static toe and camber now take effect when overridden at run time. OMC used
   to fold them into the compiled model, so an override was accepted and did
