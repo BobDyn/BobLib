@@ -176,6 +176,15 @@ Wheel compliance is downstream of the caliper support. Dynamic models and static
 rigs have distinct mass/damping settings; use the provided KnC/four-post models.
 Do not zero dynamic vehicle mass or damping, or duplicate wheel spin inertia.
 
+Bellcrank2 and Bellcrank3 contain the push/pullrod. Connect the wishbone rod
+pickup to `rodFrame` and set `rodMount`; `pickupFrame1` stays the rod pickup on
+the bellcrank. Stabar contains both drop links. Connect the bellcrank bar
+pickups to `leftDroplinkFrame`/`rightDroplinkFrame` (were `leftArmFrame`/
+`rightArmFrame` at the arm ends) and set `leftDroplinkEnd`. The axle-level
+`leftPushrod`, `rightPushrod`, `leftDroplink` and `rightDroplink` components are
+gone. Arm-end positions remain at `stabar.toLeftArmEnd.frame_b` and
+`stabar.toRightArmEnd.frame_b`.
+
 ## Buses and validation
 
 Declare signals in the owning subsystem Interfaces bus. BobLib ControlBus
