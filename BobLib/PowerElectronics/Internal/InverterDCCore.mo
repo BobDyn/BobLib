@@ -3,7 +3,7 @@ within BobLib.PowerElectronics.Internal;
 model InverterDCCore "DC-side inverter/load physics with efficiency and bus limits"
 
   import Modelica.Units.SI;
-  import Modelica.Math.Vectors.interpolate;
+  import BobLib.Utilities.Math.interpolateFixed;
 
   parameter BobLib.Records.VehicleRecord.PowerElectronics.InverterDCRecord pInverter(
     P_max_mot = 120e3,
@@ -65,6 +65,7 @@ protected
 initial equation
   assert(pInverter.V_eps > 0 and pInverter.V_dc_min >= 0 and pInverter.V_dc_max > pInverter.V_dc_min,
     "InverterDC: voltage regularization must be positive and bus voltage limits ordered");
+  assert(pInverter.voltageDeratingBand > 0, "InverterDC: voltage derating band must be positive");
   assert(pInverter.P_standby >= 0, "InverterDC: standby loss must be non-negative");
   for i in 2:size(pInverter.powerFractionTable, 1) loop
     assert(pInverter.powerFractionTable[i] > pInverter.powerFractionTable[i - 1],
@@ -100,15 +101,17 @@ equation
   // Clamp the request against nameplate and active electrical limits.
   P_req_nameplate = noEvent(max(min(P_req, pInverter.P_max_mot), -pInverter.P_max_reg));
   powerFraction = noEvent(min(max(abs(P_req_nameplate)/pInverter.P_nominal, pInverter.powerFractionTable[1]), pInverter.powerFractionTable[size(pInverter.powerFractionTable, 1)]));
-  eta_mot_eff = noEvent(min(max(interpolate(pInverter.powerFractionTable, pInverter.eta_mot_table, powerFraction), pInverter.eta_min), pInverter.eta_max));
-  eta_reg_eff = noEvent(min(max(interpolate(pInverter.powerFractionTable, pInverter.eta_reg_table, powerFraction), pInverter.eta_min), pInverter.eta_max));
+  eta_mot_eff = noEvent(min(max(interpolateFixed(pInverter.powerFractionTable, pInverter.eta_mot_table, powerFraction), pInverter.eta_min), pInverter.eta_max));
+  eta_reg_eff = noEvent(min(max(interpolateFixed(pInverter.powerFractionTable, pInverter.eta_reg_table, powerFraction), pInverter.eta_min), pInverter.eta_max));
   eta_eff = if noEvent(P_req_nameplate >= 0) then eta_mot_eff else eta_reg_eff;
   P_standby_active = if enabled then pInverter.P_standby else 0;
 
   P_mot_from_dc = noEvent(max(0, min(pInverter.P_dc_max_mot, V_abs*pInverter.I_dc_dis_max) - P_standby_active)*eta_mot_eff);
-  P_mot_max_active = noEvent(if enabled and V_dc >= pInverter.V_dc_min then min(pInverter.P_max_mot, P_mot_from_dc) else 0);
+  P_mot_max_active = noEvent(if enabled then min(pInverter.P_max_mot, P_mot_from_dc)*
+    min(1, max(0, (V_dc-pInverter.V_dc_min)/pInverter.voltageDeratingBand)) else 0);
   P_regen_dc_sink = noEvent(min(pInverter.P_dc_max_reg, V_abs*pInverter.I_dc_chg_max));
-  P_reg_max_active = noEvent(if enabled and V_dc <= pInverter.V_dc_max then min(pInverter.P_max_reg, max(0, (P_regen_dc_sink + P_standby_active)/eta_reg_eff)) else 0);
+  P_reg_max_active = noEvent(if enabled then min(pInverter.P_max_reg, max(0, (P_regen_dc_sink + P_standby_active)/eta_reg_eff))*
+    min(1, max(0, (pInverter.V_dc_max-V_dc)/pInverter.voltageDeratingBand)) else 0);
   P_out = if noEvent(P_req_nameplate >= 0) then
     noEvent(min(P_req_nameplate, P_mot_max_active))
   else
