@@ -7,6 +7,12 @@ future agents preserve the package boundaries.
 
 - Read `MIGRATION.md` and `RELEASE_READINESS.md` for migration scope and remaining release work.
 
+## Docs
+
+- `make test-python` fails when a Markdown doc names a path, a link or a
+  `make` target that does not exist (`Tools/docs_check.py`). When you move or
+  rename a class, file or target, fix the docs that name it in the same PR.
+
 ## BobLib Architecture
 
 - Every package icon has a black, unfilled outer border matching its icon canvas,
