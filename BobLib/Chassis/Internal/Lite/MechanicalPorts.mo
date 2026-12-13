@@ -1,7 +1,9 @@
 within BobLib.Chassis.Internal.Lite;
 model MechanicalPorts "Compact mechanics with bidirectional body, suspension and rack ports"
+
   import Modelica.Mechanics.MultiBody.Frames;
   import BobLib.Chassis.Internal.MinimalCoordinates.Geometry;
+
   extends Mechanism(final implicitCoupling = true, gravity = world.gravityAcceleration(position));
   outer Modelica.Mechanics.MultiBody.World world;
   Modelica.Mechanics.MultiBody.Interfaces.Frame_b body[17]
@@ -13,6 +15,7 @@ model MechanicalPorts "Compact mechanics with bidirectional body, suspension and
   Modelica.Mechanics.Translational.Interfaces.Flange_b rack
     "Front rack displacement relative to its sprung housing and conjugate force"
     annotation(Placement(transformation(origin = {-100, 0}, extent = {{-10, -10}, {10, 10}})));
+
 protected
   parameter BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.DoubleWishbone.WishboneUprightLoopRecord geometry[4](
     upperFore_i = {diagonal({1, if mod(c, 2)==1 then 1 else -1, 1})*(if c<=2 then pChassis.frontAxle.geometry.upperFore_i else pChassis.rearAxle.geometry.upperFore_i) for c in 1:4},
@@ -31,6 +34,7 @@ protected
     reflection[c, :, :]*masses[if c<=2 then 1 else 2].unsprungMass.rCM,
     reflection[c, :, :]*masses[if c<=2 then 1 else 2].tieMass.rCM} for c in 1:4} "Body CG positions in mirrored design axes";
   Geometry.Context context[4] = {Geometry.Context(geometry[c],
+
     reflection[c, :, :]*(if c<=2 then pChassis.frontAxle.steering.leftPickup else pChassis.rearAxle.steering.leftPickup), centers[c, :, :], {1, 0, 0}) for c in 1:4};
   Real cornerPose[4, 4, 12];
   Real transform[4, 3, 3];
@@ -39,13 +43,14 @@ protected
   Real relativeRotation[17, 3, 3];
   Real worldToBody[17, 3, 3];
   Frames.Orientation relativeOrientation[17];
+
 equation
   mid = (pChassis.frame.frontReference+pChassis.frame.rearReference)/2;
   relativePosition[1, :] = zeros(3);
   relativeRotation[1, :, :] = identity(3);
   for c in 1:4 loop
     transform[c, :, :] = if c<=2 then identity(3) else
-      [1,0,0;0,cos(q[5]),-sin(q[5]);0,sin(q[5]),cos(q[5])];
+      [1, 0, 0;0, cos(q[5]), -sin(q[5]);0, sin(q[5]), cos(q[5])];
     for b in 1:4 loop
       for j in 1:12 loop
         cornerPose[c, b, j] = Geometry.poseComponent(q[c], if c<=2 then rackPosition else 0, context[c], b, j);
@@ -67,8 +72,12 @@ equation
     Connections.root(body[i].R);
     body[i].r_0 = position+Frames.resolve1(orientation, relativePosition[i, :]);
     worldToBody[i, :, :] = transpose(relativeRotation[i, :, :])*orientation.T;
-    relativeOrientation[i] = Frames.from_T2(transpose(relativeRotation[i, :, :]), transpose(der(relativeRotation[i, :, :])));
-    body[i].R = Frames.from_T(worldToBody[i, :, :], transpose(relativeRotation[i, :, :])*omega+relativeOrientation[i].w);
+    relativeOrientation[i] = Frames.from_T2(
+      transpose(relativeRotation[i, :, :]),
+      transpose(der(relativeRotation[i, :, :])));
+    body[i].R = Frames.from_T(
+      worldToBody[i, :, :],
+      transpose(relativeRotation[i, :, :])*omega+relativeOrientation[i].w);
     force[i, :] = relativeRotation[i, :, :]*body[i].f;
     moment[i, :] = relativeRotation[i, :, :]*body[i].t;
   end for;

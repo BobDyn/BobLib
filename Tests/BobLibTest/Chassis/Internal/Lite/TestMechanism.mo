@@ -1,8 +1,10 @@
 within BobLibTest.Chassis.Internal.Lite;
 model TestMechanism "Free-fall invariance of the coupled vehicle"
+
   import Modelica.Mechanics.MultiBody.Frames;
   parameter BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBCStabar_DWBCStabarRecord pVehicle "Vehicle calibration";
   parameter Real stiffness = 0 "Conservative local-coordinate spring rates in newton metres per radian";
+
   BobLib.Chassis.Internal.Lite.Mechanism vehicle(pChassis = pVehicle.chassis,
     initialCoordinates = {0.02, -0.03, 0.04, -0.02, 0.01},
     initialAngles = {0.07, -0.1, 0.2}, initialVelocity = {15, 2, 1})
@@ -18,9 +20,11 @@ model TestMechanism "Free-fall invariance of the coupled vehicle"
   Real momentumError[3];
   parameter Real initialEnergy(fixed = false) "Initial total energy in joules";
   parameter Real initialMomentum[3](each fixed = false) "Initial world linear momentum";
+
 initial equation
   initialEnergy = energy;
   initialMomentum = momentum;
+
 equation
   vehicle.rackPosition = 0.003;
   vehicle.rackVelocity = 0;
@@ -41,7 +45,9 @@ equation
     -vehicle.data.mass[i]*(vehicle.gravity*(vehicle.position+Frames.resolve1(vehicle.orientation, vehicle.data.position[i, :]))) for i in 1:17})
     +0.5*stiffness*(vehicle.q*vehicle.q);
   energyError = energy-initialEnergy;
-  momentum = Frames.resolve1(vehicle.orientation, {sum({vehicle.data.mass[i]*bodyVelocity[i, j] for i in 1:17}) for j in 1:3});
+  momentum = Frames.resolve1(
+    vehicle.orientation,
+    {sum({vehicle.data.mass[i]*bodyVelocity[i, j] for i in 1:17}) for j in 1:3});
   momentumError = momentum-initialMomentum-sum(vehicle.data.mass)*vehicle.gravity*time;
   annotation(experiment(StopTime = 1, Tolerance = 1e-9, Interval = 0.002));
 end TestMechanism;

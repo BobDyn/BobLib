@@ -1,5 +1,6 @@
 within BobLibTest.Chassis.Internal.Lite;
 model CornerTermsReference "Compact corner loads compared with independent constrained bodies"
+
   import Modelica.Mechanics.MultiBody.Frames;
   extends BobLibTest.Chassis.Internal.MinimalCoordinates.TestMovingCorner;
   BobLib.Chassis.Internal.Lite.CornerData data;
@@ -15,6 +16,7 @@ model CornerTermsReference "Compact corner loads compared with independent const
   Real compactRackError;
   Real symmetryError[8, 8];
   Real compactWheelError[3];
+
 algorithm
   data := BobLib.Chassis.Internal.Lite.exactCorner(
     reference.lowerJoint_i.phi, steering.s, reference.lowerJoint_i.w, steering.v,
@@ -23,6 +25,7 @@ algorithm
   (massMatrix, bias) := BobLib.Chassis.Internal.Lite.cornerTerms(data, pMasses,
     zeros(3), Frames.angularVelocity2(base.frame_b.R),
     Frames.resolve2(base.frame_b.R, {0, 0, -world.g}), appliedForce, appliedMoment);
+
 equation
   appliedForce[1:2, :] = zeros(2, 3);
   appliedForce[3, :] = Frames.resolve2(base.frame_b.R, force);
