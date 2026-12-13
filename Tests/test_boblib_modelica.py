@@ -644,10 +644,10 @@ def test_axles_preserve_rod_to_lower_attachment_selector(relative_path: Path) ->
         "r = pAxle.actuation.rodMount - leftRodWishboneMount",
         "r = mirrorXZ(pAxle.actuation.rodMount - leftRodWishboneMount)",
         "if pAxle.actuation.rodToLower then",
-        "connect(toLeftApex.frame_a, leftWishboneUprightLoop.lowerFrame_o)",
-        "connect(toRightApex.frame_a, rightWishboneUprightLoop.lowerFrame_o)",
-        "connect(toLeftApex.frame_a, leftWishboneUprightLoop.upperFrame_o)",
-        "connect(toRightApex.frame_a, rightWishboneUprightLoop.upperFrame_o)",
+        "connect(toLeftApex.frame_a, leftLowerFrame)",
+        "connect(toRightApex.frame_a, rightLowerFrame)",
+        "connect(toLeftApex.frame_a, leftUpperFrame)",
+        "connect(toRightApex.frame_a, rightUpperFrame)",
     )
 
     missing = [snippet for snippet in required_snippets if snippet not in source]
@@ -656,3 +656,15 @@ def test_axles_preserve_rod_to_lower_attachment_selector(relative_path: Path) ->
         "apex translation and upper/lower wishbone frame connections. Missing:\n"
         + "\n".join(missing)
     )
+
+
+def test_shared_axle_attachment_frames_preserve_both_coordinate_paths() -> None:
+    source = (_repo_root() / "BobLib/Chassis/Suspension/BaseClasses/PartialDoubleWishboneAxle.mo").read_text()
+    source = re.sub(r"\s+", "", source)
+    for side in ("left", "right"):
+        for level in ("lower", "upper"):
+            shared = f"{side}{level.title()}Frame"
+            assembled = f"{side}WishboneUprightLoop.{level}Frame_o"
+            projected = f"{side}MappedCorner.{level}Frame"
+            assert f"connect({assembled},{shared})" in source
+            assert f"connect({projected},{shared})" in source
