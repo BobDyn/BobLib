@@ -2,3 +2,8 @@ OpenDifferential1D
 Differential1D
 LockedDifferential1D
 Halfshaft
+RigidShaft
+SampledAxleDynamics
+advanceAxle
+differentialCapacity
+reflectedAxleInertia
