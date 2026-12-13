@@ -92,8 +92,7 @@ def omc_script(directory, text, name):
 def load_sources(output):
     return ('loadModel(Modelica,{"4.1.0"});\n'
             'loadModel(VehicleInterfaces,{"2.0.2"});\n'
-            f'loadFile({json.dumps(str(output / "sources/BobLib/package.mo"))});\n'
-            f'loadFile({json.dumps(str(output / "sources/RealTimeActuation.mo"))});\n')
+            f'loadFile({json.dumps(str(output / "sources/BobLib/package.mo"))});\n')
 
 
 def extract(output, config):
@@ -101,7 +100,7 @@ def extract(output, config):
     work.mkdir()
     calibration = modifiers(config["pVehicle"])
     fits = "\n".join(
-        f'  final parameter Real {axle}[64,2,6] = RealTimeActuation.fit('
+        f'  final parameter Real {axle}[64,2,6] = BobLib.Chassis.Suspension.Components.FittedActuation.fit('
         f'p.chassis.{axle}Axle.geometry,p.chassis.{axle}Axle.actuation,'
         f'p.chassis.{axle}Axle.stabilizer,-0.14,0.18,64) "Offline actuation coefficients";'
         for axle in ("front", "rear"))
@@ -137,7 +136,7 @@ def generate(output, config, maps):
     models = []
     for axle in ("front", "rear"):
         models.append(f'''  model {axle.title()}Axle
-    extends RealTimeActuation.Axle(actuation(final coefficients={literal(maps[axle])}));
+    extends BobLib.Chassis.Suspension.DoubleWishboneFittedStabar(actuation(final coefficients={literal(maps[axle])}));
   end {axle.title()}Axle;''')
     calibration = modifiers(config["pVehicle"])
     initialization = modifiers(config["pInitialization"])
@@ -201,13 +200,13 @@ def validate_components(output, config, maps):
         work.mkdir()
         calibration = modifiers(config["pVehicle"])
         (work / "Probe.mo").write_text(f'''model Probe
-  extends RealTimeActuationReference.Probe(rear={str(axle == "rear").lower()},
+  extends FittedActuationReference.Probe(rear={str(axle == "rear").lower()},
     vehicle{calibration}, fitted(final coefficients={literal(maps[axle])}));
   Real powerError = referencePower-fittedPower;
 end Probe;
 ''')
         script = load_sources(output)
-        script += f'loadFile({json.dumps(str(output / "sources/RealTimeActuationReference.mo"))});\n'
+        script += f'loadFile({json.dumps(str(output / "sources/FittedActuationReference.mo"))});\n'
         script += '''loadFile("Probe.mo");
 simulate(Probe,stopTime=1,numberOfIntervals=1000,tolerance=1e-10,
   outputFormat="csv",variableFilter="time|.*Error");
@@ -251,8 +250,7 @@ def convert(config, output, repetitions):
         save("snapshot")
         sources = output / "sources"
         shutil.copytree(ROOT / "BobLib", sources / "BobLib")
-        for name in ("RealTimeActuation.mo", "RealTimeActuationReference.mo"):
-            shutil.copy2(ROOT / "Tools/lite/models" / name, sources)
+        shutil.copy2(ROOT / "Tests/fixtures/FittedActuationReference.mo", sources / "FittedActuationReference.mo")
         shutil.copy2(Path(__file__), sources)
         for name in ("compare_full_coordinate_vehicles.py", "benchmark_coordinate_runtime.py"):
             shutil.copy2(ROOT / "Tests" / name, sources)

@@ -175,3 +175,7 @@ and BobSim as the workflow entry point. A practical adoption path is:
 BobLib can support advanced vehicle dynamics and controls teams, but deep
 customization assumes a modeling lead who is comfortable with Modelica package
 debugging, OpenModelica diagnostics, and Python regression tooling.
+
+The [vehicle implementation catalog](development/vehicle-catalog.md) describes the
+parallel assembled, independent-coordinate and experimental compact models, their
+shared interfaces and native/FMU build selections.

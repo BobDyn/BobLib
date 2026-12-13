@@ -13,14 +13,15 @@ massless actuation model, checks components and five full-vehicle maneuvers, and
 benchmarks the generated artifact. This does not implement a general Modelica
 converter or qualify a compact generalized vehicle.
 
-The existing fitted-actuation code is retained in `models/`. Its coordinate range
+The fitted-actuation components live in
+`BobLib.Chassis.Suspension.Components.FittedActuation`. Its coordinate range
 is [-0.14, 0.18] rad, with 64 quintic segments. Leaving that envelope raises an
 assertion. No extrapolated suspension geometry is qualified. The component
 reference contains frozen assembled Bellcrank3 and Stabar implementations from
 BobLib f35fa2f, before the closed-form replacement. These are isolated reference
 fixtures and do not restore old components to the production library.
 
-`Tools/export_compact_fmu.py` exports the experimental compact mechanical-port
+`Tools/export_fmu.py --implementation compact` exports the experimental compact mechanical-port
 vehicle with driver inputs. It accepts direct, bellcrank or stabilizer actuation
 per axle, four existing differential choices, front outboard/inboard brakes and
 rear outboard/inboard/differential-input brakes. Rotor effects and rigid shafts
@@ -29,8 +30,10 @@ Unsupported names fail in the CLI. The wrapper uses a shared prototype initial
 pose. Per-calibration equilibrium initialization and broad configuration coverage
 remain incomplete, so this artifact is explicitly experimental.
 
-`Tools/export_fmu.py` continues to export the standard assembled vehicle and its
-separate driver. Shared calibration padding now has one implementation. Source
+`Tools/export_fmu.py` and `Tools/build_native.py` select assembled, independent
+or compact mechanics through `--implementation`. Assembled remains the default.
+The separate driver export remains available. See
+[the vehicle catalog](../../development/vehicle-catalog.md). Shared calibration padding now has one implementation. Source
 fingerprints include native helper headers and the compact Modelica wrappers.
 The export manifest records wrapper hash, C optimization and CMake overrides.
 Read the actual FMU modelDescription.xml and parameter manifest for editability.
@@ -46,7 +49,7 @@ Python dependencies in `Tests/requirements-dev.txt`. Use new artifact directorie
 omc msl_setup.mos
 python -m pytest Tests/test_build_lite.py Tests/test_fitted_actuation_prototype.py Tests/test_lite_geometry_cache.py Tests/test_lite_dynamics.py Tests/test_fmu_export.py
 python Tools/build_lite.py --output /path/to/new-conversion --repetitions 1
-python Tools/export_compact_fmu.py --output /path/to/new-fmu --jobs 2
+python Tools/export_fmu.py --implementation compact --output /path/to/new-fmu --jobs 2
 ```
 
 Some OpenModelica installations place static SUNDIALS archives outside the

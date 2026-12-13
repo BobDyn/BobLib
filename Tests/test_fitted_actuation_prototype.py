@@ -15,13 +15,12 @@ def test_fitted_actuation_against_multibody(tmp_path, rear):
         pytest.skip("OpenModelica required")
     root = Path(__file__).resolve().parents[1]
     (tmp_path/"Probe.mo").write_text(
-        "model Probe\n  extends RealTimeActuationReference.Probe(rear="
+        "model Probe\n  extends FittedActuationReference.Probe(rear="
         + str(rear).lower()+");\nend Probe;\n")
     (tmp_path/"run.mos").write_text(f'''loadModel(Modelica,{{"4.1.0"}});
 loadModel(VehicleInterfaces,{{"2.0.2"}});
 loadFile("{root}/BobLib/package.mo");
-loadFile("{root}/Tools/lite/models/RealTimeActuation.mo");
-loadFile("{root}/Tools/lite/models/RealTimeActuationReference.mo");
+loadFile("{root}/Tests/fixtures/FittedActuationReference.mo");
 loadFile("Probe.mo");
 simulate(Probe,stopTime=1,numberOfIntervals=1000,tolerance=1e-10,
   outputFormat="csv",variableFilter="time|.*Error|referencePower|fittedPower");
