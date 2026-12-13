@@ -5,7 +5,7 @@ partial model PartialChassisAssembly "Shared front axle, sprung body, and rear a
   import Modelica.Units.SI;
 
   parameter Boolean useRoadSurface = false "Use shared VI road; disabled for prescribed four-post fixtures" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
-  parameter Boolean includeRotorEffects = false
+  parameter Boolean axleRotorEffects = false
     "Include rotor gyroscopic and carrier-acceleration effects" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
   parameter Boolean exposeWheelBearings = false "Expose non-spinning wheel-bearing frames for supported driveline connections" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
   inner parameter SI.Length linkDiameter = 0.020 "Diameter of links in the MultiBody animation; does not set structural stiffness" annotation(Dialog(group = "Animation"));
@@ -15,7 +15,7 @@ partial model PartialChassisAssembly "Shared front axle, sprung body, and rear a
 protected
   replaceable BobLib.Chassis.Suspension.Interfaces.AxleBase frAxleDW constrainedby BobLib.Chassis.Suspension.Interfaces.AxleBase(
     final exposeWheelBearings = exposeWheelBearings,
-    final includeRotorEffects = includeRotorEffects,
+    final includeRotorEffects = axleRotorEffects,
     final useRoadSurface = useRoadSurface,
     final flatRoadFastPath = flatRoadFastPath)
     "Front suspension axle" annotation(choicesAllMatching = true,
@@ -23,7 +23,7 @@ protected
 
   replaceable BobLib.Chassis.Suspension.Interfaces.AxleBase rrAxleDW constrainedby BobLib.Chassis.Suspension.Interfaces.AxleBase(
     final exposeWheelBearings = exposeWheelBearings,
-    final includeRotorEffects = includeRotorEffects,
+    final includeRotorEffects = axleRotorEffects,
     final useRoadSurface = useRoadSurface,
     final flatRoadFastPath = flatRoadFastPath)
     "Rear suspension axle" annotation(choicesAllMatching = true,

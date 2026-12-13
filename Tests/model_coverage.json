@@ -931,6 +931,36 @@
       "mode": "simulate",
       "scope": "component",
       "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.IndependentCoordinates",
+      "test": "BobLibTest.Chassis.TestIndependentCoordinates",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 0.1,
+      "simflags": "-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0"
+    },
+    {
+      "model": "BobLib.Chassis.Interfaces.DynamicBase",
+      "test": "BobLibTest.Chassis.Interfaces.TestDynamicBase",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.Internal.MinimalCoordinates.FixedBaseCorner",
+      "test": "BobLibTest.Chassis.Internal.MinimalCoordinates.TestFixedBaseCorner",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Internal.MinimalCoordinates.MovingCorner",
+      "test": "BobLibTest.Chassis.Internal.MinimalCoordinates.TestMovingCorner",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1.0,
+      "simflags": "-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0"
     }
   ],
   "initialization_baselines": [
