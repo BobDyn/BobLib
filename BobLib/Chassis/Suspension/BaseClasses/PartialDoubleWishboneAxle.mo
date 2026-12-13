@@ -278,7 +278,7 @@ protected
                                                       cylinderDiameter = linkDiameter,
                                                       useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
     Placement(
-      visible = not quasiStatic,
+      visible = not quasiStatic and not useIndependentCoordinates,
       transformation(origin = {-130, 8}, extent = {{10, -10}, {-10, 10}}, rotation = -0)));
 
   Modelica.Mechanics.MultiBody.Parts.Body leftUnsprungBody(m = pAxle.masses.unsprungMass.m,
@@ -307,7 +307,7 @@ protected
                                                        cylinderDiameter = linkDiameter,
                                                        useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
     Placement(
-      visible = not quasiStatic,
+      visible = not quasiStatic and not useIndependentCoordinates,
       transformation(origin = {105, 100}, extent = {{-10, -10}, {10, 10}}, rotation = -0)));
 
   Modelica.Mechanics.MultiBody.Parts.Body rightLCABody(m = pRightAxleMass.lcaMass.m,
