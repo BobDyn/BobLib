@@ -3,9 +3,9 @@ import pytest
 from test_brake_placement import run_model
 
 
-def test_component_fixtures(tmp_path):
-    run_model(tmp_path, '''simulate(BobLibTest.Drivelines.Internal.TestRigidShaft, stopTime=0.02);
-simulate(BobLibTest.Drivelines.Internal.TestSampledAxleDynamics, stopTime=0.02);''')
+@pytest.mark.parametrize('fixture', ['TestRigidShaft', 'TestSampledAxleDynamics'])
+def test_component_fixtures(tmp_path, fixture):
+    run_model(tmp_path, f'simulate(BobLibTest.Drivelines.Internal.{fixture}, stopTime=0.02);')
 
 
 @pytest.mark.parametrize('kind', ['Open', 'ClutchLSD', 'TorqueBiasing', 'Locked'])

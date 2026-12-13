@@ -1,5 +1,6 @@
 """Physical regressions for signed brake reactions, power, and static load paths."""
 import csv
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -23,6 +24,7 @@ def run_model(work, script):
     result = subprocess.run(["omc", str(mos)], cwd=work, capture_output=True,
                             text=True, timeout=600, check=True)
     (work / "omc.log").write_text(result.stdout)
+    assert not re.search(r'resultFile\s*=\s*""', result.stdout), result.stdout
     assert "The simulation finished successfully" in result.stdout, result.stdout
     assert "Error:" not in result.stdout, result.stdout
 
@@ -148,3 +150,11 @@ equation
   assert(abs(brakes.wheelHub_1.bearingFrame.t[2]+300)<1e-8 and abs(brakes.wheelHub_2.bearingFrame.t[2]-300)<1e-8,"Independent front caliper reactions");
 ''' if spatial else '') + '\nend BrakeAssemblies;\n')
     run_model(tmp_path, f'loadFile("{fixture}");\nsimulate(BrakeAssemblies,stopTime=0.01);')
+
+
+def test_runner_rejects_failed_simulation_in_a_successful_batch(tmp_path, monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda _: "/fake/omc")
+    output = 'resultFile = ""; messages = "failed";\nresultFile = "ok.mat"; The simulation finished successfully'
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess(args[0], 0, output, ""))
+    with pytest.raises(AssertionError):
+        run_model(tmp_path, "simulate(Failed); simulate(Succeeded);")
