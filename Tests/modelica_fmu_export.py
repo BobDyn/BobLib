@@ -37,6 +37,62 @@ DEFAULT_TIMEOUT_S = 3600
 # An ordinary step raises a few at most (VehicleFMI: up to 4 in stress runs);
 # OpenModelica's simulation runtime warns about chattering from 100 in a row.
 CHATTERING_STATE_EVENTS = 100
+# CVODE rebuilds its Jacobian when Newton's iteration fails to converge, and
+# otherwise at least every 51 steps (its default). OpenModelica 1.27.1's FMU
+# runtime builds that Jacobian by finite differences, one model evaluation per
+# state. The error test, not the Jacobian, sets the accuracy, so an older
+# Jacobian can cost only Newton iterations. In lhre's FMU real-time test, the
+# 51-step limit caused nearly all rebuilds, about 40% of all model evaluations,
+# and 500 steps kept the Newton iterations per step the same.
+CVODE_JACOBIAN_STEPS = 500
+# A torn linear system (OpenModelica's method 1) of two or more unknowns first
+# tries the LU factors of its last fresh solve, starting from its last
+# solution. Each pass corrects the unknowns by the old factors applied to the
+# true residual, so the result solves the current system. Accept a correction
+# of at most LINEAR_REFINE_TOLERANCE times the largest unknown, about what the
+# fresh solve's rounding leaves. A pass that does not halve the correction, or
+# more than LINEAR_REFINE_PASSES of them, falls back to the fresh solve, which
+# also renews the factors. A system of one unknown gains nothing: its Jacobian
+# is one column, which costs about one pass.
+LINEAR_REFINE_PASSES = 8
+LINEAR_REFINE_TOLERANCE = 1e-12
+LINEAR_REFINE = r"""/* BobLib export: solve a torn linear system with the LU factors of its last
+ * fresh solve (see LINEAR_REFINE in BobLib's modelica_fmu_export.py). Returns 1
+ * with x solved, or 0 with x as it was. */
+static int boblibRefineLapack(DATA_LAPACK* solverData, LINEAR_SYSTEM_DATA* systemData,
+                              RESIDUAL_USERDATA* resUserData, int sysNumber)
+{
+  int n = (int) systemData->size, i, k, iflag = 1;
+  char trans = 'N';
+  double last = 0;
+  memcpy(solverData->boblibStart, solverData->x->data, n * sizeof(double));
+  memcpy(solverData->x->data, solverData->boblibLast, n * sizeof(double));
+  for (k = 0; k < PASSES; k++)
+  {
+    double step = 0, size = 0;
+    wrapper_fvec_lapack(solverData->x, solverData->b, &iflag, resUserData, sysNumber);
+    dgetrs_(&trans, &n, &solverData->nrhs, solverData->A->data, &n, solverData->ipiv,
+            solverData->b->data, &n, &solverData->info);
+    if (solverData->info != 0)
+      break;
+    for (i = 0; i < n; i++)
+    {
+      solverData->x->data[i] += solverData->b->data[i];
+      step = fmax(step, fabs(solverData->b->data[i]));
+      size = fmax(size, fabs(solverData->x->data[i]));
+    }
+    if (step <= TOLERANCE * size)
+      return 1;
+    /* Also stops on NaN. */
+    if (k > 0 && !(step <= 0.5 * last))
+      break;
+    last = step;
+  }
+  memcpy(solverData->x->data, solverData->boblibStart, n * sizeof(double));
+  return 0;
+}
+
+"""
 
 
 @dataclass(frozen=True)
@@ -82,6 +138,14 @@ def source_edits(name: str) -> tuple[SourceEdit, ...]:
             cvode,
             "  if (!success)\n  {\n    retVal = -1;\n  }\n",
             "  if (!success)\n  {\n    retVal = 1;\n  }\n",
+        ),
+        # Keep CVODE's Jacobian for up to CVODE_JACOBIAN_STEPS steps, see there.
+        SourceEdit(
+            cvode,
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetLinearSolver");\n',
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetLinearSolver");\n'
+            f"  flag = CVodeSetJacEvalFrequency(cvodeData->cvode_mem, {CVODE_JACOBIAN_STEPS});\n"
+            '  checkReturnFlag_SUNDIALS(flag, SUNDIALS_CVLS_FLAG, "CVodeSetJacEvalFrequency");\n',
         ),
         # fmi2Instantiate and fmi2Reset set CVODE up with the model's default
         # tolerance before fmi2SetupExperiment is called, so the requested
@@ -234,6 +298,109 @@ def source_edits(name: str) -> tuple[SourceEdit, ...]:
     )
 
 
+LAPACK = "simulation/solver/linearSolverLapack.c"
+LAPACK_H = "simulation/solver/linearSolverLapack.h"
+
+
+def linear_solver_edits() -> tuple[SourceEdit, ...]:
+    """Edits to OpenModelica 1.27.1's LAPACK linear solver, see LINEAR_REFINE.
+
+    Models without linear systems omit these runtime sources entirely.
+    """
+    return (
+        # In lhre's Orion build of VehicleFMI, half the run time went to one
+        # torn linear system of 20 unknowns. OpenModelica evaluates its
+        # matrix column by column and factors it again at every call. Most
+        # calls can reuse the last factors, see LINEAR_REFINE.
+        SourceEdit(
+            LAPACK_H,
+            "  rtclock_t timeClock;             /* time clock */\n"
+            "\n"
+            "} DATA_LAPACK;\n",
+            "  rtclock_t timeClock;             /* time clock */\n"
+            "\n"
+            "  int boblibHaveFactors;  /* A holds the LU factors of a fresh solve */\n"
+            "  double *boblibLast;     /* last solution, the refinement's start */\n"
+            "  double *boblibStart;    /* x on entry, restored if refinement fails */\n"
+            "} DATA_LAPACK;\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "  data->A = _omc_createMatrix(size, size, NULL);\n",
+            "  data->A = _omc_createMatrix(size, size, NULL);\n"
+            "  data->boblibLast = (double*) calloc(size, sizeof(double));\n"
+            "  data->boblibStart = (double*) calloc(size, sizeof(double));\n"
+            "  assertStreamPrint(NULL, data->boblibLast && data->boblibStart,\n"
+            "                    \"Could not allocate data for linear solver lapack.\");\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "  _omc_destroyMatrix(data->A);\n",
+            "  _omc_destroyMatrix(data->A);\n"
+            "  free(data->boblibLast);\n"
+            "  free(data->boblibStart);\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "/*! \\fn solve linear system with lapack method\n",
+            LINEAR_REFINE.replace("PASSES", str(LINEAR_REFINE_PASSES)).replace(
+                "TOLERANCE", repr(LINEAR_REFINE_TOLERANCE)
+            )
+            + "/*! \\fn solve linear system with lapack method\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "  _omc_setMatrixData(solverData->A, systemData->parDynamicData[omc_get_thread_num()].A);\n"
+            "\n",
+            "  _omc_setMatrixData(solverData->A, systemData->parDynamicData[omc_get_thread_num()].A);\n"
+            "\n"
+            "  if (1 == systemData->method && systemData->size > 1 && !reuseMatrixJac\n"
+            "      && solverData->boblibHaveFactors\n"
+            "      && boblibRefineLapack(solverData, systemData, &resUserData, sysNumber))\n"
+            "  {\n"
+            "    /* Update the inner equations at the solution and check it as below. */\n"
+            "    wrapper_fvec_lapack(solverData->x, solverData->work, &iflag, &resUserData, sysNumber);\n"
+            "    residualNorm = _omc_euclideanVectorNorm(solverData->work);\n"
+            "    if (residualNorm <= 1e-4)\n"
+            "    {\n"
+            "      memcpy(solverData->boblibLast, solverData->x->data,\n"
+            "             systemData->size * sizeof(double));\n"
+            "      return 1;\n"
+            "    }\n"
+            "    /* Leave the verdict to the fresh solve. */\n"
+            "    memcpy(solverData->x->data, solverData->boblibStart,\n"
+            "           systemData->size * sizeof(double));\n"
+            "  }\n"
+            "\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "           (int*) &systemData->size,\n"
+            "           &solverData->info);\n"
+            "\n"
+            "  } /* further Jacobian evaluations */\n",
+            "           (int*) &systemData->size,\n"
+            "           &solverData->info);\n"
+            "    solverData->boblibHaveFactors = 0 == solverData->info;\n"
+            "\n"
+            "  } /* further Jacobian evaluations */\n",
+        ),
+        SourceEdit(
+            LAPACK,
+            "  }\n"
+            "\n"
+            "  return success;\n"
+            "}\n",
+            "  }\n"
+            "\n"
+            "  if (1 == success && 1 == systemData->method && !reuseMatrixJac)\n"
+            "    memcpy(solverData->boblibLast, solverData->x->data, systemData->size * sizeof(double));\n"
+            "  return success;\n"
+            "}\n",
+        ),
+    )
+
+
 def default_package_root() -> Path:
     cwd = Path.cwd()
     candidates = [
@@ -325,6 +492,8 @@ def apply_source_edits(sources: Path, name: str) -> None:
             "        /* reset continous flag */"
         )
         edits += (SourceEdit(homotopy, old, old.replace("homotopyData->x,", "homotopyData->x0,")),)
+    if (sources / LAPACK).is_file():
+        edits += linear_solver_edits()
     for edit in edits:
         path = sources / edit.path
         # Bytes keep the line endings as OpenModelica wrote them.

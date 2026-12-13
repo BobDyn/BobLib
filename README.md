@@ -99,6 +99,27 @@ Run the full local gate before trusting a branch:
 make ci
 ```
 
+The OpenModelica suites (`make test`, `make test-additional`,
+`make modelica-components`) run in parallel with pytest-xdist, one worker per
+physical core by default. Each case compiles in its own temporary directory, so workers do not
+share build files. Set `PYTEST_WORKERS=4` to pick the count (`logical` uses every
+CPU thread, which is what CI does), or `PYTEST_WORKERS=0` to run serially, for
+example when benchmarking runtime budgets. A module whose module-scoped fixture
+builds something expensive marks itself `pytest.mark.xdist_group(...)` so one
+worker builds it once. CI also splits the component job across four runners with
+`--boblib-shard N/4`, planned by recorded test time (below). A file with an
+`xdist_group` always stays on one shard, even if it sets `BOBLIB_SHARD_BY_TEST`.
+
+No OpenModelica installed? Run the same targets in the CI image with Docker:
+
+```sh
+make docker-test                              # make test in the container
+make docker-test DOCKER_TARGET=test-additional   # what the CI component job runs
+```
+
+The Modelica libraries install into a `boblib-openmodelica` Docker volume on the
+first run and are reused after that.
+
 GitHub CI intentionally uses a lighter default gate for pushes and pull
 requests: Python lint/tests, Modelica formatting, smoke translation,
 initialization baselines, and mirrored fixture simulations/profiles.
@@ -140,6 +161,14 @@ Feature branches are validated through their pull request; open it as a draft if
 you want signal before the branch is ready for review. Running on both events
 for the same branch produced two runs per commit writing to the same commit SHA,
 which made required status checks resolve unpredictably.
+
+The component job runs in four shards. `Tests/shard_plan.py` deals the heaviest
+test files out first, each to the shard with the least work, from the times in
+`Tests/shard_durations.json`, so the shards finish together instead of waiting
+on one 40-minute shard. A new test file counts as a median file until the
+durations are refreshed. After a big change to the slow tests, download the
+`boblib-component-contracts-*` JUnit artifacts from a run and refresh with
+`python3 Tests/shard_plan.py path/to/*.xml`, which also prints the new split.
 
 Modelica translation, initialization, and signal regressions are collected as
 individual pytest cases. A failing model should appear directly in the pytest
