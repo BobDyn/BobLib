@@ -149,19 +149,11 @@ package BobLibLite
   end SourceVehicle;
   model Vehicle
     extends SourceVehicle(
-      redeclare BobLib.Chassis.IndependentCoordinates chassis(
-        redeclare record ChassisRecord=VehicleRecord.ChassisRecord,
+      redeclare model ChassisModel=BobLib.Chassis.IndependentCoordinates,
+      chassis(
         redeclare model FrAxleModel=FrontAxle,
         redeclare model RrAxleModel=RearAxle,
-        pChassis=pVehicle.chassis,
-        flatRoadFastPath=true,
-        chassisReferencePosition=pInitialization.chassisReferencePosition,
-        chassisReferenceAngles=pInitialization.chassisReferenceAngles,
-        fixInitialSuspensionAngles=true,
-        initialFrontLeftLowerArmAngle=pInitialization.frontLeftLowerArmAngle,
-        initialFrontRightLowerArmAngle=pInitialization.frontRightLowerArmAngle,
-        initialRearLeftLowerArmAngle=pInitialization.rearLeftLowerArmAngle,
-        initialRearRightLowerArmAngle=pInitialization.rearRightLowerArmAngle));
+        flatRoadFastPath=true));
   end Vehicle;
 end BobLibLite;
 '''
