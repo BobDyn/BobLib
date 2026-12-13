@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 record VehicleData "Seventeen bodies projected into six local coordinates"
+
   extends Modelica.Icons.Record;
   Real mass[17] "Sprung body followed by four bodies per corner";
   Real inertia[17, 3, 3] "Body CG inertia in reference axes";

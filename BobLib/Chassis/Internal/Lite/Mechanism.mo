@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 model Mechanism "Directly assembled sprung body, suspension and chassis torsion dynamics"
+
   import Modelica.Mechanics.MultiBody.Frames;
   parameter Boolean implicitCoupling = false "Expose linear mass balance for connected inertias and constraints" annotation(choices(checkBox = true), Evaluate = true);
   replaceable record ChassisRecord = BobLib.Records.VehicleRecord.Chassis.ChassisRecord
@@ -26,6 +27,7 @@ model Mechanism "Directly assembled sprung body, suspension and chassis torsion 
   output Real rackForce "Rack actuator force required for the prescribed motion";
   output VehicleData data;
   Frames.Orientation orientation "World axes to sprung axes";
+
 protected
   final parameter Real sourceGeometry[2, 8, 3] = {
     {pChassis.frontAxle.geometry.lowerFore_i, pChassis.frontAxle.geometry.lowerAft_i, pChassis.frontAxle.geometry.upperFore_i, pChassis.frontAxle.geometry.upperAft_i, pChassis.frontAxle.geometry.lower_o, pChassis.frontAxle.geometry.upper_o, pChassis.frontAxle.geometry.tie_o, pChassis.frontAxle.geometry.wheelCenter},
@@ -44,8 +46,10 @@ protected
   Real massMatrix[12, 12];
   Real bias[12];
   Real externalLoad[12];
+
 initial equation
   velocity = Frames.resolve2(orientation, initialVelocity);
+
 equation
   (data.mass, data.inertia, data.position, data.rotation, data.linearJacobian,
     data.angularJacobian, data.velocity, data.omega, data.linearBias,
@@ -53,10 +57,12 @@ equation
       (pChassis.frame.frontReference+pChassis.frame.rearReference)/2,
       sourceMass, sourceInertia, sourceGeometry, sourceCenters, sourceRack,
       cat(1, q, {rackPosition}), cat(1, qd, {rackVelocity}));
+
 algorithm
   (massMatrix, bias) := vehicleTerms(data, omega, Frames.resolve2(orientation, gravity),
     if implicitCoupling then zeros(17, 3) else force,
     if implicitCoupling then zeros(17, 3) else moment);
+
 equation
   if implicitCoupling then
     for j in 1:3 loop
@@ -66,7 +72,10 @@ equation
     for j in 1:6 loop
       externalLoad[j+6] = sum({data.linearJacobian[i, :, j]*force[i, :]+data.angularJacobian[i, :, j]*moment[i, :] for i in 1:17});
     end for;
-    massMatrix*cat(1, acceleration, {rackAcceleration}) = cat(1, zeros(6), generalizedForce, {rackForce})+externalLoad-bias;
+    massMatrix*cat(
+      1,
+      acceleration,
+      {rackAcceleration}) = cat(1, zeros(6), generalizedForce, {rackForce})+externalLoad-bias;
   else
     externalLoad = zeros(12);
     acceleration = Modelica.Math.Matrices.solve(massMatrix[1:11, 1:11],

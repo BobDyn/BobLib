@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 function vehicleKinematicsModelica "Exact full-vehicle geometry for the compact dynamics core"
+
   input BobLib.Records.VehicleRecord.Chassis.FrameRecord pFrame;
   input BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.DoubleWishbone.WishboneUprightLoopRecord pGeometry[2];
   input BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.AxleMassRecord pMasses[2];
@@ -7,6 +8,7 @@ function vehicleKinematicsModelica "Exact full-vehicle geometry for the compact 
   input Real q[6] "Four arm angles, rear frame roll relative to front, front rack displacement";
   input Real qd[6] "Local coordinate rates";
   output VehicleData data;
+
 protected
   BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.DoubleWishbone.WishboneUprightLoopRecord geometry;
   BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.AxleMassRecord masses;
@@ -20,6 +22,7 @@ protected
   Real relativePosition[3];
   Real relativeOmega[3];
   Integer body;
+
 algorithm
   data.mass := zeros(17);
   data.inertia := zeros(17, 3, 3);
@@ -35,7 +38,7 @@ algorithm
   data.inertia[1, :, :] := pFrame.mass.inertia;
   data.rotation[1, :, :] := identity(3);
   mid := (pFrame.frontReference+pFrame.rearReference)/2;
-  rearRotation := [1,0,0; 0,cos(q[5]),-sin(q[5]); 0,sin(q[5]),cos(q[5])];
+  rearRotation := [1, 0, 0; 0, cos(q[5]), -sin(q[5]); 0, sin(q[5]), cos(q[5])];
   for c in 1:4 loop
     geometry := pGeometry[if c<=2 then 1 else 2];
     masses := pMasses[if c<=2 then 1 else 2];
@@ -70,6 +73,7 @@ algorithm
       data.rotation[body, :, :] := transform*corner.rotation[i, :, :];
       data.linearJacobian[body, :, c] := transform*corner.linearJacobian[i, :, 1];
       data.angularJacobian[body, :, c] := transform*corner.angularJacobian[i, :, 1];
+
       if c<=2 then
         data.linearJacobian[body, :, 6] := corner.linearJacobian[i, :, 2];
         data.angularJacobian[body, :, 6] := corner.angularJacobian[i, :, 2];
