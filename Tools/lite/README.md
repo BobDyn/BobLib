@@ -59,3 +59,10 @@ Generated sources, binaries, FMUs and traces belong outside source PRs. Conversi
 failures retain a failed manifest and logs. Successful conversion is labeled
 validated_experimental and never real_time_qualified. Existing generated-code
 solver patches are not applied by these tools.
+
+The integration check `python Tests/check_compact_fmu.py artifact.fmu report.json`
+verifies embedded header hashes and binary dependencies, reads actual FMI
+variability, and interleaves two native CVODE instances with different driver
+masses. The check covers 0.2 s of commands at 120 Hz and is not a fidelity or
+latency qualification. `Tests/compare_lite_vehicle_ports.py /path/to/new-report`
+compares the port vehicle to the assembled vehicle using gbode/esdirk4.
