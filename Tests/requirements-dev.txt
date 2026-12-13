@@ -12,5 +12,6 @@ fmpy==0.3.32
 pytest==9.1.1
 ruff==0.16.9
 
-# Offline bandwidth and frozen-mode diagnostics, compatible with CI Python 3.11.
-scipy==1.16.3
+# Offline diagnostics. OMC containers use Python 3.10, the Python job uses 3.11.
+scipy==1.15.3; python_version < "3.11"
+scipy==1.16.3; python_version >= "3.11"
