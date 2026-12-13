@@ -35,6 +35,13 @@ change to user models.
 
 ### Fixed
 
+- Inverter power tapers continuously within `voltageDeratingBand` of each DC
+  voltage cutoff. The default band is 1 V. This resolves inconsistent operating
+  points with resistive sources near the cutoff and changes power availability
+  inside that band. Fixed-table efficiency interpolation exposes its derivative
+  while preserving the table values and endpoint extrapolation.
+- The maneuver load limiter uses latched stop-event values for its smooth
+  steering-rate ramp, keeping load feedback outside the discrete event solve.
 - A failed solve of a bellcrank pushrod loop or a stabilizer-bar drop-link loop
   can no longer move the linkage to its second assembly (#91). These loops are
   now solved in closed form, like the wishbone loop, on the branch chosen at
