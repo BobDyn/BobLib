@@ -65,24 +65,12 @@ loadFile("{source}/PortVehicle.mo");
 loadFile("Case.mo");getErrorString();
 setCommandLineOptions("--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection --maxSizeLinearTearing=5000 --homotopyApproach=equidistantLocal --generateDynamicJacobian=numeric --postOptModules+=cseBinary -d=-NLSanalyticJacobian,-LSanalyticJacobian");
 simulate(Case,stopTime=1,numberOfIntervals=1000,tolerance=1e-9,outputFormat="csv",
-  simflags="-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0",
+  simflags="-s=gbode -gbm=esdirk4 -nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0",
   variableFilter="time|vehicle.chassis.chassisFrame.r_0.*|vehicle.chassis.bodyVelocity.*|vehicle.chassis.bodyAngularVelocity.*|vehicle.Fz_.*|vehicle.handwheelTorque");getErrorString();
 ''')
-        cached = (work / "omc.log").read_text() if (work / "omc.log").exists() else ""
-        if (
-            "The simulation finished successfully" not in cached
-            or "Error:" in cached
-            or "LOG_ASSERT" in cached
-        ):
-            with (work / "omc.log").open("w") as log:
-                subprocess.run(
-                    ["omc", "run.mos"],
-                    cwd=work,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    timeout=480,
-                    check=True,
-                )
+        with (work / "omc.log").open("w") as log:
+            subprocess.run(["omc", "run.mos"], cwd=work, stdout=log,
+                           stderr=subprocess.STDOUT, timeout=480, check=True)
         log = (work / "omc.log").read_text()
         if (
             "Error:" in log
@@ -125,6 +113,7 @@ simulate(Case,stopTime=1,numberOfIntervals=1000,tolerance=1e-9,outputFormat="csv
         "passed": all(e["passed"] for e in errors.values()),
         "errors": errors,
         "timings_seconds": timings,
+        "solver": {"method": "gbode", "tableau": "esdirk4", "tolerance": 1e-9},
     }
     write_report(directory / name / "comparison.json", result)
     return result
@@ -152,6 +141,8 @@ def main():
     )
     parser.add_argument("--rotors", action="store_true")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("jobs must be positive")
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=args.resume)
     source = args.output / "source"
@@ -166,6 +157,8 @@ def main():
         if p.is_file()
     }
     if args.resume:
+        if (source / Path(__file__).name).read_bytes() != Path(__file__).read_bytes():
+            raise ValueError("Comparison runner changed, use a new output directory")
         if hashes != json.loads((args.output / "sources.json").read_text()):
             raise ValueError("Frozen source snapshot changed")
     else:
