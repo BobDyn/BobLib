@@ -27,6 +27,8 @@ end CandidateVehicle;
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1],
+                        help="Checkout whose BobLib package will be copied into the build")
     parser.add_argument("--implementation", choices=("assembled", "independent"), default="independent")
     parser.add_argument("--jacobian", choices=("none", "numeric", "symbolic"), default="numeric")
     parser.add_argument("--dae", action="store_true")
@@ -40,7 +42,9 @@ def main():
     parser.add_argument("--profile", action="store_true",
                         help="Instrument function and equation-block timing")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
+    root = args.source_root.resolve()
+    if not (root / "BobLib/package.mo").is_file():
+        parser.error("Source root must contain BobLib/package.mo")
     directory = args.directory.resolve()
     if directory == root / "BobLib" or (root / "BobLib") in directory.parents:
         parser.error("Build directory must be outside the source package")
