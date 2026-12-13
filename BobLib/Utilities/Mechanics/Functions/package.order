@@ -1,3 +1,7 @@
+assembleMovingBodies
+assembleMovingBodies_der
+assembleRelativeBodies
 combineMassRecords
 combineSymmetricAxleMassRecords
+projectRigidBodies
 translateInertia

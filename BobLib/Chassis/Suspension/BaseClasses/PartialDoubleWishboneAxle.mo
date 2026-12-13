@@ -26,6 +26,8 @@ partial model PartialDoubleWishboneAxle
     "Rack displacement when steering is disabled" annotation(Dialog(group = "Operating settings", enable = not steerable));
 
   parameter Boolean useWheelCompliance = false "Enable the same wheel-stack compliance architecture on both sides" annotation(Dialog(group = "Architecture"), Evaluate = true, choices(checkBox = true));
+  parameter Boolean useIndependentCoordinates = false "Use projected moving-corner dynamics and analytical rack closure" annotation(Dialog(group = "Architecture"), Evaluate = true, choices(checkBox = true));
+
   parameter Boolean quasiStatic = false "Omit body inertia and damping for equilibrium rigs; retain elastic calibration" annotation(Dialog(group = "Architecture"), Evaluate = true, choices(checkBox = true));
   parameter Boolean useRuntimeDamperTable = false "Load a named curve for the default tabular damper law at simulation start"
     annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters", enable = not quasiStatic));
@@ -122,6 +124,25 @@ partial model PartialDoubleWishboneAxle
     final flatRoadFastPath = flatRoadFastPath) annotation(choicesAllMatching = true,
     Placement(transformation(origin = {160, 50}, extent = {{-10, -10}, {10, 10}})));
 
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b leftLowerFrame "Shared left lower attachment frame" annotation(Placement(visible = false, transformation(origin = {-69, 21}, extent = {{0, 0}, {0, 0}})));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b leftUpperFrame "Shared left upper attachment frame" annotation(Placement(visible = false, transformation(origin = {-69, 79}, extent = {{0, 0}, {0, 0}})));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b leftUprightFrame "Shared left upright attachment frame" annotation(Placement(visible = false, transformation(origin = {-98, 29.7}, extent = {{0, 0}, {0, 0}})));
+
+  BobLib.Chassis.Internal.MinimalCoordinates.MovingCorner leftMappedCorner(
+    pGeometry = pAxle.geometry, pMasses = pAxle.masses, rack = pAxle.steering.leftPickup, origin = effectiveCenter,
+    quasiStatic = quasiStatic, initialAngle = initialLeftLowerArmAngle,
+    fixInitialAngle = fixInitialLeftLowerArmAngle, fixInitialSpeed = fixInitialLowerArmAngularVelocities)
+    if useIndependentCoordinates annotation(Placement(visible = useIndependentCoordinates, transformation(origin = {-69, 50}, extent = {{-20, -20}, {20, 20}})));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b rightLowerFrame "Shared right lower attachment frame" annotation(Placement(visible = false, transformation(origin = {69, 21}, extent = {{0, 0}, {0, 0}})));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b rightUpperFrame "Shared right upper attachment frame" annotation(Placement(visible = false, transformation(origin = {69, 79}, extent = {{0, 0}, {0, 0}})));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_b rightUprightFrame "Shared right upright attachment frame" annotation(Placement(visible = false, transformation(origin = {98, 29.7}, extent = {{0, 0}, {0, 0}})));
+
+  BobLib.Chassis.Internal.MinimalCoordinates.MovingCorner rightMappedCorner(
+    pGeometry = pRightDW, pMasses = pRightAxleMass, rack = Vector.mirrorXZ(pAxle.steering.leftPickup), origin = effectiveCenter,
+    quasiStatic = quasiStatic, initialAngle = initialRightLowerArmAngle,
+    fixInitialAngle = fixInitialRightLowerArmAngle, fixInitialSpeed = fixInitialLowerArmAngularVelocities)
+    if useIndependentCoordinates annotation(Placement(visible = useIndependentCoordinates, transformation(origin = {69, 50}, extent = {{-20, -20}, {20, 20}})));
+
   // Double wishbones
   BobLib.Chassis.Suspension.Components.WishboneUprightLoop leftWishboneUprightLoop(
     pDW = pAxle.geometry,
@@ -129,8 +150,10 @@ partial model PartialDoubleWishboneAxle
     final jointDiameter = jointDiameter,
     lowerJoint_i(
       phi(start = initialLeftLowerArmAngle, fixed = fixInitialLeftLowerArmAngle),
-      w(start = 0, fixed = fixInitialLowerArmAngularVelocities))) annotation(
-    Placement(transformation(origin = {-69, 50}, extent = {{29, -29}, {-29, 29}})));
+      w(start = 0, fixed = fixInitialLowerArmAngularVelocities))) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {-69, 50}, extent = {{29, -29}, {-29, 29}})));
 
   BobLib.Chassis.Suspension.Components.WishboneUprightLoop rightWishboneUprightLoop(
     pDW = pRightDW,
@@ -138,8 +161,10 @@ partial model PartialDoubleWishboneAxle
     final jointDiameter = jointDiameter,
     lowerJoint_i(
       phi(start = initialRightLowerArmAngle, fixed = fixInitialRightLowerArmAngle),
-      w(start = 0, fixed = fixInitialLowerArmAngularVelocities))) annotation(
-    Placement(transformation(origin = {69, 50}, extent = {{-29, -29}, {29, 29}})));
+      w(start = 0, fixed = fixInitialLowerArmAngularVelocities))) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {69, 50}, extent = {{-29, -29}, {29, 29}})));
 
   BobLib.Chassis.Suspension.Components.Rod leftTieRod(
     pRod = pAxle.masses.tieMass,
@@ -149,8 +174,10 @@ partial model PartialDoubleWishboneAxle
     show_universal_axes = false,
     kinematicConstraint = true,
     final linkDiameter = linkDiameter,
-    final jointDiameter = jointDiameter) annotation(
-    Placement(transformation(origin = {-60, 115}, extent = {{15, -15}, {-15, 15}})));
+    final jointDiameter = jointDiameter) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {-60, 115}, extent = {{15, -15}, {-15, 15}})));
 
   BobLib.Chassis.Suspension.Components.Rod rightTieRod(
     pRod = pRightAxleMass.tieMass,
@@ -160,8 +187,10 @@ partial model PartialDoubleWishboneAxle
     show_universal_axes = false,
     kinematicConstraint = true,
     final linkDiameter = linkDiameter,
-    final jointDiameter = jointDiameter) annotation(
-    Placement(transformation(origin = {60, 115}, extent = {{-15, -15}, {15, 15}})));
+    final jointDiameter = jointDiameter) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {60, 115}, extent = {{-15, -15}, {15, 15}})));
 
   BobLib.Chassis.Suspension.Components.RackAndPinion rackAndPinion(
     pRack = pAxle.steering,
@@ -178,13 +207,17 @@ protected
 
   Modelica.Mechanics.MultiBody.Parts.FixedTranslation leftTieConnection(
     r = pAxle.geometry.lower_o - pAxle.geometry.tie_o,
-    animation = false) annotation(
-    Placement(transformation(origin = {-115, 65}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+    animation = false) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {-115, 65}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   Modelica.Mechanics.MultiBody.Parts.FixedTranslation rightTieConnection(
     r = pRightDW.lower_o - pRightDW.tie_o,
-    animation = false) annotation(
-    Placement(transformation(origin = {115, 65}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
+    animation = false) if not useIndependentCoordinates annotation(
+    Placement(
+      visible = not useIndependentCoordinates,
+      transformation(origin = {115, 65}, extent = {{-10, -10}, {10, 10}}, rotation = -90)));
 
   Modelica.Mechanics.MultiBody.Parts.FixedTranslation toLeftWheelCenter(
     r = pAxle.geometry.wheelCenter - pAxle.geometry.lower_o,
@@ -228,8 +261,10 @@ protected
                                                       I_32 = pAxle.masses.ucaMass.inertia[3, 2],
                                                       sphereDiameter = jointDiameter,
                                                       cylinderDiameter = linkDiameter,
-                                                      useQuaternions = false) if not quasiStatic annotation(
-    Placement(visible = not quasiStatic, transformation(origin = {-105, 100}, extent = {{10, -10}, {-10, 10}})));
+                                                      useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
+    Placement(
+      visible = not quasiStatic and not useIndependentCoordinates,
+      transformation(origin = {-105, 100}, extent = {{10, -10}, {-10, 10}})));
 
   Modelica.Mechanics.MultiBody.Parts.Body leftLCABody(m = pAxle.masses.lcaMass.m,
                                                       r_CM = pAxle.masses.lcaMass.rCM - pAxle.geometry.lower_o,
@@ -241,7 +276,7 @@ protected
                                                       I_32 = pAxle.masses.lcaMass.inertia[3, 2],
                                                       sphereDiameter = jointDiameter,
                                                       cylinderDiameter = linkDiameter,
-                                                      useQuaternions = false) if not quasiStatic annotation(
+                                                      useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
     Placement(
       visible = not quasiStatic,
       transformation(origin = {-130, 8}, extent = {{10, -10}, {-10, 10}}, rotation = -0)));
@@ -270,7 +305,7 @@ protected
                                                        I_32 = pRightAxleMass.ucaMass.inertia[3, 2],
                                                        sphereDiameter = jointDiameter,
                                                        cylinderDiameter = linkDiameter,
-                                                       useQuaternions = false) if not quasiStatic annotation(
+                                                       useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
     Placement(
       visible = not quasiStatic,
       transformation(origin = {105, 100}, extent = {{-10, -10}, {10, 10}}, rotation = -0)));
@@ -285,8 +320,10 @@ protected
                                                        I_32 = pRightAxleMass.lcaMass.inertia[3, 2],
                                                        sphereDiameter = jointDiameter,
                                                        cylinderDiameter = linkDiameter,
-                                                       useQuaternions = false) if not quasiStatic annotation(
-    Placement(visible = not quasiStatic, transformation(origin = {130, 8}, extent = {{-10, -10}, {10, 10}})));
+                                                       useQuaternions = false) if not quasiStatic and not useIndependentCoordinates annotation(
+    Placement(
+      visible = not quasiStatic and not useIndependentCoordinates,
+      transformation(origin = {130, 8}, extent = {{-10, -10}, {10, 10}})));
 
   Modelica.Mechanics.MultiBody.Parts.Body rightUnsprungBody(m = pRightAxleMass.unsprungMass.m,
                                                             r_CM = pRightAxleMass.unsprungMass.rCM - pRightDW.wheelCenter,
@@ -306,12 +343,59 @@ protected
   Modelica.Blocks.Interfaces.RealOutput rightNormalLoad(unit = "N") = rightTire.Fz;
 
 equation
+  connect(
+    leftWishboneUprightLoop.lowerFrame_o,
+    leftLowerFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{-69, 21}, {-69, 21}}));
+  connect(
+    leftWishboneUprightLoop.upperFrame_o,
+    leftUpperFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{-69, 79}, {-69, 79}}));
+  connect(
+    leftWishboneUprightLoop.steeringFrame,
+    leftUprightFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{-98, 29.7}, {-98, 29.7}}));
+  connect(
+    leftMappedCorner.lowerFrame,
+    leftLowerFrame) annotation(Line(visible = useIndependentCoordinates, points = {{-49, 38}, {-69, 38}, {-69, 21}}));
+  connect(
+    leftMappedCorner.upperFrame,
+    leftUpperFrame) annotation(Line(visible = useIndependentCoordinates, points = {{-49, 62}, {-69, 62}, {-69, 79}}));
+  connect(
+    leftMappedCorner.uprightFrame,
+    leftUprightFrame) annotation(Line(visible = useIndependentCoordinates, points = {{-49, 50}, {-98, 50}, {-98, 29.7}}));
+  connect(
+    leftMappedCorner.mountFrame,
+    axleFrame) annotation(Line(visible = useIndependentCoordinates, points = {{-89, 50}, {-89, -95}, {32, -95}, {32, -180}}));
+  connect(
+    leftMappedCorner.rackFrame,
+    rackAndPinion.leftFrame) annotation(Line(visible = useIndependentCoordinates, points = {{-89, 66}, {-89, 110}, {-20, 110}}));
+  connect(
+    rightWishboneUprightLoop.lowerFrame_o,
+    rightLowerFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{69, 21}, {69, 21}}));
+  connect(
+    rightWishboneUprightLoop.upperFrame_o,
+    rightUpperFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{69, 79}, {69, 79}}));
+  connect(
+    rightWishboneUprightLoop.steeringFrame,
+    rightUprightFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{98, 29.7}, {98, 29.7}}));
+  connect(
+    rightMappedCorner.lowerFrame,
+    rightLowerFrame) annotation(Line(visible = useIndependentCoordinates, points = {{89, 38}, {69, 38}, {69, 21}}));
+  connect(
+    rightMappedCorner.upperFrame,
+    rightUpperFrame) annotation(Line(visible = useIndependentCoordinates, points = {{89, 62}, {69, 62}, {69, 79}}));
+  connect(
+    rightMappedCorner.uprightFrame,
+    rightUprightFrame) annotation(Line(visible = useIndependentCoordinates, points = {{89, 50}, {98, 50}, {98, 29.7}}));
+  connect(
+    rightMappedCorner.mountFrame,
+    axleFrame) annotation(Line(visible = useIndependentCoordinates, points = {{49, 50}, {49, -95}, {32, -95}, {32, -180}}));
+  connect(
+    rightMappedCorner.rackFrame,
+    rackAndPinion.rightFrame) annotation(Line(visible = useIndependentCoordinates, points = {{49, 66}, {49, 110}, {20, 110}}));
   connect(leftBearing, leftTire.bearingFrame) annotation(Line(visible = exposeWheelBearings,
     points = {{-180, 110}, {-170, 110}, {-170, 64}, {-160, 64}, {-160, 60}}, color = {95, 95, 95}));
   connect(rightBearing, rightTire.bearingFrame) annotation(Line(visible = exposeWheelBearings,
     points = {{180, 110}, {170, 110}, {170, 64}, {160, 64}, {160, 60}}, color = {95, 95, 95}));
-  connect(rackAndPinion.pinionFlange, steerFlange) annotation(
-    Line(visible = steerable, points = {{0, 114}, {0, 140}}));
+  connect(rackAndPinion.pinionFlange, steerFlange) annotation(Line(visible = steerable, points = {{0, 114}, {0, 140}}));
   connect(leftNormalLoad, axleBus.leftNormalLoad) annotation(Line(visible = false, points = {{180, 140}, {180, 140}}));
   connect(
     rightNormalLoad,
@@ -322,69 +406,67 @@ equation
   connect(
     rightSpringLength,
     axleBus.rightSpringLength) annotation(Line(visible = false, points = {{180, 140}, {180, 140}}));
-  connect(leftCP, leftTire.cpFrame) annotation(
-    Line(points = {{-180, -70}, {-180, 36}, {-160, 36}, {-160, 40}}));
-  connect(rightCP, rightTire.cpFrame) annotation(
-    Line(points = {{180, -70}, {180, 36}, {160, 36}, {160, 40}}));
-  connect(leftTorque, leftTire.hubFlange) annotation(
-    Line(points = {{-180, 50}, {-170, 50}}));
-  connect(rightTorque, rightTire.hubFlange) annotation(
-    Line(points = {{180, 50}, {170, 50}}));
-  connect(toLeftUpper_i.frame_a, toRack.frame_a) annotation(
-    Line(points = {{-10, 70}, {0, 70}, {0, 76}}));
-  connect(toLeftLower_i.frame_a, toRightLower_i.frame_a) annotation(
-    Line(points = {{-10, 30}, {10, 30}}));
-  connect(toLeftLower_i.frame_a, toLeftUpper_i.frame_a) annotation(
-    Line(points = {{-10, 30}, {0, 30}, {0, 70}, {-10, 70}}));
-  connect(toLeftUpper_i.frame_a, toRightUpper_i.frame_a) annotation(
-    Line(points = {{-10, 70}, {10, 70}}));
-  connect(toLeftLower_i.frame_b, leftWishboneUprightLoop.lowerFrame_i) annotation(
-    Line(points = {{-30, 30}, {-33, 30}, {-33, 29.7}, {-40, 29.7}}, color = {95, 95, 95}));
-  connect(toLeftUpper_i.frame_b, leftWishboneUprightLoop.upperFrame_i) annotation(
-    Line(points = {{-30, 70}, {-33, 70}, {-33, 70.3}, {-40, 70.3}}, color = {95, 95, 95}));
-  connect(toRightLower_i.frame_b, rightWishboneUprightLoop.lowerFrame_i) annotation(
-    Line(points = {{30, 30}, {33, 30}, {33, 29.7}, {40, 29.7}}, color = {95, 95, 95}));
-  connect(toRightUpper_i.frame_b, rightWishboneUprightLoop.upperFrame_i) annotation(
-    Line(points = {{30, 70}, {33, 70}, {33, 70.3}, {40, 70.3}}, color = {95, 95, 95}));
-  connect(axleFrame, toLeftLower_i.frame_a) annotation(
-    Line(points = {{32, -180}, {32, -95}, {0, -95}, {0, 30}, {-10, 30}}));
-  connect(toRack.frame_b, rackAndPinion.mountFrame) annotation(
-    Line(points = {{0, 88}, {0, 106}}, color = {95, 95, 95}));
-  connect(rackAndPinion.leftFrame, leftTieRod.frame_a) annotation(
-    Line(points = {{-20, 110}, {-30, 110}, {-30, 115}, {-45, 115}}, color = {95, 95, 95}));
-  connect(rackAndPinion.rightFrame, rightTieRod.frame_a) annotation(
-    Line(points = {{20, 110}, {30, 110}, {30, 115}, {45, 115}}, color = {95, 95, 95}));
-  connect(leftTieRod.frame_b, leftTieConnection.frame_a) annotation(
-    Line(points = {{-75, 115}, {-125, 115}, {-125, 75}, {-115, 75}}, color = {95, 95, 95}));
-  connect(rightTieRod.frame_b, rightTieConnection.frame_a) annotation(
-    Line(points = {{75, 115}, {125, 115}, {125, 75}, {115, 75}}, color = {95, 95, 95}));
-  connect(leftTieConnection.frame_b, leftWishboneUprightLoop.steeringFrame) annotation(
-    Line(points = {{-115, 55}, {-105, 55}, {-105, 29.7}, {-98, 29.7}}, color = {95, 95, 95}));
-  connect(rightTieConnection.frame_b, rightWishboneUprightLoop.steeringFrame) annotation(
-    Line(points = {{115, 55}, {105, 55}, {105, 29.7}, {98, 29.7}}, color = {95, 95, 95}));
-  connect(leftWishboneUprightLoop.steeringFrame, toLeftWheelCenter.frame_a) annotation(
-    Line(points = {{-98, 29.7}, {-104, 29.7}, {-104, 30}, {-110, 30}}, color = {95, 95, 95}));
-  connect(rightWishboneUprightLoop.steeringFrame, toRightWheelCenter.frame_a) annotation(
-    Line(points = {{98, 29.7}, {104, 29.7}, {104, 30}, {110, 30}}, color = {95, 95, 95}));
-  connect(leftTire.chassisFrame, toLeftWheelCenter.frame_b) annotation(
-    Line(points = {{-150, 50}, {-145, 50}, {-145, 30}, {-130, 30}}, color = {95, 95, 95}));
-  connect(rightTire.chassisFrame, toRightWheelCenter.frame_b) annotation(
-    Line(points = {{150, 50}, {145, 50}, {145, 30}, {130, 30}}, color = {95, 95, 95}));
-  connect(leftUCABody.frame_a, leftWishboneUprightLoop.upperFrame_o) annotation(
-    Line(visible = not quasiStatic, points = {{-95, 100}, {-85, 100}, {-85, 79}, {-69, 79}}, color = {95, 95, 95}));
-  connect(leftLCABody.frame_a, leftWishboneUprightLoop.lowerFrame_o) annotation(
-    Line(visible = not quasiStatic, points = {{-120, 8}, {-69, 8}, {-69, 21}}, color = {95, 95, 95}));
-  connect(rightUCABody.frame_a, rightWishboneUprightLoop.upperFrame_o) annotation(
-    Line(visible = not quasiStatic, points = {{95, 100}, {85, 100}, {85, 79}, {69, 79}}, color = {95, 95, 95}));
-  connect(rightLCABody.frame_a, rightWishboneUprightLoop.lowerFrame_o) annotation(
-    Line(visible = not quasiStatic, points = {{120, 8}, {69, 8}, {69, 21}}, color = {95, 95, 95}));
-  connect(leftUnsprungBody.frame_a, leftTire.unsprungFrame) annotation(
-    Line(
+  connect(leftCP, leftTire.cpFrame) annotation(Line(points = {{-180, -70}, {-180, 36}, {-160, 36}, {-160, 40}}));
+  connect(rightCP, rightTire.cpFrame) annotation(Line(points = {{180, -70}, {180, 36}, {160, 36}, {160, 40}}));
+  connect(leftTorque, leftTire.hubFlange) annotation(Line(points = {{-180, 50}, {-170, 50}}));
+  connect(rightTorque, rightTire.hubFlange) annotation(Line(points = {{180, 50}, {170, 50}}));
+  connect(toLeftUpper_i.frame_a, toRack.frame_a) annotation(Line(points = {{-10, 70}, {0, 70}, {0, 76}}));
+  connect(toLeftLower_i.frame_a, toRightLower_i.frame_a) annotation(Line(points = {{-10, 30}, {10, 30}}));
+  connect(toLeftLower_i.frame_a, toLeftUpper_i.frame_a) annotation(Line(points = {{-10, 30}, {0, 30}, {0, 70}, {-10, 70}}));
+  connect(toLeftUpper_i.frame_a, toRightUpper_i.frame_a) annotation(Line(points = {{-10, 70}, {10, 70}}));
+  connect(
+    toLeftLower_i.frame_b,
+    leftWishboneUprightLoop.lowerFrame_i) annotation(Line(visible = not useIndependentCoordinates, points = {{-30, 30}, {-33, 30}, {-33, 29.7}, {-40, 29.7}}, color = {95, 95, 95}));
+  connect(
+    toLeftUpper_i.frame_b,
+    leftWishboneUprightLoop.upperFrame_i) annotation(Line(visible = not useIndependentCoordinates, points = {{-30, 70}, {-33, 70}, {-33, 70.3}, {-40, 70.3}}, color = {95, 95, 95}));
+  connect(
+    toRightLower_i.frame_b,
+    rightWishboneUprightLoop.lowerFrame_i) annotation(Line(visible = not useIndependentCoordinates, points = {{30, 30}, {33, 30}, {33, 29.7}, {40, 29.7}}, color = {95, 95, 95}));
+  connect(
+    toRightUpper_i.frame_b,
+    rightWishboneUprightLoop.upperFrame_i) annotation(Line(visible = not useIndependentCoordinates, points = {{30, 70}, {33, 70}, {33, 70.3}, {40, 70.3}}, color = {95, 95, 95}));
+  connect(axleFrame, toLeftLower_i.frame_a) annotation(Line(points = {{32, -180}, {32, -95}, {0, -95}, {0, 30}, {-10, 30}}));
+  connect(toRack.frame_b, rackAndPinion.mountFrame) annotation(Line(points = {{0, 88}, {0, 106}}, color = {95, 95, 95}));
+  connect(
+    rackAndPinion.leftFrame,
+    leftTieRod.frame_a) annotation(Line(visible = not useIndependentCoordinates, points = {{-20, 110}, {-30, 110}, {-30, 115}, {-45, 115}}, color = {95, 95, 95}));
+  connect(
+    rackAndPinion.rightFrame,
+    rightTieRod.frame_a) annotation(Line(visible = not useIndependentCoordinates, points = {{20, 110}, {30, 110}, {30, 115}, {45, 115}}, color = {95, 95, 95}));
+  connect(
+    leftTieRod.frame_b,
+    leftTieConnection.frame_a) annotation(Line(visible = not useIndependentCoordinates, points = {{-75, 115}, {-125, 115}, {-125, 75}, {-115, 75}}, color = {95, 95, 95}));
+  connect(
+    rightTieRod.frame_b,
+    rightTieConnection.frame_a) annotation(Line(visible = not useIndependentCoordinates, points = {{75, 115}, {125, 115}, {125, 75}, {115, 75}}, color = {95, 95, 95}));
+  connect(
+    leftTieConnection.frame_b,
+    leftUprightFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{-115, 55}, {-105, 55}, {-105, 29.7}, {-98, 29.7}}, color = {95, 95, 95}));
+  connect(
+    rightTieConnection.frame_b,
+    rightUprightFrame) annotation(Line(visible = not useIndependentCoordinates, points = {{115, 55}, {105, 55}, {105, 29.7}, {98, 29.7}}, color = {95, 95, 95}));
+  connect(leftUprightFrame, toLeftWheelCenter.frame_a) annotation(Line(points = {{-98, 29.7}, {-104, 29.7}, {-104, 30}, {-110, 30}}, color = {95, 95, 95}));
+  connect(rightUprightFrame, toRightWheelCenter.frame_a) annotation(Line(points = {{98, 29.7}, {104, 29.7}, {104, 30}, {110, 30}}, color = {95, 95, 95}));
+  connect(leftTire.chassisFrame, toLeftWheelCenter.frame_b) annotation(Line(points = {{-150, 50}, {-145, 50}, {-145, 30}, {-130, 30}}, color = {95, 95, 95}));
+  connect(rightTire.chassisFrame, toRightWheelCenter.frame_b) annotation(Line(points = {{150, 50}, {145, 50}, {145, 30}, {130, 30}}, color = {95, 95, 95}));
+  connect(
+    leftUCABody.frame_a,
+    leftUpperFrame) annotation(Line(visible = not quasiStatic and not useIndependentCoordinates, points = {{-95, 100}, {-85, 100}, {-85, 79}, {-69, 79}}, color = {95, 95, 95}));
+  connect(
+    leftLCABody.frame_a,
+    leftLowerFrame) annotation(Line(visible = not quasiStatic and not useIndependentCoordinates, points = {{-120, 8}, {-69, 8}, {-69, 21}}, color = {95, 95, 95}));
+  connect(
+    rightUCABody.frame_a,
+    rightUpperFrame) annotation(Line(visible = not quasiStatic and not useIndependentCoordinates, points = {{95, 100}, {85, 100}, {85, 79}, {69, 79}}, color = {95, 95, 95}));
+  connect(
+    rightLCABody.frame_a,
+    rightLowerFrame) annotation(Line(visible = not quasiStatic and not useIndependentCoordinates, points = {{120, 8}, {69, 8}, {69, 21}}, color = {95, 95, 95}));
+  connect(leftUnsprungBody.frame_a, leftTire.unsprungFrame) annotation(Line(
       visible = not quasiStatic,
       points = {{-135, 85}, {-132, 85}, {-132, 75}, {-154, 75}, {-154, 60}},
       color = {95, 95, 95}));
-  connect(rightUnsprungBody.frame_a, rightTire.unsprungFrame) annotation(
-    Line(
+  connect(rightUnsprungBody.frame_a, rightTire.unsprungFrame) annotation(Line(
       visible = not quasiStatic,
       points = {{135, 85}, {132, 85}, {132, 75}, {154, 75}, {154, 60}},
       color = {95, 95, 95}));

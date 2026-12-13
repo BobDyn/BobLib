@@ -24,6 +24,15 @@ switches and experiment settings remain separate. Old flat modifiers are not
 compatibility aliases. Respect constrainedby contracts and keep implementation-only
 modifiers on the selected implementation. Frame replacement is independent of axles.
 
+The standard EV chassis slot is now constrained by
+`Chassis.Interfaces.DynamicBase`. This contract adds the measurements and shared
+settings used by the experiments to the VI physical boundary. The existing
+`Chassis.BaseClasses.PartialChassis` retains the assembled axle and body mechanics.
+Alternative chassis formulations can implement `DynamicBase` directly. The
+internal `PartialChassisAssembly.includeRotorEffects` setting is now named
+`axleRotorEffects`, with `PartialChassis` binding it to the unchanged public
+`chassis.includeRotorEffects` setting.
+
 ## Old to new names used by BobSim
 
 This table lists the names that BobSim on main writes today. It shows only names
@@ -216,3 +225,16 @@ and preserve limit points separately from accepted steady-state points. If limit
 coincide, tire load takes priority over sideslip, timeout, linearity and settling.
 Invalid calibration and solver failures remain errors. This output does not
 change `VehicleFMI`'s externally driven command boundary.
+
+## Independent-coordinate chassis
+
+`BobLib.Chassis.IndependentCoordinates` retains the assembled chassis contract and
+calibration while replacing its wishbone and tie-rod mechanisms with projected
+moving-corner dynamics. Direct, bellcrank and stabilizer actuation remain selected
+through the existing axle models. Upright inertia remains with wheel compliance.
+
+The geometry helpers provide explicit derivative handlers for OpenModelica
+1.27.0's solver-Jacobian generation. Pose, velocity and acceleration derivatives
+remain analytical. Only the coordinate derivative of acceleration bias used by
+the solver Jacobian uses a centered numerical difference. The comparison harness
+records solver settings with its results.
