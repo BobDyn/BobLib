@@ -1,21 +1,28 @@
 within BobLibTest.Chassis.Internal.Lite;
 model TestMechanicalPorts "Moving support, attached inertia and rack power balance"
+
   import Modelica.Mechanics.MultiBody.Frames;
   parameter Integer bodyIndex = 4 "Body receiving the attached inertia";
   parameter BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBCStabar_DWBCStabarRecord pVehicle "Vehicle calibration";
+
   inner Modelica.Mechanics.MultiBody.World world(g = 0, enableAnimation = false, driveTrainMechanics3D = true)
     annotation(Placement(transformation(origin = {-90, -90}, extent = {{-10, -10}, {10, 10}})));
+
   BobLib.Chassis.Internal.Lite.MechanicalPorts vehicle(pChassis = pVehicle.chassis,
     initialCoordinates = {0.02, -0.03, 0.04, -0.02, 0.01}, initialAngles = {0.07, -0.1, 0.2})
     annotation(Placement(transformation(extent = {{-20, -20}, {20, 20}})));
+
   Modelica.Mechanics.MultiBody.Parts.Body attached(m = 2, r_CM = {0.03, -0.02, 0.01},
     I_11 = 0.02, I_22 = 0.03, I_33 = 0.04, animation = false)
     annotation(Placement(transformation(origin = {60, 0}, extent = {{-10, -10}, {10, 10}})));
+
   Modelica.Mechanics.MultiBody.Forces.WorldForceAndTorque load(animation = false,
     resolveInFrame = Modelica.Mechanics.MultiBody.Types.ResolveInFrameB.frame_b)
     annotation(Placement(transformation(origin = {60, 60}, extent = {{-10, -10}, {10, 10}})));
+
   Modelica.Mechanics.Translational.Sources.Position rackDrive(exact = true)
     annotation(Placement(transformation(origin = {-60, 0}, extent = {{-10, -10}, {10, 10}})));
+
   Modelica.Mechanics.Rotational.Sources.Torque restoring[5](each useSupport = false)
     annotation(Placement(transformation(origin = {0, -60}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
   Real bodyVelocity[17, 3];
@@ -26,8 +33,10 @@ model TestMechanicalPorts "Moving support, attached inertia and rack power balan
   Real work(start = 0, fixed = true);
   Real energyError;
   parameter Real initialEnergy(fixed = false) "Initial mechanical energy in joules";
+
 initial equation
   initialEnergy = energy;
+
 equation
   connect(vehicle.body[bodyIndex], attached.frame_a) annotation(Line(points = {{20, 0}, {50, 0}}, color = {95, 95, 95}));
   connect(vehicle.body[1], load.frame_b) annotation(Line(points = {{20, 0}, {40, 0}, {40, 60}, {70, 60}}, color = {95, 95, 95}));

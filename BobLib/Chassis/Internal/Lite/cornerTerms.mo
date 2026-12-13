@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 function cornerTerms "Assemble corner inertia and applied loads in eight coordinates"
+
   input CornerData data;
   input BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.AxleMassRecord pMasses;
   input Real origin[3] "Base origin in design axes";
@@ -9,6 +10,7 @@ function cornerTerms "Assemble corner inertia and applied loads in eight coordin
   input Real moment[4, 3] = zeros(4, 3) "External moments at body CGs in base axes";
   output Real massMatrix[8, 8] "Base translation, base rotation, arm angle and rack displacement inertia";
   output Real bias[8] "Inertial bias minus applied forces";
+
 protected
   Real mass[4];
   Real inertia[4, 3, 3];
@@ -17,6 +19,7 @@ protected
   Real linearBias[4, 3];
   Real angularBias[4, 3];
   Real totalForce[4, 3];
+
 algorithm
   mass := {pMasses.lcaMass.m, pMasses.ucaMass.m, pMasses.unsprungMass.m, pMasses.tieMass.m};
   inertia := {pMasses.lcaMass.inertia, pMasses.ucaMass.inertia,

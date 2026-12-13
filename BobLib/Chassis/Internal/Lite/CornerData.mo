@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 record CornerData "Geometry and derivatives in the suspension mount axes"
+
   extends Modelica.Icons.Record;
   Real position[4, 3] "Lower arm, upper arm, upright and tie CG positions in design axes";
   Real rotation[4, 3, 3] "Body reference axes to mount axes";
