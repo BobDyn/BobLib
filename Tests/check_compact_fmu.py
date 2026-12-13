@@ -65,7 +65,9 @@ def check(path):
                 fmu.exitInitializationMode()
                 total_mass = fmu.getReal([variables[TOTAL_MASS].valueReference])[0]
                 initial = fmu.getReal([variables[n].valueReference for n in OUTPUTS])
-                assert abs(initial[0] - 8) < 1e-6
+                # initialVel is world longitudinal speed. Body velX includes initial pitch.
+                speed = fmu.getReal([variables['vehicleSpeed'].valueReference])[0]
+                assert abs(speed - 8) < 1e-6, speed
                 report['instances'].append({'extra_driver_mass_kg': extra_mass,
                                             'total_sprung_mass_kg': total_mass,
                                             'initial': dict(zip(OUTPUTS, initial, strict=True))})
