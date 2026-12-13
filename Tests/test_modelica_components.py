@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 from modelica_test_library import coverage, run_case
 
+BOBLIB_SHARD_BY_TEST = True
+
 
 @pytest.mark.parametrize('case', [row for row in coverage() if row['mode'] == 'simulate'] + [{
     'model': 'BobLibTest.Chassis.ChassisBusContractSmoke',
@@ -30,6 +32,17 @@ def test_modelica_component_simulates(case, tmp_path):
         pytest.skip('OpenModelica omc is not installed')
     result = run_case(case, tmp_path, timeout=600)
     log = tmp_path / case['test'] / 'omc.log'
+    assert result['status'] == 'passed', log.read_text()
+
+
+@pytest.mark.parametrize('variant', ['Nonlinear', 'Runtime'])
+def test_damper_variant_simulates(variant, tmp_path):
+    if shutil.which('omc') is None:
+        pytest.skip('OpenModelica omc is not installed')
+    model = 'BobLibTest.Chassis.Suspension.Components.TestTabularDamper' + variant
+    result = run_case({'model': model, 'test': model, 'scope': 'component',
+                       'mode': 'simulate', 'stop_time': 1.0}, tmp_path, timeout=120)
+    log = tmp_path / model / 'omc.log'
     assert result['status'] == 'passed', log.read_text()
 
 
