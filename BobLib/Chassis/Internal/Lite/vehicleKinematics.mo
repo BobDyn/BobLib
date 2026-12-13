@@ -1,5 +1,6 @@
 within BobLib.Chassis.Internal.Lite;
 function vehicleKinematics "Exact full-vehicle geometry for the compact dynamics core"
+
   input BobLib.Records.VehicleRecord.Chassis.FrameRecord pFrame;
   input BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.DoubleWishbone.WishboneUprightLoopRecord pGeometry[2];
   input BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.AxleMassRecord pMasses[2];
@@ -7,11 +8,13 @@ function vehicleKinematics "Exact full-vehicle geometry for the compact dynamics
   input Real q[6] "Four arm angles, rear frame roll relative to front, front rack displacement";
   input Real qd[6] "Local coordinate rates";
   output VehicleData data;
+
 protected
   Real geometry[2, 8, 3];
   Real centers[2, 4, 3];
   Real masses[9];
   Real tensors[9, 3, 3];
+
 algorithm
   masses[1] := pFrame.mass.m;
   tensors[1, :, :] := pFrame.mass.inertia;

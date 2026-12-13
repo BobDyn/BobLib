@@ -1,5 +1,6 @@
 within BobLibTest.Chassis.Internal.Lite;
 model VehicleGeometryReference "Native bulk geometry compared with Modelica analytical equations"
+
   parameter BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBCStabar_DWBCStabarRecord pVehicle "Source calibration";
   Real q[6] = {0.08*sin(3*time), -0.06*cos(4*time), 0.07*sin(5*time), -0.04*cos(6*time),
     0.05*sin(7*time), 0.005*sin(4*time)};
@@ -16,6 +17,7 @@ model VehicleGeometryReference "Native bulk geometry compared with Modelica anal
   Real linearBiasError[17, 3];
   Real angularBiasError[17, 3];
   Real wheelError[4, 3];
+
 algorithm
   candidate := BobLib.Chassis.Internal.Lite.vehicleKinematics(pVehicle.chassis.frame,
     {pVehicle.chassis.frontAxle.geometry, pVehicle.chassis.rearAxle.geometry},
@@ -25,6 +27,7 @@ algorithm
     {pVehicle.chassis.frontAxle.geometry, pVehicle.chassis.rearAxle.geometry},
     {pVehicle.chassis.frontAxle.masses, pVehicle.chassis.rearAxle.masses},
     {pVehicle.chassis.frontAxle.steering.leftPickup, pVehicle.chassis.rearAxle.steering.leftPickup}, q, der(q));
+
 equation
   massError = candidate.mass-reference.mass;
   inertiaError = candidate.inertia-reference.inertia;

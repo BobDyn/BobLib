@@ -20,6 +20,7 @@ pure function nativeVehicleKinematics "Bulk exact geometry evaluation using fixe
   output Real linearBias[17, 3];
   output Real angularBias[17, 3];
   output Real wheel[4, 3];
+
   external "C" BobLib_liteVehicleKinematics(cg, mid, sourceMass, sourceInertia,
     geometry, centers, rack, q, qd, mass, inertia, position, rotation,
     linearJacobian, angularJacobian, velocity, omega, linearBias, angularBias, wheel)
