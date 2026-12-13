@@ -12,12 +12,17 @@ model Bellcrank3
     Dialog(group = "Geometry"));
   parameter Modelica.Mechanics.MultiBody.Types.Axis pivotAxis "Pivot rotational axis" annotation(
     Dialog(group = "Geometry"));
-  parameter SI.Position pickup_1[3] "Coordinates locating pickupFrame1, in the same reference frame as pivot" annotation(
+  parameter SI.Position pickup_1[3] "Coordinates locating pickupFrame1 (push/pullrod pickup), in the same reference frame as pivot" annotation(
     Dialog(group = "Geometry"));
   parameter SI.Position pickup_2[3] "Coordinates locating pickupFrame2, in the same reference frame as pivot" annotation(
     Dialog(group = "Geometry"));
   parameter SI.Position pickup_3[3] "Coordinates locating pickupFrame3, in the same reference frame as pivot" annotation(
     Dialog(group = "Geometry"));
+
+  parameter SI.Position rodMount[3] "Push/pullrod outboard pickup at rodFrame, in the same reference frame as pivot" annotation(
+    Dialog(group = "Geometry"));
+  parameter Modelica.Units.NonSI.Angle_deg phi_guess = 0 "Bellcrank rotation from the reference pickups whose loop branch is kept; the closer of the two solutions is chosen once at initialization" annotation(
+    Dialog(group = "Initialization"));
 
   // Visual parameters
   parameter SI.Position visualPickups[3, 3] = {pickup_1, pickup_2, pickup_3}
@@ -33,6 +38,10 @@ model Bellcrank3
     Placement(
       transformation(origin = {-100, 0}, extent = {{-16, -16}, {16, 16}}),
       iconTransformation(origin = {-100, 0}, extent = {{-16, -16}, {16, 16}}, rotation = 0)));
+  Modelica.Mechanics.MultiBody.Interfaces.Frame_a rodFrame "Push/pullrod outboard end; the rod length sets the bellcrank angle" annotation(
+    Placement(
+      transformation(origin = {-100, -60}, extent = {{-16, -16}, {16, 16}}),
+      iconTransformation(origin = {-60, -100}, extent = {{-16, -16}, {16, 16}}, rotation = 90)));
   Modelica.Mechanics.MultiBody.Interfaces.Frame_b pickupFrame1 annotation(
     Placement(
       transformation(origin = {0, -100}, extent = {{-16, -16}, {16, 16}}, rotation = -90),
@@ -46,16 +55,23 @@ model Bellcrank3
       transformation(origin = {0, 100}, extent = {{-16, -16}, {16, 16}}, rotation = 90),
       iconTransformation(origin = {0, 100}, extent = {{-16, -16}, {16, 16}}, rotation = 90)));
 
-  // Rotational DOF
-  Modelica.Mechanics.MultiBody.Joints.Revolute revolute(
-    n = Vectors.normalize(pivotAxis),
-    animation = not headless,
+  // Rod and rotational DOF. The rod length fixes the pivot angle analytically,
+  // so the loop has no nonlinear solve and cannot move to its second branch.
+  BobLib.Utilities.Mechanics.MultiBody.Joints.JointUSR rodLoop(
+    n1_a = Vectors.normalize(pivotAxis),
+    n_b = Vectors.normalize(pivotAxis),
+    rRod1_ia = pickup_1 - rodMount,
+    rRod2_ib = pickup_1 - pivot,
+    phi_guess = phi_guess,
+    sphereDiameter = jointDiameter,
+    rod1Diameter = linkDiameter,
+    rod2Diameter = 0,
+    revoluteDiameter = jointDiameter,
+    revoluteLength = jointDiameter,
     cylinderLength = jointDiameter,
     cylinderDiameter = jointDiameter,
-    stateSelect = StateSelect.prefer,
-    phi(nominal = 0.05),
-    w(start = 0, nominal = 1)) annotation(
-    Placement(transformation(origin = {-65, 0}, extent = {{-10, -10}, {10, 10}})));
+    animation = not headless) annotation(
+    Placement(transformation(origin = {-70, -40}, extent = {{10, -10}, {-10, 10}})));
 
   // Visualization
   Modelica.Mechanics.MultiBody.Visualizers.FixedShape side_1(
@@ -123,10 +139,12 @@ protected
     Placement(transformation(origin = {40, 0}, extent = {{-10, -10}, {10, 10}})));
 
 equation
-  connect(mountFrame, revolute.frame_a) annotation(
-    Line(points = {{-100, 0}, {-75, 0}}));
-  connect(revolute.frame_b, toFirstPickup.frame_a) annotation(
-    Line(points = {{-55, 0}, {-50, 0}}, color = {95, 95, 95}));
+  connect(mountFrame, rodLoop.frame_b) annotation(
+    Line(points = {{-100, 0}, {-90, 0}, {-90, -40}, {-80, -40}}));
+  connect(rodFrame, rodLoop.frame_a) annotation(
+    Line(points = {{-100, -60}, {-54, -60}, {-54, -40}, {-60, -40}}));
+  connect(rodLoop.frame_ib, toFirstPickup.frame_a) annotation(
+    Line(points = {{-78, -30}, {-78, 0}, {-50, 0}}, color = {95, 95, 95}));
   connect(toFirstPickup.frame_b, toSecondPickup.frame_a) annotation(
     Line(points = {{-30, 0}, {-10, 0}}, color = {95, 95, 95}));
   connect(toSecondPickup.frame_b, toThirdPickup.frame_a) annotation(
@@ -148,6 +166,7 @@ equation
   annotation(Diagram,
     Icon(graphics = {
       Line(origin = {-90, 0}, points = {{10, 0}, {-10, 0}}),
+      Line(origin = {-60, -90}, points = {{0, 10}, {0, -10}}),
       Line(origin = {0, -90}, points = {{0, 10}, {0, -10}}),
       Line(origin = {90, 0}, points = {{-10, 0}, {10, 0}}),
       Line(origin = {0, 90}, points = {{0, -10}, {0, 10}})
@@ -158,6 +177,9 @@ Model <code>Bellcrank3</code> represents a suspension bellcrank with three drive
 </p>
 <p>
 It converts rod motion about a pivot axis into shock, bar, or additional linkage motion while preserving multibody force paths.
+</p>
+<p>
+The push/pullrod is part of the model: it runs from <code>rodFrame</code> (the wishbone pickup) to the first pickup. The rod length sets the pivot angle in closed form, as in the MSL <code>JointUSR</code>. The loop has two solutions. The one closest to <code>phi_guess</code> is chosen once at initialization and kept for the whole run, so a failed solver step cannot move the bellcrank onto the other solution. If the rod cannot reach the bellcrank, the simulation stops with an assertion.
 </p>
 </html>"));
 end Bellcrank3;
