@@ -99,9 +99,15 @@ def export_system(name, output, *, source='', load_files=(), jobs=2, timeout=900
     shutil.copy2(ROOT / 'Tools/native/dae_bridge.c', work / 'bridge.c')
     (work / 'bridge.makefile').write_text(bridge_makefile(
         (work / 'model.makefile').read_text(), lto=lto, jobs=jobs))
-    with (work / 'build.log').open('w') as log:
-        subprocess.run(['make', '-f', 'bridge.makefile', f'-j{jobs}', 'bridge.so'], cwd=work,
-                       stdout=log, stderr=subprocess.STDOUT, check=True, timeout=timeout)
+    # OpenModelica may select Clang. The optional -flto=N syntax requires GCC.
+    compiler = ['CC=gcc'] if lto else []
+    build_log = work / 'build.log'
+    with build_log.open('w') as log:
+        result = subprocess.run(['make', '-f', 'bridge.makefile', f'-j{jobs}', *compiler, 'bridge.so'],
+                                cwd=work, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+    if result.returncode:
+        tail = build_log.read_text(errors='replace')[-3000:]
+        raise RuntimeError(f'Native DAE build failed in {work}:\n{tail}')
     compiled = time.perf_counter()
     shutil.copy2(ROOT / 'Tools/native/dae_system.py', output / '_runtime.py')
     (output / 'requirements.txt').write_text('numpy\nscipy\n')
