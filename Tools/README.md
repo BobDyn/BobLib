@@ -108,3 +108,23 @@ The experimental export uses the flat-road EV with bellcranks and stabilizer bar
 `LITE_CONFIG=recipe.json` supplies a nested `pVehicle` record with Real parameters and complete numeric arrays. The direct path rejects unsupported initialization records, inactive fields and structural switches. The archive stores excluded fields and their reasons in `resources/boblib-build.json`. A change of architecture requires its own translation.
 
 Commands are accelerator and brake fractions and positive-left handwheel radians. The initial speed is in m/s. BobDIL supplies first derivatives so that commands ramp from the last sample to the current sample over each 120 Hz interval. A host without derivatives holds the supplied inputs during the step.
+
+## Driving validation
+
+These commands use a fresh driver export from the preceding example. The reference builder recompiles the frozen Modelica sources before projection. The first comparison checks the solver against those continuous equations. The second builds the assembled multibody vehicle independently and checks the same inputs. Both comparisons use the default calibration. The tire switch in the second command must match the export.
+
+```sh
+python Tests/build_lite_references.py build/driving.native/model build/continuous
+python Tests/check_lite_fmi_accuracy.py build/driving/LiteDirect.fmu build/driving/accuracy --references build/continuous --rate 120
+python Tests/check_lite_fmi_mbd.py build/assembled build/driving --low-speed-relaxation
+```
+
+The four cases cover launch, braking, steering and combined launch and steering. The MBD comparison also checks parameter names, types and initial values. The separate parameter tests measure activity. Matching declarations alone establish only the record contract.
+
+The Linux checks below use the native BobDIL plugin in `../BobDIL/build/native`. The `BOBDIL_PLUGIN` environment variable can select another build. Timing results include host scheduling effects. The spin and relaunch check targets the shorter low-speed relaxation option.
+
+```sh
+python Tests/check_lite_bobdil_fmu.py build/driving/LiteDirect.fmu build/paced --linear --worker-cpu
+python Tests/check_lite_step_recovery.py build/driving/LiteDirect.fmu
+python Tests/check_lite_spin_stop.py build/driving/LiteDirect.fmu --paced
+```
