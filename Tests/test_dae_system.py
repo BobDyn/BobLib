@@ -51,7 +51,7 @@ def test_native_dae_branches_jacobian_and_implicit_step(tmp_path, lto):
     ''')
     subprocess.run([sys.executable, str(ROOT / 'Tools/export_dae_system.py'),
                     'Probe', str(package), '--source', str(source), *(['--lto'] if lto else [])],
-                   check=True, capture_output=True, text=True, timeout=120)
+                   check=True, text=True, timeout=120)
     # Runtime globals are deliberately confined to this fresh interpreter.
     check = '''
 import numpy as np
