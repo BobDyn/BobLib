@@ -310,6 +310,13 @@
       "stop_time": 0.01
     },
     {
+      "model": "BobLib.Chassis.Suspension.Tires.Wheels.WheelAlignment",
+      "test": "BobLibTest.Chassis.Suspension.Tires.Wheels.TestWheelAlignment",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.01
+    },
+    {
       "model": "BobLib.Controllers.Interfaces.Base",
       "test": "BobLibTest.Controllers.Interfaces.TestBase",
       "mode": "check",
@@ -826,6 +833,13 @@
       "mode": "check",
       "scope": "structural",
       "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Transmissions.Internal.ConstantEfficiencyGear",
+      "test": "BobLibTest.Transmissions.Internal.TestConstantEfficiencyGear",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
     },
     {
       "model": "BobLib.Transmissions.Internal.FixedRatioGear",

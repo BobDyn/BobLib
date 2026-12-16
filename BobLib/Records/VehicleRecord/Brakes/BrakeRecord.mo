@@ -13,6 +13,6 @@ record BrakeRecord
   parameter Real frontBrakeBias(unit = "1", min = 0, max = 1) = 0.55
     "Mechanical bias-bar fraction assigned to the front hydraulic circuit";
   parameter SI.AngularVelocity wRegularization = 0.1
-    "Wheel-speed magnitude where braking torque reaches full sign";
+    "Wheel-speed magnitude where braking torque reaches full sign" annotation(Evaluate = false);
   annotation(Documentation(info = "<html><p>Component calibration.</p></html>"));
 end BrakeRecord;
