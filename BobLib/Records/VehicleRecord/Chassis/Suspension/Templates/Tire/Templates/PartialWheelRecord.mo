@@ -14,10 +14,10 @@ record PartialWheelRecord
     Dialog(group = "Dimensions"));
   parameter NonSI.Angle_deg staticAlpha
     "Static toe angle in degrees, following Z-up convention" annotation(
-    Dialog(group = "Attitude"));
+    Evaluate = false, Dialog(group = "Attitude"));
   parameter NonSI.Angle_deg staticGamma
     "Static inclination angle in degrees, following Z-up convention" annotation(
-    Dialog(group = "Attitude"));
+    Evaluate = false, Dialog(group = "Attitude"));
 
   annotation(
     Documentation(info = "<html>
