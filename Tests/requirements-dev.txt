@@ -11,4 +11,4 @@ cmake==4.5.1
 fmpy==0.3.32
 pytest==9.2.0
 pytest-xdist==3.8.0
-ruff==0.16.9
+ruff==0.17.7
