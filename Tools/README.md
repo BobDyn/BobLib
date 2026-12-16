@@ -92,3 +92,19 @@ parallel maneuver entry points and experimental limits.
 ## Compiled DAE interface
 
 `python Tools/export_dae_system.py --help` lists options for compiling residual equations from a local Modelica model with OpenModelica. The package contains a Linux shared library, metadata and an interface for evaluating residuals and Jacobians. Builds depend on the compiler and runtime on the target machine. `python -m pytest Tests/test_dae_system.py` checks both algebraic branches of a small model and an implicit step.
+
+## Driver-controlled Lite FMU
+
+The Linux x86-64 build uses OpenModelica, the C toolchain, Clang, the OpenModelica solver libraries and the test environment in `Tests/requirements-dev.txt`. The tested local compiler was OpenModelica 1.27.0. Generated equation checks stop the build if the compiler layout differs.
+
+```sh
+make build-lite LITE_DIRECT_FMU=1 LITE_LOW_SPEED=1 LITE_OUTPUT_DIR=build/driving
+```
+
+The result is `build/driving/LiteDirect.fmu`. A sibling directory ending in `.native` keeps the translation, generated kernels and a two-second launch check. Each run uses new output paths. Omitting `LITE_LOW_SPEED` retains the reference slip transient. Without `LITE_DIRECT_FMU`, the existing fitted actuation workflow remains the default.
+
+The experimental export uses the flat-road EV with bellcranks and stabilizer bars on both axles, outboard brakes, scalar rotor inertias and a clutch LSD. The source in `development/prototypes/PortVehicle.mo` fixes the translation layout used by the code generator. The FMU holds 49 states. A successful build verifies the layout and a launch on the build host. Accuracy and deadline margins depend on the vehicle, maneuver and machine.
+
+`LITE_CONFIG=recipe.json` supplies a nested `pVehicle` record with Real parameters and complete numeric arrays. The direct path rejects unsupported initialization records, inactive fields and structural switches. The archive stores excluded fields and their reasons in `resources/boblib-build.json`. A change of architecture requires its own translation.
+
+Commands are accelerator and brake fractions and positive-left handwheel radians. The initial speed is in m/s. BobDIL supplies first derivatives so that commands ramp from the last sample to the current sample over each 120 Hz interval. A host without derivatives holds the supplied inputs during the step.
