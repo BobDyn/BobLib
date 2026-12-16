@@ -147,3 +147,20 @@ def test_invalid_table(fields, value):
 def test_unsupported_initialization():
     with pytest.raises(ValueError, match="initialization"):
         calibration({"pInitialization": {"speed": 0}}, {}, [], {})
+
+
+def test_alignment_only_specialized_in_export(tmp_path):
+    import shutil
+
+    from build_lite_dae_trial import ROOT, specialize_alignment
+
+    package = ROOT / "BobLib"
+    staged = tmp_path / "BobLib"
+    shutil.copytree(package, staged)
+    wheel = "Chassis/Suspension/Tires/Wheels/PartialWheel.mo"
+    specialize_alignment(staged)
+    assert "WheelAlignment toHub(" in (staged / wheel).read_text()
+    assert "WheelAlignment massOrientation(" in (staged / wheel).read_text()
+    assert "TunableFixedRotation toHub(" in (package / wheel).read_text()
+    with pytest.raises(ValueError, match="Unsupported wheel transform"):
+        specialize_alignment(staged)
