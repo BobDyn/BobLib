@@ -13,6 +13,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def specialize_alignment(package):
+    """Bind the runtime alignment only in the isolated export source tree."""
+    wheels = package / "Chassis/Suspension/Tires/Wheels/PartialWheel.mo"
+    record = (
+        package
+        / "Records/VehicleRecord/Chassis/Suspension/Templates/Tire/Templates/PartialWheelRecord.mo"
+    )
+    text = wheels.read_text()
+    for component, sequence, angles, inverse in (
+        ("toHub", "{1, 2, 3}", "{pWheel.geometry.staticGamma, 0, pWheel.geometry.staticAlpha}", ""),
+        (
+            "massOrientation",
+            "{3, 2, 1}",
+            "{-pWheel.geometry.staticAlpha, 0, -pWheel.geometry.staticGamma}",
+            ",\n    inverse = true",
+        ),
+    ):
+        old = (
+            f"BobLib.Utilities.Mechanics.MultiBody.TunableFixedRotation {component}(\n"
+            f"    sequence = {sequence},\n    angles = {angles})"
+        )
+        new = (
+            f"WheelAlignment {component}(\n"
+            f"    staticAlpha = pWheel.geometry.staticAlpha, staticGamma = pWheel.geometry.staticGamma{inverse})"
+        )
+        if text.count(old) != 1:
+            raise ValueError(f"Unsupported wheel transform {component}")
+        text = text.replace(old, new)
+    attitude = 'Dialog(group = "Attitude")'
+    params = record.read_text()
+    if params.count(attitude) != 2:
+        raise ValueError("Unsupported wheel calibration")
+    wheels.write_text(text)
+    record.write_text(params.replace(attitude, "Evaluate = false, " + attitude))
+
+
 def build(
     output,
     exporter,
@@ -29,6 +65,7 @@ def build(
     output.mkdir(parents=True, exist_ok=False)
     source = output / "source"
     shutil.copytree(ROOT / "BobLib", source / "BobLib")
+    specialize_alignment(source / "BobLib")
     if preserve_brake_band:
         for relative, description in (
             (
