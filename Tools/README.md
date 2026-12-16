@@ -88,3 +88,7 @@ Both `build_native.py` and `export_fmu.py` accept `--implementation assembled|in
 They use the same library vehicle boundary and keep assembled mechanics as the default.
 See the [vehicle catalog](../development/vehicle-catalog.md) for reusable components,
 parallel maneuver entry points and experimental limits.
+
+## Compiled DAE interface
+
+`python Tools/export_dae_system.py --help` lists options for compiling residual equations from a local Modelica model with OpenModelica. The package contains a Linux shared library, metadata and an interface for evaluating residuals and Jacobians. Builds depend on the compiler and runtime on the target machine. `python -m pytest Tests/test_dae_system.py` checks both algebraic branches of a small model and an implicit step.
