@@ -117,8 +117,8 @@ def check(trace, build, output, reuse=None, full_mbd=False, solver="dassl", line
     ref = {k: np.array(v) for k, v in ref.items()}
     observed = dict(zip(data["output_names"], data["raw"].T, strict=False))
     limits = {**channels.LIMITS, **{k: 0.1 for k in REACTIONS}}
-    for mapping in (ref, observed):
-        mapping.update(channels.normalize(mapping))
+    for signals in (ref, observed):
+        signals.update(channels.normalize(signals))
     if ref["time"][-1] < times[-1] - 1e-9:
         raise ValueError("Short reference")
 
