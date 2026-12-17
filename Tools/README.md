@@ -88,3 +88,21 @@ Both `build_native.py` and `export_fmu.py` accept `--implementation assembled|in
 They use the same library vehicle boundary and keep assembled mechanics as the default.
 See the [vehicle catalog](../development/vehicle-catalog.md) for reusable components,
 parallel maneuver entry points and experimental limits.
+
+## Docs check
+
+`Tools/docs_check.py` fails when a Markdown doc names a path, a link or a
+`make` target that does not exist. `make test-python` runs it through
+`Tests/test_docs_check.py`, so the required Python Checks job catches doc
+drift in the PR that causes it. Run it alone with:
+
+```bash
+python3 Tools/docs_check.py
+```
+
+It skips placeholders (`<name>`, `*`), paths that `.gitignore` covers, bare
+folder names and paths inside a submodule. If a doc names a missing path on
+purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
+comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
+target that no makefile here defines. BobSim and
+lhre run the same script. Keep the copies the same.
