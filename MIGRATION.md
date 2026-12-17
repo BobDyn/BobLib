@@ -238,3 +238,11 @@ The geometry helpers provide explicit derivative handlers for OpenModelica
 remain analytical. Only the coordinate derivative of acceleration bias used by
 the solver Jacobian uses a centered numerical difference. The comparison harness
 records solver settings with its results.
+
+## Vehicle implementation catalog
+
+Tool-owned `PortVehicle`, `PortActuation` and `RealTimeActuation` models move into
+the chassis and suspension packages. Use the parallel Standards entry points and
+shared exporter selector documented in [the vehicle catalog](development/vehicle-catalog.md).
+Existing `VehicleSim`, `VehicleFMI` and assembled export defaults remain available.
+Compact export artifact names now use the shared `BobLibVehicle_..._Compact` form.

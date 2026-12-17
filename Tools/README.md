@@ -82,6 +82,13 @@ full-vehicle artifact with separately translated calibration families, set
 `BOBLIB_CALIBRATION_FMU` and `BOBLIB_CALIBRATION_NATIVE` and run
 `Tests/test_calibration_rebuild.py`.
 
+## Parallel vehicle mechanics
+
+Both `build_native.py` and `export_fmu.py` accept `--implementation assembled|independent|compact`.
+They use the same library vehicle boundary and keep assembled mechanics as the default.
+See the [vehicle catalog](../development/vehicle-catalog.md) for reusable components,
+parallel maneuver entry points and experimental limits.
+
 ## Docs check
 
 `Tools/docs_check.py` fails when a Markdown doc names a path, a link or a

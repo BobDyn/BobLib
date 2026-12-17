@@ -1,5 +1,5 @@
 within;
-package RealTimeActuationReference "Original massless MultiBody mechanisms used to check the fitted prototype"
+package FittedActuationReference "Original massless MultiBody mechanisms used to check the fitted prototype"
 
   // Frozen assembled reference from BobLib f35fa2f, before closed-form linkage replacement.
   model AssembledBellcrank
@@ -370,7 +370,7 @@ package RealTimeActuationReference "Original massless MultiBody mechanisms used 
     inner parameter Boolean headless = true "Disable reference visualizers" annotation(choices(checkBox = true));
     Side left(p = p);
     Side right(p = p, side = -1);
-    RealTimeActuation.Actuation fitted(pAxle = p);
+    BobLib.Chassis.Suspension.Components.FittedActuation.Stabilizer fitted(pAxle = p);
     AssembledStabilizer bar(pStabar = p.stabilizer, linkDiameter = 0.02, jointDiameter = 0.03);
     Modelica.Mechanics.MultiBody.Parts.FixedTranslation toBar(r = {p.stabilizer.leftBarEnd[1], 0, p.stabilizer.leftBarEnd[3]});
     Modelica.Mechanics.Rotational.Sources.Position driveLeft(exact = true);
@@ -397,4 +397,4 @@ package RealTimeActuationReference "Original massless MultiBody mechanisms used 
     connect(driveLeft.flange, fitted.left);
     connect(driveRight.flange, fitted.right);
   end Probe;
-end RealTimeActuationReference;
+end FittedActuationReference;
