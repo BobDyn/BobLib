@@ -1,0 +1,4 @@
+# Paths that docs name on purpose but that git never holds. See Tools/README.md.
+
+# A file inside each exported FMU archive, not in the repo.
+resources/boblib-build.json
