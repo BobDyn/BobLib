@@ -113,27 +113,20 @@ worker builds it once. CI also splits the component job across four runners with
 `--boblib-shard N/4`, planned by recorded test time (below). A file with an
 `xdist_group` always stays on one shard, even if it sets `BOBLIB_SHARD_BY_TEST`.
 
-No OpenModelica or Python installed? You need only Docker and make. `make docker`
+No OpenModelica or Python installed? You need only Docker and make. `make docker-test`
 runs targets in the CI image, `openmodelica/openmodelica:v1.27.1-ompython`:
 
 ```sh
-make docker                                   # make test in the container
-make docker DOCKER_TARGET="lint modelica-lint test-python"
-make docker DOCKER_TARGET=test-additional     # what the CI component job runs
-make docker DOCKER_TARGET=modelica-fmu-export # VehicleFMI FMU in build/
+make docker-test                                   # make test in the container
+make docker-test DOCKER_TARGET=test-additional     # what the CI component job runs
+make docker-test DOCKER_TARGET=modelica-fmu-export # VehicleFMI FMU in build/
 ```
 
-`make docker-test` is the same target. The container runs as your user, so
-`build/` and the caches it writes belong to you. Variables on the command line,
-such as `PYTEST_WORKERS=4`, go to the make in the container. Write outputs under
-the checkout, because the container sees only `/work`. For example, use
-`PROFILE_DIR=build/profile` with `modelica-profile`. Use `DOCKER_FLAGS` to add
-`docker run` options, for example a proxy CA certificate.
-
-The Modelica libraries and the Python tools from `Tests/requirements-dev.txt`
-install into the `boblib-docker-home` Docker volume on the first run. Later runs
-use them again. The tools install again when that file or `OM_IMAGE` changes.
-Older checkouts used a `boblib-openmodelica` volume. Remove it with
+The container runs as your user and sees only the checkout. Variables on the
+command line, such as `PYTEST_WORKERS=4`, go to the make in the container. The
+Modelica libraries and the Python tools install into `build/docker-home` on the
+first run, so `make clean` makes the next run download them again. Older
+checkouts used a `boblib-openmodelica` volume. Remove it with
 `docker volume rm boblib-openmodelica`.
 
 GitHub CI intentionally uses a lighter default gate for pushes and pull

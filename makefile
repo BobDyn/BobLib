@@ -49,7 +49,7 @@ ADDITIONAL_TESTS := $(filter-out \
 	$(MODELICA_PHYSICS_TESTS) $(MODELICA_REGRESSION_TESTS) $(MODELICA_FMU_TESTS), \
 	$(wildcard Tests/test_*.py))
 
-.PHONY: help clean docker docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
+.PHONY: help clean docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
 
 help:
 	@printf '%s\n' \
@@ -59,9 +59,8 @@ help:
 		'  make modelica-format      Rewrite Modelica formatting in MODELICA_LINT_PATHS' \
 		'  make test                 Run the full local pytest gate in parallel' \
 		'      PYTEST_WORKERS=4 sets the worker count (default auto, 0 = serial)' \
-		'  make docker               Run make test inside the CI OpenModelica image' \
+		'  make docker-test          Run make test inside the CI OpenModelica image' \
 		'      DOCKER_TARGET="lint test-python" runs other targets there instead' \
-		'  make docker-test          Same as make docker' \
 		'  make test-python          Run pure Python pytest checks only' \
 		'  make test-pytest          Run every pytest-collected check in one invocation' \
 		'  make test-additional      Run component, contract and Python tests' \
@@ -129,32 +128,20 @@ test-modelica: modelica-fmu modelica-translation modelica-initialization modelic
 ci: lint modelica-lint modelica-coverage test
 
 # For machines without OpenModelica or Python: run any target in the image CI
-# uses. The container runs as your user, so build/ and the caches belong to you.
-# Its HOME is a named volume that keeps the Modelica libraries and the pinned
-# Python tools, so only the first run downloads them. Variables set on the make
-# command line pass through to the make in the container.
+# uses. The container runs as your user, so what it writes belongs to you. Its
+# HOME is build/docker-home, which keeps the Modelica libraries and the pinned
+# Python tools between runs. Variables set on the make command line pass through
+# to the make in the container.
 OM_IMAGE ?= openmodelica/openmodelica:v1.27.1-ompython
 DOCKER_TARGET ?= test
-DOCKER_VOLUME ?= boblib-docker-home
 DOCKER_FLAGS ?=
-DOCKER_HOME := /home/boblib
-DOCKER_USER := $(shell id -u):$(shell id -g)
-docker:
-	docker run --rm --user 0 -v $(DOCKER_VOLUME):$(DOCKER_HOME) $(OM_IMAGE) sh -c '\
-		test "$$(stat -c %u:%g $(DOCKER_HOME))" = "$(DOCKER_USER)" || chown -R $(DOCKER_USER) $(DOCKER_HOME)'
-	docker run --rm --init $(DOCKER_FLAGS) --user $(DOCKER_USER) -e HOME=$(DOCKER_HOME) \
-		-v $(DOCKER_VOLUME):$(DOCKER_HOME) -v "$(CURDIR)":/work -w /work \
-		-e PYTHONDONTWRITEBYTECODE=1 $(OM_IMAGE) sh -c '\
-		set -e; export PATH="$$HOME/.local/bin:$$PATH"; \
-		stamp="$$HOME/.boblib-python-tools"; \
-		want="$(OM_IMAGE) $$(sha256sum Tests/requirements-dev.txt)"; \
-		if [ "$$(cat "$$stamp" 2>/dev/null)" != "$$want" ]; then \
-			python3 -m pip install -q --user --no-warn-script-location -r Tests/requirements-dev.txt; \
-			echo "$$want" > "$$stamp"; \
-		fi; \
+docker-test:
+	docker run --rm --init $(DOCKER_FLAGS) --user $$(id -u):$$(id -g) \
+		-e HOME=/work/build/docker-home -e PYTHONDONTWRITEBYTECODE=1 \
+		-v "$(CURDIR)":/work -w /work $(OM_IMAGE) sh -c '\
+		set -e; mkdir -p "$$HOME"; export PATH="$$HOME/.local/bin:$$PATH"; \
+		python3 -m pip install -q --user --no-warn-script-location -r Tests/requirements-dev.txt; \
 		make $(DOCKER_TARGET) $(MAKEOVERRIDES)'
-
-docker-test: docker
 
 check: ci
 
