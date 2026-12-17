@@ -100,8 +100,7 @@ make ci
 ```
 
 `make clean` removes `build/`, `.pytest_cache`, `.ruff_cache` and `__pycache__`
-folders. It deletes only files that git ignores, and it skips virtual
-environments.
+folders. It skips virtual environments.
 
 The OpenModelica suites (`make test`, `make test-additional`,
 `make modelica-components`) run in parallel with pytest-xdist, one worker per
