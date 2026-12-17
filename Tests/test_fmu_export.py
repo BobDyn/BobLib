@@ -319,7 +319,7 @@ def test_cs_tolerance_patch_rejects_changed_or_already_patched_source():
             fmu.apply_cs_tolerance(source)
 
 
-@pytest.mark.parametrize('name', sorted(fmu.DERIVED_NAMES))
+@pytest.mark.parametrize('name', sorted(fmu.DERIVED_NAMES | fmu.DEFAULT_BEARING_LOADS))
 @pytest.mark.parametrize('causality', ['calculatedParameter', 'parameter', 'local'])
 def test_dependent_calibration_is_never_editable(tmp_path, name, causality):
     xml = description(tmp_path)

@@ -43,6 +43,10 @@ def test_record_dependencies_recalculate_in_native_and_fmu(tmp_path):
   output Real mass=pVehicle.chassis.frame.mass.m;
   output Real wheelTranslationDamping=pVehicle.chassis.frontAxle.tire.wheel.compliance.translationDamping[1];
   output Real wheelRotationDamping=pVehicle.chassis.rearAxle.tire.wheel.compliance.rotationDamping[3];
+  output Real frontNegativeLoad=pVehicle.chassis.frontAxle.tire.wheel.compliance.translationXTable[1,2];
+  output Real frontPositiveLoad=pVehicle.chassis.frontAxle.tire.wheel.compliance.translationXTable[3,2];
+  output Real rearNegativeMoment=pVehicle.chassis.rearAxle.tire.wheel.compliance.rotationZTable[1,2];
+  output Real rearPositiveMoment=pVehicle.chassis.rearAxle.tire.wheel.compliance.rotationZTable[3,2];
   output Real clock=time;
 end Dependencies;
 '''
@@ -79,7 +83,7 @@ getErrorString();
     wheel_derived = {f'pVehicle.chassis.{axle}.tire.wheel.compliance.{kind}Damping[{i}]'
                      for axle in ('frontAxle', 'rearAxle')
                      for kind in ('translation', 'rotation') for i in range(1, 4)}
-    for name in exporter.DERIVED_NAMES | wheel_derived:
+    for name in exporter.DERIVED_NAMES | exporter.DEFAULT_BEARING_LOADS | wheel_derived:
         assert native_vars[name].get('causality') == 'calculatedParameter', name
         assert native_vars[name].get('isValueChangeable') == 'false', name
         assert fmi_vars[name].causality == 'calculatedParameter', name
@@ -155,6 +159,8 @@ getErrorString();
     expected = dict(capacity=7500., resistance=.0064, efficiency=.78, ratio=6.,
                     brakeRatio=3., brakeTorque=1700., frameReference=.02,
                     damping=2*(25000*.04)**.5, frontDamping=2*(10000*.05)**.5,
+                    frontNegativeLoad=-4e4, frontPositiveLoad=4e4,
+                    rearNegativeMoment=-4e3, rearPositiveMoment=4e3,
                     wheelTranslationDamping=1.4*(4e7*10)**.5,
                     wheelRotationDamping=1.4*(4e5*.1)**.5)
     for name, value in expected.items():
