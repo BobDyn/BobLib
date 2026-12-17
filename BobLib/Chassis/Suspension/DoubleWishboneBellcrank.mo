@@ -116,23 +116,23 @@ equation
   stabarAngle = 0;
 
   if pAxle.actuation.rodToLower then
-    connect(toLeftApex.frame_a, leftWishboneUprightLoop.lowerFrame_o) annotation(
+    connect(toLeftApex.frame_a, leftLowerFrame) annotation(
       Line(
         visible = pAxle.actuation.rodToLower,
         points = {{-80, -10}, {-69, -10}, {-69, 21}},
         color = {95, 95, 95}));
-    connect(toRightApex.frame_a, rightWishboneUprightLoop.lowerFrame_o) annotation(
+    connect(toRightApex.frame_a, rightLowerFrame) annotation(
       Line(
         visible = pAxle.actuation.rodToLower,
         points = {{80, -10}, {69, -10}, {69, 21}},
         color = {95, 95, 95}));
   else
-    connect(toLeftApex.frame_a, leftWishboneUprightLoop.upperFrame_o) annotation(
+    connect(toLeftApex.frame_a, leftUpperFrame) annotation(
       Line(
         visible = not pAxle.actuation.rodToLower,
         points = {{-80, -10}, {-80, 17}, {-35, 17}, {-35, 90}, {-69, 90}, {-69, 79}},
         color = {95, 95, 95}));
-    connect(toRightApex.frame_a, rightWishboneUprightLoop.upperFrame_o) annotation(
+    connect(toRightApex.frame_a, rightUpperFrame) annotation(
       Line(
         visible = not pAxle.actuation.rodToLower,
         points = {{80, -10}, {80, 17}, {35, 17}, {35, 90}, {69, 90}, {69, 79}},

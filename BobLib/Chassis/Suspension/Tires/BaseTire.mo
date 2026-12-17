@@ -3,7 +3,6 @@ within BobLib.Chassis.Suspension.Tires;
 model BaseTire
 
   import Modelica.Units.SI;
-  import Modelica.Math.Vectors.normalize;
 
   extends BobLib.Icons.BaseTireIcon;
 
@@ -146,7 +145,11 @@ equation
     "Wheel heading is normal to road; point-contact tire basis is singular");
 
   // Ground-projected tire basis
-  e_xg = normalize(e_xw-(e_xw*roadNormal)*roadNormal);
+  for i in 1:3 loop
+    e_xg[i] = smooth(0, if sqrt(sum((e_xw-(e_xw*roadNormal)*roadNormal).^2)) >= 100*Modelica.Constants.eps then
+      (e_xw[i]-(e_xw*roadNormal)*roadNormal[i])/sqrt(sum((e_xw-(e_xw*roadNormal)*roadNormal).^2)) else
+      (e_xw[i]-(e_xw*roadNormal)*roadNormal[i])/(100*Modelica.Constants.eps));
+  end for;
   e_yg = cross(roadNormal, e_xg);
 
   // Inclination angle
