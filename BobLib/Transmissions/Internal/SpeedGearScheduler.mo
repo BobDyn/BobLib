@@ -2,7 +2,7 @@ within BobLib.Transmissions.Internal;
 model SpeedGearScheduler
 
   "Selects a discrete gear ratio from vehicle speed with shift hysteresis"
-  import SI = Modelica.Units.SI;
+  import Modelica.Units.SI;
 
   parameter Integer nGears(min = 2) = 2
     "Number of forward gears";

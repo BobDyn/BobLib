@@ -2,7 +2,7 @@ within BobLib.Records.VehicleRecord.Transmissions;
 record SpeedScheduledTransmissionRecord
 
   "Speed schedule upstream of the fixed final reduction"
-  import SI = Modelica.Units.SI;
+  import Modelica.Units.SI;
 
   parameter Integer nGears(min = 2) = 2 "Number of forward ratios";
   parameter Real gearRatios[nGears] = {2, 1} "Input to output ratios in ascending gear order";

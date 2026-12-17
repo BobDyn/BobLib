@@ -2,7 +2,7 @@ within BobLib.Transmissions.Internal;
 model VariableRatioGear
 
   "Two-shaft gear with a continuous ratio and housing reaction"
-  import SI = Modelica.Units.SI;
+  import Modelica.Units.SI;
 
   Modelica.Mechanics.Rotational.Interfaces.Flange_a inputFlange
     "Input shaft" annotation(
