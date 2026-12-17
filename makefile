@@ -77,7 +77,7 @@ help:
 		'  make modelica-fmu-export  Export VehicleFMI as an FMU' \
 		'  make test-modelica        Run all Modelica checks' \
 		'  make ci                   Run the full local CI suite' \
-		'  make clean                Remove build outputs and Python caches'
+		'  make clean                Remove build/ and the Python caches'
 
 lint:
 	$(PYTHON) -m ruff check Tests Tools
@@ -139,13 +139,10 @@ docker-test:
 
 check: ci
 
-# Remove what the targets and tests write in the checkout. git clean -X deletes
-# only ignored files, so tracked files and new unignored work stay. The find
-# skips .git and virtual environments.
+# Everything the targets write. The find skips .git and virtual environments.
 clean:
-	git clean -fdX -- build .pytest_cache .ruff_cache
-	find . \( -name .git -o -name '*venv' \) -prune -o \
-		-type d -name __pycache__ -prune -exec git clean -fdX -- {} +
+	rm -rf build .pytest_cache .ruff_cache
+	find . \( -name .git -o -name '*venv' \) -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +
 
 # PROFILE_DIR must be new; override it to preserve successive measurements.
 PROFILE_DIR ?= /tmp/boblib-profile
