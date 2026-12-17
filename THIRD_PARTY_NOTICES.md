@@ -52,3 +52,10 @@ Their original copyright is retained in source; the included license is
   VehicleInterfaces should also redistribute the full license files from those
   packages.
 - BobLib's own license remains GPL-3.0; see `LICENSE`.
+
+## Adapted clutch equations
+
+`BobLib.Drivelines.Internal.ConstantFrictionClutch` adapts the constant-friction
+case of MSL 4.1.0 `Clutch` and the `PartialFriction` state machine. Copyright
+(c) 1998-2025, Modelica Association and contributors. The included BSD 3-Clause
+license is `BobLib/Resources/Licenses/LICENSE_ModelicaStandardLibrary.txt`.
