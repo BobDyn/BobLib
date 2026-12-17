@@ -32,7 +32,7 @@ def test_default_vehicle_calibration(tmp_path):
             'pVehicle.chassis.frontAxle.actuation.springTable[1,2]',
             'pVehicle.chassis.rearAxle.actuation.springTable[1,2]'} <= manifest['parameters'].keys()
     assert FRAME_MASS in manifest['derived']
-    assert exporter.DEFAULT_BEARING_LOADS <= manifest['derived'].keys()
+    assert exporter.DEFAULT_BEARING_LOADS.issubset(manifest['derived'])
     for axle in ('frontAxle', 'rearAxle'):
         for law in ('translation', 'rotation'):
             prefix = f'pVehicle.chassis.{axle}.tire.wheel.compliance.{law}'
