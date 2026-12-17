@@ -863,6 +863,27 @@
       "stop_time": 0.1
     },
     {
+      "model": "BobLib.Transmissions.Internal.SpeedGearScheduler",
+      "test": "BobLibTest.Transmissions.Internal.TestSpeedGearScheduler",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Transmissions.Internal.VariableRatioGear",
+      "test": "BobLibTest.Transmissions.Internal.TestVariableRatioGear",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Transmissions.SpeedScheduledTransmission",
+      "test": "BobLibTest.Transmissions.TestSpeedScheduledTransmission",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
       "model": "BobLib.Utilities.Mechanics.MultiBody.Actuators.ChassisActuator",
       "test": "BobLibTest.Utilities.Mechanics.MultiBody.Actuators.TestChassisActuator",
       "mode": "simulate",

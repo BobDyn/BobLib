@@ -1,2 +1,4 @@
 TestConstantEfficiencyGear
 TestFixedRatioGear
+TestSpeedGearScheduler
+TestVariableRatioGear
