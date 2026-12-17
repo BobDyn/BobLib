@@ -71,6 +71,14 @@ protected
     "Direction-preserving regularized omega for power-to-torque conversion";
 
 initial equation
+  if pMotor.useTorqueTable then
+    assert(size(pMotor.torqueTable, 1) >= 2 and min(pMotor.torqueTable) >= 0,
+      "The motor curve requires two or more nonnegative speed and torque pairs");
+    for i in 2:size(pMotor.torqueTable, 1) loop
+      assert(pMotor.torqueTable[i, 1] > pMotor.torqueTable[i - 1, 1],
+        "Motor curve speeds must increase strictly");
+    end for;
+  end if;
   assert(pMotor.w_eps > 0 and pMotor.tau_tau > 0,
     "PowerLimitedMotor: w_eps and tau_tau must be positive");
   assert(pMotor.eta_mot > 0 and pMotor.eta_mot <= 1 and pMotor.eta_reg > 0 and pMotor.eta_reg <= 1,
@@ -144,7 +152,9 @@ equation
 
   // Combined torque limit
   tau_lim =
-    noEvent(min(T_allow,
+    noEvent(min(if pMotor.useTorqueTable then min(T_allow,
+      interp1(pMotor.torqueTable, min(max(rpm, pMotor.torqueTable[1, 1]), pMotor.torqueTable[end, 1])))
+        else T_allow,
         min(tau_lim_from_power,
             tau_lim_from_current)));
 
