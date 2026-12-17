@@ -49,7 +49,7 @@ ADDITIONAL_TESTS := $(filter-out \
 	$(MODELICA_PHYSICS_TESTS) $(MODELICA_REGRESSION_TESTS) $(MODELICA_FMU_TESTS), \
 	$(wildcard Tests/test_*.py))
 
-.PHONY: help docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
+.PHONY: help clean docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
 
 help:
 	@printf '%s\n' \
@@ -76,7 +76,8 @@ help:
 		'  make modelica-fmu         Export and drive the FMUs' \
 		'  make modelica-fmu-export  Export VehicleFMI as an FMU' \
 		'  make test-modelica        Run all Modelica checks' \
-		'  make ci                   Run the full local CI suite'
+		'  make ci                   Run the full local CI suite' \
+		'  make clean                Remove build outputs and Python caches'
 
 lint:
 	$(PYTHON) -m ruff check Tests Tools
@@ -137,6 +138,14 @@ docker-test:
 		make $(DOCKER_TARGET) PYTEST_WORKERS=$(PYTEST_WORKERS) PYTEST_FLAGS="-p no:cacheprovider"'
 
 check: ci
+
+# Remove what the targets and tests write in the checkout. git clean -X deletes
+# only ignored files, so tracked files and new unignored work stay. The find
+# skips .git and virtual environments.
+clean:
+	git clean -fdX -- build .pytest_cache .ruff_cache
+	find . \( -name .git -o -name '*venv' \) -prune -o \
+		-type d -name __pycache__ -prune -exec git clean -fdX -- {} +
 
 # PROFILE_DIR must be new; override it to preserve successive measurements.
 PROFILE_DIR ?= /tmp/boblib-profile
