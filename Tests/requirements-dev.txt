@@ -12,3 +12,7 @@ fmpy==0.3.32
 pytest==9.2.0
 pytest-xdist==3.8.0
 ruff==0.17.7
+
+# Offline diagnostics. OMC containers use Python 3.10, the Python job uses 3.11.
+scipy==1.15.3; python_version < "3.11"
+scipy==1.16.3; python_version >= "3.11"
