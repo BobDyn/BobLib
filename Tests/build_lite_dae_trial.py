@@ -90,19 +90,12 @@ def build(
     if compact_differential_capacity:
         path = source / "BobLib/Drivelines/Internal/Differential1D.mo"
         text = path.read_text()
-        # The direct solver projects the MSL clutch's discrete modes. Retain that
-        # layout only in its frozen source and use the shared capacity function.
-        clutch = "ConstantFrictionClutch clutch("
-        ratio = "slidingFrictionRatio = frictionRatio"
-        begin = "  driveTorque = noEvent("
-        end = "\n  if limitedSlip then"
-        if any(text.count(k) != 1 for k in (clutch, ratio, begin, end)):
+        marker = """  capacity = if differentialArchitecture == DifferentialArchitecture.ClutchLSD then
+    pDifferential.preloadTorque + lockingFraction*abs(T_in)/2
+      elseif differentialArchitecture == DifferentialArchitecture.TorqueBiasing then
+    (biasRatio - 1)/(biasRatio + 1)*abs(T_in)/2 else 0;"""
+        if text.count(marker) != 1:
             raise ValueError("Unsupported differential capacity equations")
-        text = text.replace(clutch, "Modelica.Mechanics.Rotational.Components.Clutch clutch(")
-        text = text.replace(ratio, "mu_pos = [0, frictionRatio]")
-        start = text.index('  SI.Torque driveTorque "')
-        text = text[:start] + text[text.index("  Modelica.Mechanics.Rotational.Components.Clutch clutch("):]
-        marker = text[text.index(begin):text.index(end)]
         wrapper = """protected
   function capacityValue "Scalar DAE interface to the shared capacity law"
     input BobLib.Records.VehicleRecord.Drivelines.DifferentialRecord pDifferential "Shared differential calibration";

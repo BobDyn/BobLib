@@ -72,8 +72,8 @@ simulate(MassCases.Rotating,stopTime=0.1,tolerance=1e-9,method="{solver}");getEr
 
 @pytest.mark.parametrize('origin', [43, -1000])
 @pytest.mark.parametrize('dae', [False, True], ids=['ode', 'dae'])
-def test_axle_droplink_constraints_under_translation(tmp_path, origin, dae):
-    """Rigid droplinks conserve length and power away from the world origin."""
+def test_axle_linkage_constraints_under_translation(tmp_path, origin, dae):
+    """Rigid linkages conserve length and power away from the world origin."""
     if not shutil.which('omc'):
         pytest.skip('OpenModelica required')
     (tmp_path / 'TranslatedAxle.mo').write_text(f'''model TranslatedAxle
