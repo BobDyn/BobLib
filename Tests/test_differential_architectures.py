@@ -120,3 +120,29 @@ equation
 end MovingDriveline;
 ''')
     run_model(tmp_path, f'loadFile("{fixture}"); simulate(MovingDriveline, stopTime=0.2);')
+
+
+def test_locked_driveline_with_initialized_wheel_phases(tmp_path):
+    """A spool and two unloaded shafts share one independent wheel phase."""
+    fixture = tmp_path / 'LockedInitialization.mo'
+    fixture.write_text('''model LockedInitialization
+  BobLib.Drivelines.RearFinalDriveDifferential driveline(
+    initialOutputAngularVelocity=70,
+    differentialArchitecture=BobLib.Drivelines.Types.DifferentialArchitecture.Locked);
+  Modelica.Mechanics.Rotational.Sources.ConstantTorque drive(tau_constant=0);
+  Modelica.Mechanics.Rotational.Components.Inertia left(
+    J=1, phi(start=0,fixed=true), w(start=70,fixed=true));
+  Modelica.Mechanics.Rotational.Components.Inertia right(
+    J=1, phi(start=0,fixed=true), w(start=70,fixed=true));
+equation
+  connect(drive.flange,driveline.transmissionFlange.flange);
+  connect(left.flange_a,driveline.wheelHub_3.flange);
+  connect(right.flange_a,driveline.wheelHub_4.flange);
+  assert(abs(left.w-70)<1e-6 and abs(right.w-70)<1e-6,
+    "Locked driveline changed speed without external torque");
+  assert(abs(driveline.leftHalfshaft.tau)<1e-6 and abs(driveline.rightHalfshaft.tau)<1e-6,
+    "Locked driveline initialized with unintended shaft preload");
+end LockedInitialization;
+''')
+    run_model(tmp_path, f'loadFile("{fixture}"); simulate(LockedInitialization, stopTime=0.1);')
+    assert "over specified" not in (tmp_path / "omc.log").read_text()
