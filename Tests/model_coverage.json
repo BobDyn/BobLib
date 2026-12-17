@@ -961,6 +961,20 @@
       "scope": "component",
       "stop_time": 1.0,
       "simflags": "-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0"
+    },
+    {
+      "model": "BobLib.Drivelines.Internal.RigidShaft",
+      "test": "BobLibTest.Drivelines.Internal.TestRigidShaft",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.02
+    },
+    {
+      "model": "BobLib.Drivelines.Internal.SampledAxleDynamics",
+      "test": "BobLibTest.Drivelines.Internal.TestSampledAxleDynamics",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.02
     }
   ],
   "initialization_baselines": [
