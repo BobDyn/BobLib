@@ -88,13 +88,17 @@ end TranslatedAxle;
     # Use the stock dense IDA Jacobian to isolate joint mechanics from the
     # OpenModelica 1.27 sparse finite-difference nominal-step defect.
     simflags = '-idaLS=dense' if dae else ''
+    # At kilometre-scale offsets a tighter IDA error target causes excessive
+    # steps with the numeric Jacobian. The fixture checks length (1e-8 m)
+    # and power (1e-6 W) independently at both offsets and in both modes.
+    tolerance = '1e-8' if dae else '1e-9'
     (tmp_path / 'run.mos').write_text(f'''loadModel(Modelica,{{"4.1.0"}});
 loadModel(VehicleInterfaces,{{"2.0.2"}});
 loadFile("{ROOT}/BobLib/package.mo");
 loadFile("{ROOT}/Tests/BobLibTest/package.mo");
 loadFile("TranslatedAxle.mo");
 setCommandLineOptions("{flags}");
-simulate(TranslatedAxle,stopTime=3,tolerance=1e-9,method="{solver}",simflags="{simflags}");
+simulate(TranslatedAxle,stopTime=3,tolerance={tolerance},method="{solver}",simflags="{simflags}");
 getErrorString();
 ''')
     result = subprocess.run(['omc', 'run.mos'], cwd=tmp_path, text=True,
