@@ -167,6 +167,9 @@ jobs:
           key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Export and drive the FMUs
+        # Cold builds of the generated vehicle C can exceed 15 minutes on hosted runners.
+        env:
+          MODELICA_FMU_TIMEOUT_S: "1500"
         run: make modelica-fmu
 
       - name: Check reusable FMU runtime corrections
