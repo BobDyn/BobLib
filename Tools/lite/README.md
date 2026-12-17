@@ -1,0 +1,68 @@
+# Compact vehicle tooling
+
+The mechanics under `BobLib.Chassis.Internal.Lite` assemble shared geometry and
+body inertia. They expose mechanical ports for the surrounding Modelica plant.
+They are internal components, not a replacement vehicle default.
+
+`Tools/build_lite.py` supports only the shipped `VehicleSim` architecture with
+front and rear bellcrank/stabilizer actuation. Its optional JSON recipe accepts
+schema_version=1, vehicle, pVehicle and pInitialization. Calibration stays in
+nested records. Unknown architecture fields, other vehicle names, executable
+expressions and nonfinite values fail explicitly. The generator fits the existing
+massless actuation model, checks components and five full-vehicle maneuvers, and
+benchmarks the generated artifact. This does not implement a general Modelica
+converter or qualify a compact generalized vehicle.
+
+The existing fitted-actuation code is retained in `models/`. Its coordinate range
+is [-0.14, 0.18] rad, with 64 quintic segments. Leaving that envelope raises an
+assertion. No extrapolated suspension geometry is qualified. The component
+reference contains frozen assembled Bellcrank3 and Stabar implementations from
+BobLib f35fa2f, before the closed-form replacement. These are isolated reference
+fixtures and do not restore old components to the production library.
+
+`Tools/export_compact_fmu.py` exports the experimental compact mechanical-port
+vehicle with driver inputs. It accepts direct, bellcrank or stabilizer actuation
+per axle, four existing differential choices, front outboard/inboard brakes and
+rear outboard/inboard/differential-input brakes. Rotor effects and rigid shafts
+are explicit switches. Enumeration is not validation of every combination.
+Unsupported names fail in the CLI. The wrapper uses a shared prototype initial
+pose. Per-calibration equilibrium initialization and broad configuration coverage
+remain incomplete, so this artifact is explicitly experimental.
+
+`Tools/export_fmu.py` continues to export the standard assembled vehicle and its
+separate driver. Shared calibration padding now has one implementation. Source
+fingerprints include native helper headers and the compact Modelica wrappers.
+The export manifest records wrapper hash, C optimization and CMake overrides.
+Read the actual FMU modelDescription.xml and parameter manifest for editability.
+Set eligible numeric calibration before initialization. Structural choices and
+array sizes require a new build. Do not infer arbitrary runtime tunability.
+
+## Reproduction
+
+Use Modelica 4.1.0, VehicleInterfaces 2.0.2, OpenModelica, Clang, CMake and the
+Python dependencies in `Tests/requirements-dev.txt`. Use new artifact directories.
+
+```sh
+omc msl_setup.mos
+python -m pytest Tests/test_build_lite.py Tests/test_fitted_actuation_prototype.py Tests/test_lite_geometry_cache.py Tests/test_lite_dynamics.py Tests/test_fmu_export.py
+python Tools/build_lite.py --output /path/to/new-conversion --repetitions 1
+python Tools/export_compact_fmu.py --output /path/to/new-fmu --jobs 2
+```
+
+Some OpenModelica installations place static SUNDIALS archives outside the
+exported CMake search path. Supply explicit overrides when needed, for example
+`--cmake-option=-DSUNDIALS_CVODE_LIBRARY=/path/to/libsundials_cvode.a` and
+`--cmake-option=-DSUNDIALS_NVECSERIAL_LIBRARY=/path/to/libsundials_nvecserial.a`.
+Paths are recorded in the artifact manifest, not embedded in repository source.
+
+Generated sources, binaries, FMUs and traces belong outside source PRs. Conversion
+failures retain a failed manifest and logs. Successful conversion is labeled
+validated_experimental and never real_time_qualified. Existing generated-code
+solver patches are not applied by these tools.
+
+The integration check `python Tests/check_compact_fmu.py artifact.fmu report.json`
+verifies embedded header hashes and binary dependencies, reads actual FMI
+variability, and interleaves two native CVODE instances with different driver
+masses. The check covers 0.2 s of commands at 120 Hz and is not a fidelity or
+latency qualification. `Tests/compare_lite_vehicle_ports.py /path/to/new-report`
+compares the port vehicle to the assembled vehicle using gbode/esdirk4.

@@ -975,6 +975,20 @@
       "mode": "simulate",
       "scope": "component",
       "stop_time": 0.02
+    },
+    {
+      "model": "BobLib.Chassis.Internal.Lite.Mechanism",
+      "test": "BobLibTest.Chassis.Internal.Lite.TestMechanism",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Internal.Lite.MechanicalPorts",
+      "test": "BobLibTest.Chassis.Internal.Lite.TestMechanicalPorts",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 1
     }
   ],
   "initialization_baselines": [

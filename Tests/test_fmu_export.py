@@ -335,3 +335,39 @@ def test_dependent_calibration_is_never_editable(tmp_path, name, causality):
         manifest = fmu.parameter_manifest(xml)
         assert name not in manifest['parameters']
         assert name in manifest['derived']
+
+
+def test_source_identity_tracks_native_mechanics(tmp_path):
+    include = tmp_path / 'BobLib/Resources/Include'
+    include.mkdir(parents=True)
+    header = include / 'BobLibLiteKinematics.h'
+    header.write_text('/* initial mechanics */')
+    before = fmu.source_fingerprint(tmp_path)
+    assert 'BobLib/Resources/Include/BobLibLiteKinematics.h' in before['files']
+    header.write_text('/* modified mechanics */')
+    assert fmu.source_fingerprint(tmp_path)['sha256'] != before['sha256']
+
+
+def test_native_headers_are_embedded_and_cmake_is_relocatable(tmp_path):
+    root = tmp_path / 'checkout'
+    include = root / 'BobLib/Resources/Include'
+    include.mkdir(parents=True)
+    (include / 'A.h').write_text('#include "B.h"\n')
+    (include / 'B.h').write_text('#define VALUE 17\n')
+    sources = tmp_path / 'fmu/sources'
+    sources.mkdir(parents=True)
+    cmake = sources / 'CMakeLists.txt'
+    cmake.write_text(f'target_include_directories(model PRIVATE "{include}")\n')
+    hashes = fmu.embed_native_headers(root, sources)
+    assert set(hashes) == {'boblib_include/A.h', 'boblib_include/B.h'}
+    assert (sources / 'boblib_include/A.h').read_bytes() == (include / 'A.h').read_bytes()
+    assert (sources / 'boblib_include/B.h').read_bytes() == (include / 'B.h').read_bytes()
+    assert str(root) not in cmake.read_text()
+    assert '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include' in cmake.read_text()
+    assert fmu.embed_native_headers(root, sources) == hashes
+
+
+@pytest.mark.parametrize('front,rear', [('unknown','stabar'), ('direct','unknown')])
+def test_invalid_suspension_architecture_is_explicit(front, rear):
+    with pytest.raises(ValueError, match='Unsupported suspension architecture'):
+        fmu.vehicle_model(front, rear)

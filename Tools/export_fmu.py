@@ -63,33 +63,41 @@ DERIVED_NAMES = {
 def source_fingerprint(root: Path) -> dict:
     """Identify dirty working-tree sources as well as committed revisions."""
     paths = sorted(p for p in (root / 'BobLib').rglob('*')
-                   if p.is_file() and (p.suffix == '.mo' or p.name == 'package.order'))
+                   if p.is_file() and (p.suffix in {'.mo', '.h', '.c', '.cpp'}
+                                      or p.name == 'package.order'))
     paths += sorted((root / 'Tools').glob('*.py'))
     paths += sorted((root / 'Tools').glob('*.json'))
+    paths += sorted(p for p in (root / 'Tools/lite').rglob('*')
+                    if p.is_file() and p.suffix in {'.mo', '.py', '.json'})
     hashes = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in paths}
     return {'sha256': hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(),
             'files': hashes}
 
 
-def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
-                  differential: str = DEFAULTS['differential'], front_brakes: str = DEFAULTS['front_brakes'],
-                  rear_brakes: str = DEFAULTS['rear_brakes']) -> tuple[str, str]:
-    for key, value in [('differentials', differential), ('front_brakes', front_brakes), ('rear_brakes', rear_brakes)]:
-        if value not in ARCHITECTURES[key]:
-            raise ValueError(f'Unsupported {key}: {value}')
-    fr, fr_model = AXLES[front]
-    rr, rr_model = AXLES[rear]
-    name = f'BobLibVehicle_{fr}_{rr}'
-    if rotor_effects:
-        name += '_RotorEffects'
-    if differential != 'ClutchLSD':
-        name += '_' + differential
-    if front_brakes != 'Outboard':
-        name += '_Front' + front_brakes
-    if rear_brakes != 'Outboard':
-        name += '_Rear' + rear_brakes
-    record = f'BobLib.Records.VehicleDefn.EVBatInvMotDiff_{fr}_{rr}Record'
+def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
+    """Keep BobLib's external C include closure inside the source FMU."""
+    include = root / 'BobLib/Resources/Include'
+    if not include.is_dir():
+        return {}
+    destination = sources / 'boblib_include'
+    destination.mkdir(exist_ok=True)
+    hashes = {}
+    for path in sorted(include.rglob('*')):
+        if path.is_file():
+            target = destination / path.relative_to(include)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+            hashes[str(target.relative_to(sources))] = hashlib.sha256(target.read_bytes()).hexdigest()
+    for name in ('CMakeLists.txt', 'CMakeLists.txt.in'):
+        path = sources / name
+        if path.is_file():
+            path.write_text(path.read_text().replace(str(include), '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include'))
+    return hashes
+
+
+def calibration_modifiers() -> str:
+    """Pad editable curves and aero maps to the shared binary capacities."""
     calibration = []
     axles = []
     for axle in ('frontAxle', 'rearAxle'):
@@ -112,7 +120,31 @@ def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
                     f'{AERO_CAPACITY}-size({table}, 2))), '
                     f'zeros({AERO_CAPACITY}-size({table}, 1), {AERO_CAPACITY}))')
     calibration.append('aero(' + ', '.join(aero) + ')')
-    calibration = ',\n      '.join(calibration)
+    return ',\n      '.join(calibration)
+
+
+def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
+                  differential: str = DEFAULTS['differential'], front_brakes: str = DEFAULTS['front_brakes'],
+                  rear_brakes: str = DEFAULTS['rear_brakes']) -> tuple[str, str]:
+    for key, value in [('differentials', differential), ('front_brakes', front_brakes), ('rear_brakes', rear_brakes)]:
+        if value not in ARCHITECTURES[key]:
+            raise ValueError(f'Unsupported {key}: {value}')
+    for axle in (front, rear):
+        if axle not in AXLES:
+            raise ValueError(f'Unsupported suspension architecture: {axle}')
+    fr, fr_model = AXLES[front]
+    rr, rr_model = AXLES[rear]
+    name = f'BobLibVehicle_{fr}_{rr}'
+    if rotor_effects:
+        name += '_RotorEffects'
+    if differential != 'ClutchLSD':
+        name += '_' + differential
+    if front_brakes != 'Outboard':
+        name += '_Front' + front_brakes
+    if rear_brakes != 'Outboard':
+        name += '_Rear' + rear_brakes
+    record = f'BobLib.Records.VehicleDefn.EVBatInvMotDiff_{fr}_{rr}Record'
+    calibration = calibration_modifiers()
     return name, f'''model {name}
   constant {record} defaultVehicle;
   extends BobLib.Experiments.Standards.VehicleFMI(
@@ -392,7 +424,10 @@ def build_driver(output: Path, jobs: int) -> Path:
 
 
 def build_source(name: str, source: str, output: Path, jobs: int,
-                 configuration: dict, *, controller: bool = False) -> Path:
+                 configuration: dict, *, controller: bool = False,
+                 cmake_options: tuple[str, ...] = (), optimization: str = "-Os") -> Path:
+    if optimization not in {"-Os", "-O2", "-O3"}:
+        raise ValueError("Unsupported C optimization level")
     started = time.perf_counter()
     source_identity = source_fingerprint(ROOT)
     phases = {}
@@ -432,6 +467,7 @@ getErrorString();
                 raise RuntimeError(f'OMC produced no FMU; see {destination / "translation.log"}')
             shutil.move(candidates[0], unpacked)
         sources = unpacked / 'sources'
+        native_headers = embed_native_headers(ROOT, sources)
         init = sources / f'{name}_init_fmu.c'
         init.write_text(split_initializer(init.read_text(), name))
         cvode = sources / 'simulation/solver/cvode_solver.c'
@@ -453,11 +489,14 @@ getErrorString();
             phases['calibration_inventory_seconds'] = validate_record_inventory(
                 name, model, work, manifest, destination)
         manifest.update({'model': name, **configuration,
+                         'native_headers': native_headers,
+                         'wrapper_sha256': hashlib.sha256(source.encode()).hexdigest(),
                          'source': source_identity,
                          'omc': subprocess.check_output(['omc', '--version'], text=True).strip(),
                          'host': platform.platform(), 'machine': platform.machine(),
                          'compiler_flags': FLAGS,
-                         'c_optimization': {'physics': '-Os', 'metadata': '-O0'},
+                         'cmake_options': list(cmake_options),
+                         'c_optimization': {'physics': optimization, 'metadata': '-O0'},
                          'table_capacities': {} if controller else {'curve_points': CURVE_CAPACITY,
                                               'aero_points_per_axis': AERO_CAPACITY},
                          'workarounds': ['split_metadata_initializer', 'cvode_event_roundoff_guard',
@@ -469,7 +508,8 @@ getErrorString();
         cmake = work / 'cmake'
         before = time.perf_counter()
         run(['cmake', '-S', str(sources), '-B', str(cmake),
-             '-DCMAKE_C_COMPILER=clang', '-DCMAKE_C_FLAGS_RELEASE=-Os -DNDEBUG'],
+             '-DCMAKE_C_COMPILER=clang', f'-DCMAKE_C_FLAGS_RELEASE={optimization} -DNDEBUG',
+             *cmake_options],
             work, destination / 'configure.log')
         phases['cmake_configure_seconds'] = time.perf_counter() - before
         before = time.perf_counter()
