@@ -108,3 +108,21 @@ The experimental export uses the flat-road EV with bellcranks and stabilizer bar
 `LITE_CONFIG=recipe.json` supplies a nested `pVehicle` record with Real parameters and complete numeric arrays. The direct path rejects unsupported initialization records, inactive fields and structural switches. The archive stores excluded fields and their reasons in `resources/boblib-build.json`. A change of architecture requires its own translation.
 
 Commands are accelerator and brake fractions and positive-left handwheel radians. The initial speed is in m/s. BobDIL supplies first derivatives so that commands ramp from the last sample to the current sample over each 120 Hz interval. A host without derivatives holds the supplied inputs during the step.
+
+## Docs check
+
+`Tools/docs_check.py` fails when a Markdown doc names a path, a link or a
+`make` target that does not exist. `make test-python` runs it through
+`Tests/test_docs_check.py`, so the required Python Checks job catches doc
+drift in the PR that causes it. Run it alone with:
+
+```bash
+python3 Tools/docs_check.py
+```
+
+It skips placeholders (`<name>`, `*`), paths that `.gitignore` covers, bare
+folder names and paths inside a submodule. If a doc names a missing path on
+purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
+comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
+target that no makefile here defines. BobSim and
+lhre run the same script. Keep the copies the same.
