@@ -102,3 +102,11 @@ roll and sideslip. Excursion limits cover motion between controller samples.
 The VehicleSim animation fixture initializes 2,641 finite values. The sum,
 absolute sum and maximum match the preceding vehicle. Vehicle correlation
 still depends on matching actuator dynamics to the test.
+
+### Steady-state target sequences
+
+The optional sequence runs at most 64 signed lateral acceleration targets in
+one VehicleSim process. Controller and plant states persist between points.
+Each accepted hold emits its index, target and physical time. Safety limits
+and settling timeouts end the sequence at the current point. The independent
+target remains the default. Results may depend on target order.
