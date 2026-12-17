@@ -118,12 +118,12 @@ equation
   frLeftDeltaVec = Frames.resolve1(frAxleDW.leftCP.R, {1, 0, 0});
   frKnC.leftToe = atan(frLeftDeltaVec[2]/frLeftDeltaVec[1]);
 
-  frLeftKingpinVec = frAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0 - frAxleDW.leftWishboneUprightLoop.lowerFrame_o.r_0;
+  frLeftKingpinVec = frAxleDW.leftUpperFrame.r_0 - frAxleDW.leftLowerFrame.r_0;
   frKnC.leftCaster = atan(-1*frLeftKingpinVec[1]/frLeftKingpinVec[3]);
   frKnC.leftKpi = atan(-1*frLeftKingpinVec[2]/frLeftKingpinVec[3]);
 
-  frLeftGroundParam = (frAxleDW.leftCP.r_0[3] - frAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0[3])/frLeftKingpinVec[3];
-  frLeftGroundPoint = frAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0 + frLeftGroundParam*frLeftKingpinVec;
+  frLeftGroundParam = (frAxleDW.leftCP.r_0[3] - frAxleDW.leftUpperFrame.r_0[3])/frLeftKingpinVec[3];
+  frLeftGroundPoint = frAxleDW.leftUpperFrame.r_0 + frLeftGroundParam*frLeftKingpinVec;
   frKnC.leftMechTrail = frLeftGroundPoint[1] - frAxleDW.leftCP.r_0[1];
   frKnC.leftMechScrub = frAxleDW.leftCP.r_0[2] - frLeftGroundPoint[2];
 
@@ -132,12 +132,12 @@ equation
   frRightDeltaVec = Frames.resolve1(frAxleDW.rightCP.R, {1, 0, 0});
   frKnC.rightToe = atan(frRightDeltaVec[2]/frRightDeltaVec[1]);
 
-  frRightKingpinVec = frAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0 - frAxleDW.rightWishboneUprightLoop.lowerFrame_o.r_0;
+  frRightKingpinVec = frAxleDW.rightUpperFrame.r_0 - frAxleDW.rightLowerFrame.r_0;
   frKnC.rightCaster = atan(-1*frRightKingpinVec[1]/frRightKingpinVec[3]);
   frKnC.rightKpi = atan(frRightKingpinVec[2]/frRightKingpinVec[3]);
 
-  frRightGroundParam = (frAxleDW.rightCP.r_0[3] - frAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0[3])/frRightKingpinVec[3];
-  frRightGroundPoint = frAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0 + frRightGroundParam*frRightKingpinVec;
+  frRightGroundParam = (frAxleDW.rightCP.r_0[3] - frAxleDW.rightUpperFrame.r_0[3])/frRightKingpinVec[3];
+  frRightGroundPoint = frAxleDW.rightUpperFrame.r_0 + frRightGroundParam*frRightKingpinVec;
   frKnC.rightMechTrail = frRightGroundPoint[1] - frAxleDW.rightCP.r_0[1];
   frKnC.rightMechScrub = frRightGroundPoint[2] - frAxleDW.rightCP.r_0[2];
 
@@ -159,12 +159,12 @@ equation
   rrLeftDeltaVec = Frames.resolve1(rrAxleDW.leftCP.R, {1, 0, 0});
   rrKnC.leftToe = atan(rrLeftDeltaVec[2]/rrLeftDeltaVec[1]);
 
-  rrLeftKingpinVec = rrAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0 - rrAxleDW.leftWishboneUprightLoop.lowerFrame_o.r_0;
+  rrLeftKingpinVec = rrAxleDW.leftUpperFrame.r_0 - rrAxleDW.leftLowerFrame.r_0;
   rrKnC.leftCaster = atan(-1*rrLeftKingpinVec[1]/rrLeftKingpinVec[3]);
   rrKnC.leftKpi = atan(-1*rrLeftKingpinVec[2]/rrLeftKingpinVec[3]);
 
-  rrLeftGroundParam = (rrAxleDW.leftCP.r_0[3] - rrAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0[3])/rrLeftKingpinVec[3];
-  rrLeftGroundPoint = rrAxleDW.leftWishboneUprightLoop.upperFrame_o.r_0 + rrLeftGroundParam*rrLeftKingpinVec;
+  rrLeftGroundParam = (rrAxleDW.leftCP.r_0[3] - rrAxleDW.leftUpperFrame.r_0[3])/rrLeftKingpinVec[3];
+  rrLeftGroundPoint = rrAxleDW.leftUpperFrame.r_0 + rrLeftGroundParam*rrLeftKingpinVec;
   rrKnC.leftMechTrail = rrLeftGroundPoint[1] - rrAxleDW.leftCP.r_0[1];
   rrKnC.leftMechScrub = rrAxleDW.leftCP.r_0[2] - rrLeftGroundPoint[2];
 
@@ -173,12 +173,12 @@ equation
   rrRightDeltaVec = Frames.resolve1(rrAxleDW.rightCP.R, {1, 0, 0});
   rrKnC.rightToe = atan(rrRightDeltaVec[2]/rrRightDeltaVec[1]);
 
-  rrRightKingpinVec = rrAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0 - rrAxleDW.rightWishboneUprightLoop.lowerFrame_o.r_0;
+  rrRightKingpinVec = rrAxleDW.rightUpperFrame.r_0 - rrAxleDW.rightLowerFrame.r_0;
   rrKnC.rightCaster = atan(-1*rrRightKingpinVec[1]/rrRightKingpinVec[3]);
   rrKnC.rightKpi = atan(rrRightKingpinVec[2]/rrRightKingpinVec[3]);
 
-  rrRightGroundParam = (rrAxleDW.rightCP.r_0[3] - rrAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0[3])/rrRightKingpinVec[3];
-  rrRightGroundPoint = rrAxleDW.rightWishboneUprightLoop.upperFrame_o.r_0 + rrRightGroundParam*rrRightKingpinVec;
+  rrRightGroundParam = (rrAxleDW.rightCP.r_0[3] - rrAxleDW.rightUpperFrame.r_0[3])/rrRightKingpinVec[3];
+  rrRightGroundPoint = rrAxleDW.rightUpperFrame.r_0 + rrRightGroundParam*rrRightKingpinVec;
   rrKnC.rightMechTrail = rrRightGroundPoint[1] - rrAxleDW.rightCP.r_0[1];
   rrKnC.rightMechScrub = rrRightGroundPoint[2] - rrAxleDW.rightCP.r_0[2];
 

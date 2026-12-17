@@ -130,10 +130,14 @@ future agents preserve the package boundaries.
   `DoubleWishbone.FrameModel` is constrained by `Body.FrameBase`; place
   compliance-only modifiers on the default compliant model selection, not on
   the shared frame instance, so rigid/custom frames remain substitutable.
-- The chassis inherits its three-component assembly from
+- The assembled MultiBody chassis inherits its three-component assembly from
   `Chassis.BaseClasses.PartialChassisAssembly`; do not reintroduce a nested complete
   chassis component. Keep front axle, sprung body, and rear axle visible in the
   adapter diagram, but protected as implementation details of the public adapter.
+- Standard EV chassis slots are constrained by `Chassis.Interfaces.DynamicBase`.
+  Alternative coordinate formulations implement that contract and may reuse
+  the shared assembly when retaining its physical components. Keep geometry, body projection and force laws
+  separate, with shared rigid-body calculations under `Utilities.Mechanics.Functions`.
 - Local subsystem buses use domain-owned typed connectors under `Interfaces`,
   extending the corresponding VehicleInterfaces bus. Axles use
   `Suspension.Interfaces.AxleBus`; `Chassis.BaseClasses.PartialChassis` maps axle
