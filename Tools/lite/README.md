@@ -33,6 +33,9 @@ remain incomplete, so this artifact is explicitly experimental.
 separate driver. Shared calibration padding now has one implementation. Source
 fingerprints include native helper headers and the compact Modelica wrappers.
 The export manifest records wrapper hash, C optimization and CMake overrides.
+The exporter copies `BobLib/Resources/Include` into the FMU sources and makes
+the CMake include path relative. The export fails if that folder is missing or
+if `CMakeLists.txt` still names an absolute BobLib include path after the edit.
 Read the actual FMU modelDescription.xml and parameter manifest for editability.
 Set eligible numeric calibration before initialization. Structural choices and
 array sizes require a new build. Do not infer arbitrary runtime tunability.

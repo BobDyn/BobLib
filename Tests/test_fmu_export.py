@@ -371,3 +371,59 @@ def test_native_headers_are_embedded_and_cmake_is_relocatable(tmp_path):
 def test_invalid_suspension_architecture_is_explicit(front, rear):
     with pytest.raises(ValueError, match='Unsupported suspension architecture'):
         fmu.vehicle_model(front, rear)
+
+
+def _source_fmu(tmp_path, cmake: str | None) -> tuple:
+    """Make a checkout with one native header and a source FMU CMake project."""
+    root = tmp_path / 'checkout'
+    include = root / 'BobLib/Resources/Include'
+    include.mkdir(parents=True)
+    (include / 'A.h').write_text('#define VALUE 17\n')
+    sources = tmp_path / 'fmu/sources'
+    sources.mkdir(parents=True)
+    if cmake is not None:
+        (sources / 'CMakeLists.txt').write_text(cmake.replace('@INCLUDE@', str(include)))
+    return root, include, sources
+
+
+# OMC 1.27.1 writes the IncludeDirectory as a quoted absolute path on its own line.
+OMC_CMAKE = ('target_include_directories(model PRIVATE ${FMI_INTERFACE_HEADER_FILES_DIRECTORY}\n'
+             '                                         sundials\n'
+             '                                         "@INCLUDE@")\n')
+
+
+def test_omc_include_path_is_rewritten(tmp_path):
+    root, _, sources = _source_fmu(tmp_path, OMC_CMAKE)
+    assert set(fmu.embed_native_headers(root, sources)) == {'boblib_include/A.h'}
+    cmake = (sources / 'CMakeLists.txt').read_text()
+    assert '"${CMAKE_CURRENT_SOURCE_DIR}/boblib_include")' in cmake
+    assert 'Resources/Include' not in cmake
+
+
+@pytest.mark.parametrize('spelling', ['symlinked root', 'backslash separators'])
+def test_unrewritten_include_path_fails_the_export(tmp_path, spelling):
+    root, include, sources = _source_fmu(tmp_path, None)
+    if spelling == 'symlinked root':
+        (tmp_path / 'link').symlink_to(root, target_is_directory=True)
+        reference = str(tmp_path / 'link/BobLib/Resources/Include')
+    else:
+        reference = str(include).replace('/', '\\')
+    (sources / 'CMakeLists.txt').write_text(OMC_CMAKE.replace('@INCLUDE@', reference))
+    with pytest.raises(RuntimeError, match='absolute BobLib include path') as error:
+        fmu.embed_native_headers(root, sources)
+    assert reference in str(error.value)
+    assert str(include) in str(error.value)
+
+
+def test_missing_native_header_directory_fails_the_export(tmp_path):
+    root, include, sources = _source_fmu(tmp_path, OMC_CMAKE)
+    (include / 'A.h').unlink()
+    include.rmdir()
+    with pytest.raises(FileNotFoundError, match='native header directory'):
+        fmu.embed_native_headers(root, sources)
+
+
+def test_missing_cmake_project_fails_the_export(tmp_path):
+    root, _, sources = _source_fmu(tmp_path, None)
+    with pytest.raises(FileNotFoundError, match='CMakeLists.txt'):
+        fmu.embed_native_headers(root, sources)
