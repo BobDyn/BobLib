@@ -204,7 +204,7 @@ supported. Check connection types and equation balance with the compiler.
 Run make ci and inspect failures and skips. Initialization baselines were migrated
 with their fixtures; do not regenerate snapshots to silence mismatches. Static
 route checks do not replace OMEdit review of inherited and conditional views.
-See RELEASE_READINESS.md for current draft scope and remaining validation.
+See [release-readiness.md](release-readiness.md) for current draft scope and remaining validation.
 
 ## Maneuver exit status
 
@@ -243,6 +243,6 @@ records solver settings with its results.
 
 Tool-owned `PortVehicle`, `PortActuation` and `RealTimeActuation` models move into
 the chassis and suspension packages. Use the parallel Standards entry points and
-shared exporter selector documented in [the vehicle catalog](development/vehicle-catalog.md).
+shared exporter selector documented in [the vehicle catalog](../development/vehicle-catalog.md).
 Existing `VehicleSim`, `VehicleFMI` and assembled export defaults remain available.
 Compact export artifact names now use the shared `BobLibVehicle_..._Compact` form.
