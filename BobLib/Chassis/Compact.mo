@@ -23,6 +23,7 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
   output SI.Length rearRightSpringLength "Rear-right spring length";
   parameter Boolean flatRoadFastPath = true "Horizontal road specialization" annotation(choices(checkBox = true));
   parameter Boolean useRuntimeDamperTable = false "Runtime table files are unsupported by fitted actuation" annotation(choices(checkBox = true));
+  parameter Boolean useCornerDamperTables = false "Independent runtime tables require the assembled shock model" annotation(choices(checkBox = true));
   parameter String runtimeDamperTableFile = "damper_tables.txt" "Reserved table path, rejected when runtime loading is enabled";
   parameter Boolean fixInitialSuspensionAngles = true "Compact coordinates require specified starting angles" annotation(choices(checkBox = true));
   parameter Real initialFrontLeftLowerArmAngle = 0 "Initial front-left lower arm angle in radians";
@@ -191,7 +192,9 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
 initial equation
   pVehicleMass = BobLib.Utilities.Mechanics.Functions.combineSymmetricAxleMassRecords(
     pChassis.frame.mass, {pChassis.frontAxle.masses, pChassis.rearAxle.masses});
-  assert(not useRuntimeDamperTable, "Compact fitted actuation requires record damper tables");
+  assert(
+    not useRuntimeDamperTable and not useCornerDamperTables,
+    "Compact fitted actuation requires record damper tables");
   assert(fixInitialSuspensionAngles, "Compact coordinates require specified initial suspension angles");
   tire1.wheelModel.hubAxis.w = initialLongitudinalVelocity/tireCalibration1.wheel.geometry.R0;
   tire2.wheelModel.hubAxis.w = initialLongitudinalVelocity/tireCalibration2.wheel.geometry.R0;

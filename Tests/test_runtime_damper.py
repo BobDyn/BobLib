@@ -178,14 +178,18 @@ end RuntimeVehicle;
                         variable_filter='time|chassis.damper.*')
     digest = hashlib.sha256(executable.read_bytes()).hexdigest()
     table_path = tmp_path / 'vehicle-dampers.txt'
-    for run, rates in enumerate(((1000, 3000), (2000, 6000))):
+    for run, rates in enumerate(((1000, 3000), (2000, 6000), (1000, 2000, 3000, 4000))):
+        corners = len(rates) == 4
+        names = ('frontLeft', 'frontRight', 'rearLeft', 'rearRight') if corners else ('front', 'rear')
         table_path.write_text('#1\n' + ''.join(
             f'double {name}(3,2)\n-.25 {-rate*.25}\n0 0\n.25 {rate*.25}\n'
-            for name, rate in zip(('front', 'rear'), rates, strict=True)))
+            for name, rate in zip(names, rates, strict=True)))
         rows = _run(executable, tmp_path / f'vehicle{run}.csv', {
             'useRuntimeDamperTables': 'true', 'damperTableFile': table_path,
+            'useCornerDamperTables': str(corners).lower(),
         })
-        for corner, rate in enumerate((rates[0], rates[0], rates[1], rates[1]), 1):
+        expected = rates if corners else (rates[0], rates[0], rates[1], rates[1])
+        for corner, rate in enumerate(expected, 1):
             velocity = f'chassis.damperCompressionVelocity[{corner}]'
             force = f'chassis.damperForce[{corner}]'
             assert any(abs(row[velocity]) > 1e-6 for row in rows)

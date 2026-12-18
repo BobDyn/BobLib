@@ -19,6 +19,8 @@ model ShockLinkage
     "Number of active curve points" annotation(Evaluate = false, Dialog(group = "Damper Params"));
   parameter Real damperTable[:, 2] "Table of damper force vs relative velocity" annotation(
     Dialog(group = "Damper Params"));
+  inner parameter String shockRuntimeDamperTableName = "NoName"
+    "Runtime table selected by the axle's default damper law";
 
   // Advanced parameters
   parameter Boolean fixedRotationAtFrame_a = false "Fix the joint orientation at frame_a when the linkage requires a rotational reference" annotation(choices(checkBox = true), Dialog(tab = "Advanced"));
