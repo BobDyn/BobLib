@@ -41,10 +41,12 @@ partial model PartialVehicleFMI
 
   output SI.Velocity vehicleSpeed;
 
-  replaceable BobLib.Controllers.VCU vcu(pVCU = pVehicle.controller) annotation(
+  replaceable BobLib.Controllers.VCU vcu annotation(
     choicesAllMatching = true,
     Dialog(group = "Controller Models"),
-    Placement(transformation(origin = {130, 50}, extent = {{-10, -10}, {10, 10}}))) constrainedby BobLib.Controllers.Interfaces.Base "Vehicle control unit";
+    Placement(transformation(origin = {130, 50}, extent = {{-10, -10}, {10, 10}}))) constrainedby BobLib.Controllers.Interfaces.Base(
+      pVCU = pVehicle.controller,
+      activeDriveRatio = pVehicle.controller.finalDriveRatio*transmission.ratioMultiplier) "Vehicle control unit";
 
 protected
 

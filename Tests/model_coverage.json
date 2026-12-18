@@ -184,6 +184,20 @@
       "stop_time": 3.0
     },
     {
+      "model": "BobLib.Chassis.Suspension.Components.TabularBearingSpring",
+      "test": "BobLibTest.Chassis.Suspension.Components.TestTabularBearingSpring",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.TabularBearingTorsion",
+      "test": "BobLibTest.Chassis.Suspension.Components.TestTabularBearingTorsion",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
       "model": "BobLib.Chassis.Suspension.Components.TabularDamper",
       "test": "BobLibTest.Chassis.Suspension.Components.TestTabularDamper",
       "mode": "simulate",
@@ -844,6 +858,27 @@
     {
       "model": "BobLib.Transmissions.Internal.FixedRatioGear",
       "test": "BobLibTest.Transmissions.Internal.TestFixedRatioGear",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Transmissions.Internal.SpeedGearScheduler",
+      "test": "BobLibTest.Transmissions.Internal.TestSpeedGearScheduler",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Transmissions.Internal.VariableRatioGear",
+      "test": "BobLibTest.Transmissions.Internal.TestVariableRatioGear",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Transmissions.SpeedScheduledTransmission",
+      "test": "BobLibTest.Transmissions.TestSpeedScheduledTransmission",
       "mode": "simulate",
       "scope": "component",
       "stop_time": 0.1

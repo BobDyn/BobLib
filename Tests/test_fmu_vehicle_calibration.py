@@ -32,6 +32,12 @@ def test_default_vehicle_calibration(tmp_path):
             'pVehicle.chassis.frontAxle.actuation.springTable[1,2]',
             'pVehicle.chassis.rearAxle.actuation.springTable[1,2]'} <= manifest['parameters'].keys()
     assert FRAME_MASS in manifest['derived']
+    assert exporter.DEFAULT_BEARING_LOADS.issubset(manifest['derived'])
+    for axle in ('frontAxle', 'rearAxle'):
+        for law in ('translation', 'rotation'):
+            prefix = f'pVehicle.chassis.{axle}.tire.wheel.compliance.{law}'
+            for index in range(1, 4):
+                assert f'{prefix}Stiffness[{index}]' in manifest['parameters']
 
     def run(start_values):
         result = fmpy.simulate_fmu(str(artifact), stop_time=.5, output_interval=.25,

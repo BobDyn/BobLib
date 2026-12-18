@@ -28,8 +28,10 @@ model DoubleWishbone
     "Chassis calibration: frame, front axle and rear axle" annotation(Dialog(group = "Calibration"));
   parameter Boolean useRuntimeDamperTable = false "Read front and rear curves for the default tabular damper laws at simulation start"
     annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters"));
-  parameter String runtimeDamperTableFile = "damper_tables.txt" "File containing named front and rear force-velocity tables"
+  parameter String runtimeDamperTableFile = "damper_tables.txt" "File containing named axle or corner force-velocity tables"
     annotation(Evaluate = false, Dialog(group = "Damper Parameters", enable = useRuntimeDamperTable));
+  parameter Boolean useCornerDamperTables = false "Select a separate force-velocity table for each corner"
+    annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters", enable = useRuntimeDamperTable));
   output SI.Velocity damperCompressionVelocity[4]
     "Compression-positive shaft speed ordered front-left, front-right, rear-left, rear-right";
   output SI.Force damperForce[4]
@@ -171,7 +173,8 @@ model DoubleWishbone
     redeclare replaceable FrAxleModel frAxleDW(pAxle = pChassis.frontAxle,
 useRuntimeDamperTable = useRuntimeDamperTable,
 runtimeDamperTableFile = runtimeDamperTableFile,
-runtimeDamperTableName = "front",
+runtimeDamperTableName = if useCornerDamperTables then "frontLeft" else "front",
+runtimeRightDamperTableName = if useCornerDamperTables then "frontRight" else "front",
 fixInitialLeftLowerArmAngle = fixInitialSuspensionAngles,
 fixInitialRightLowerArmAngle = fixInitialSuspensionAngles,
 fixInitialLowerArmAngularVelocities = fixInitialSuspensionAngles,
@@ -180,7 +183,8 @@ initialRightLowerArmAngle = initialFrontRightLowerArmAngle),
     redeclare replaceable RrAxleModel rrAxleDW(pAxle = pChassis.rearAxle,
 useRuntimeDamperTable = useRuntimeDamperTable,
 runtimeDamperTableFile = runtimeDamperTableFile,
-runtimeDamperTableName = "rear",
+runtimeDamperTableName = if useCornerDamperTables then "rearLeft" else "rear",
+runtimeRightDamperTableName = if useCornerDamperTables then "rearRight" else "rear",
 steerable = false,
 fixInitialLeftLowerArmAngle = fixInitialSuspensionAngles,
 fixInitialRightLowerArmAngle = fixInitialSuspensionAngles,

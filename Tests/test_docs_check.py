@@ -303,4 +303,3 @@ class DocsCheckTest(unittest.TestCase):
     def test_fenced_block_paths_are_not_checked(self):
         # Fences hold commands and output. Only make targets are checked there.
         self.assertEqual(self.problems("```\ncat gone/file.py\n```"), [])
-
