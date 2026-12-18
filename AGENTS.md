@@ -174,6 +174,10 @@ future agents preserve the package boundaries.
   aggregate domain-owned records such as `pBattery`, `pVCU`, `pInverter`,
   `pMotor`, and `pDriveline`; avoid reintroducing a monolithic powertrain
   record as a second access path.
+- Parallel vehicle formulations implement `Chassis.Interfaces.DynamicBase` and
+  reuse the standard maneuver and commanded-driver boundaries. Keep reusable
+  physical components in their owning BobLib domain. Export tools select library
+  classes and package artifacts, rather than embedding Modelica component equations.
 - Experiment implementations live in `Experiments.Standards.BaseClasses`.
   Share plant declarations and wiring in `PartialVehicle`; keep maneuver policy
   and FMI commands in their wrappers. Do not restore a production model for
