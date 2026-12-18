@@ -119,9 +119,11 @@ def run_case(row: dict, output: Path, timeout: float, root: Path = ROOT) -> dict
         if row['mode'] == 'check':
             lines += [f'checkModel({row["test"]});']
         else:
+            simflags = "-lv=LOG_STATS " + row.get("simflags", "")
             lines += [f'(fixtureStart, fixtureStop, fixtureTolerance, fixtureIntervals, fixtureInterval) := getSimulationOptions({row["test"]});']
             lines += [f'simulate({row["test"]}, stopTime={row["stop_time"]}, numberOfIntervals=100, '
-                      'tolerance=fixtureTolerance, method="dassl", fileNamePrefix="fixture", simflags="-lv=LOG_STATS");']
+                      'tolerance=fixtureTolerance, method="dassl", fileNamePrefix="fixture", '
+                      f'simflags={json.dumps(simflags.strip())});']
         lines += ['getErrorString();']
         script = destination / 'run.mos'
         script.write_text('\n'.join(lines)+'\n')
@@ -178,6 +180,8 @@ def main() -> int:
     for directory in ('BobLib', 'Tests/BobLibTest'):
         for path in sorted((ROOT / directory).rglob('*.mo')):
             source_hash.update(str(path.relative_to(ROOT)).encode()+b'\0'+path.read_bytes())
+    for path in sorted((ROOT / 'BobLib/Resources/Include').rglob('*.h')):
+        source_hash.update(str(path.relative_to(ROOT)).encode()+b'\0'+path.read_bytes())
     metadata = {'omc': subprocess.check_output(['omc', '--version'], text=True).strip(),
                 'platform': platform.platform(), 'source_sha256': source_hash.hexdigest(),
                 'cflags': '-Os', 'options': OMC_COMMAND_LINE_OPTIONS,
