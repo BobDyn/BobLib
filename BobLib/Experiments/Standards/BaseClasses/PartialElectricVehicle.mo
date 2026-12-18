@@ -40,7 +40,7 @@ partial model PartialElectricVehicle "FSAE EV plant, calibration, brake topology
     pChassis = pVehicle.chassis) annotation(
     choicesAllMatching = true,
     Dialog(tab = "Subsystems", group = "Plant Models"),
-    Placement(transformation(origin = {90, -50}, extent = {{-32, -20}, {32, 20}}))) constrainedby BobLib.Chassis.BaseClasses.PartialChassis(
+    Placement(transformation(origin = {90, -50}, extent = {{-32, -20}, {32, 20}}))) constrainedby BobLib.Chassis.Interfaces.DynamicBase(
     final includeRotorEffects = includeRotorEffects,
     final usingMultiBodyDriveline = true,
     headless = headless,

@@ -81,3 +81,68 @@ combined mass, all CG coordinates and all inertia entries. To compare a reused
 full-vehicle artifact with separately translated calibration families, set
 `BOBLIB_CALIBRATION_FMU` and `BOBLIB_CALIBRATION_NATIVE` and run
 `Tests/test_calibration_rebuild.py`.
+
+## Parallel vehicle mechanics
+
+Both `build_native.py` and `export_fmu.py` accept `--implementation assembled|independent|compact`.
+They use the same library vehicle boundary and keep assembled mechanics as the default.
+See the [vehicle catalog](../development/vehicle-catalog.md) for reusable components,
+parallel maneuver entry points and experimental limits.
+
+## Compiled DAE interface
+
+`python Tools/export_dae_system.py --help` lists options for compiling residual equations from a local Modelica model with OpenModelica. The package contains a Linux shared library, metadata and an interface for evaluating residuals and Jacobians. Builds depend on the compiler and runtime on the target machine. `python -m pytest Tests/test_dae_system.py` checks both algebraic branches of a small model and an implicit step.
+
+## Driver-controlled Lite FMU
+
+The Linux x86-64 build uses OpenModelica, the C toolchain, Clang, the OpenModelica solver libraries and the test environment in `Tests/requirements-dev.txt`. The tested local compiler was OpenModelica 1.27.0. Generated equation checks stop the build if the compiler layout differs.
+
+```sh
+make build-lite LITE_DIRECT_FMU=1 LITE_LOW_SPEED=1 LITE_OUTPUT_DIR=build/driving
+```
+
+The result is `build/driving/LiteDirect.fmu`. A sibling directory ending in `.native` keeps the translation, generated kernels and a two-second launch check. Each run uses new output paths. Omitting `LITE_LOW_SPEED` retains the reference slip transient. Without `LITE_DIRECT_FMU`, the existing fitted actuation workflow remains the default.
+
+The experimental export uses the flat-road EV with bellcranks and stabilizer bars on both axles, outboard brakes, scalar rotor inertias and a clutch LSD. The source in `development/prototypes/PortVehicle.mo` fixes the translation layout used by the code generator. The FMU holds 49 states. A successful build verifies the layout and a launch on the build host. Accuracy and deadline margins depend on the vehicle, maneuver and machine.
+
+`LITE_CONFIG=recipe.json` supplies a nested `pVehicle` record with Real parameters and complete numeric arrays. The direct path rejects unsupported initialization records, inactive fields and structural switches. The archive stores excluded fields and their reasons in `resources/boblib-build.json`. A change of architecture requires its own translation.
+
+Commands are accelerator and brake fractions and positive-left handwheel radians. The initial speed is in m/s. BobDIL supplies first derivatives so that commands ramp from the last sample to the current sample over each 120 Hz interval. A host without derivatives holds the supplied inputs during the step.
+
+## Driving validation
+
+These commands use a fresh driver export from the preceding example. The reference builder recompiles the frozen Modelica sources before projection. The first comparison checks the solver against those continuous equations. The second builds the assembled multibody vehicle independently and checks the same inputs. Both comparisons use the default calibration. The tire switch in the second command must match the export.
+
+```sh
+python Tests/build_lite_references.py build/driving.native/model build/continuous
+python Tests/check_lite_fmi_accuracy.py build/driving/LiteDirect.fmu build/driving/accuracy --references build/continuous --rate 120
+python Tests/check_lite_fmi_mbd.py build/assembled build/driving --low-speed-relaxation
+```
+
+The four cases cover launch, braking, steering and combined launch and steering. The MBD comparison also checks parameter names, types and initial values. The separate parameter tests measure activity. Matching declarations alone establish only the record contract.
+
+The Linux checks below use the native BobDIL plugin in `../BobDIL/build/native`. The `BOBDIL_PLUGIN` environment variable can select another build. Timing results include host scheduling effects. The spin and relaunch check targets the shorter low-speed relaxation option.
+
+```sh
+python Tests/check_lite_bobdil_fmu.py build/driving/LiteDirect.fmu build/paced --linear --worker-cpu
+python Tests/check_lite_step_recovery.py build/driving/LiteDirect.fmu
+python Tests/check_lite_spin_stop.py build/driving/LiteDirect.fmu --paced
+```
+
+## Docs check
+
+`Tools/docs_check.py` fails when a Markdown doc names a path, a link or a
+`make` target that does not exist. `make test-python` runs it through
+`Tests/test_docs_check.py`, so the required Python Checks job catches doc
+drift in the PR that causes it. Run it alone with:
+
+```bash
+python3 Tools/docs_check.py
+```
+
+It skips placeholders (`<name>`, `*`), paths that `.gitignore` covers, bare
+folder names and paths inside a submodule. If a doc names a missing path on
+purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
+comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
+target that no makefile here defines. BobSim and
+lhre run the same script. Keep the copies the same.

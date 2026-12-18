@@ -129,6 +129,9 @@ def test_workflow_distributes_one_plan_and_filters_every_pytest_job():
     assert 'git merge-base "$BASE" "$HEAD"' in text
     assert "--plan impact-plan.json" in text
     assert text.count("BOBLIB_IMPACT_PLAN: ${{ github.workspace }}/impact-plan.json") == 3
-    assert text.count("uses: actions/download-artifact@v4") == 3
+    assert text.count("uses: actions/download-artifact@v8") == 3
     assert 'EXTRA_TESTS="$EXTRA_TESTS"' in text
-    assert "make modelica-translation" in text
+    assert "make modelica-smoke" in text
+    assert "needs: [python, changes, modelica-components]" in text
+    assert 'for result in "$CHANGES_RESULT" "$PYTHON_RESULT" "$SHARDS_RESULT"' in text
+    assert "fromJSON(needs.changes.outputs.shards)" in text

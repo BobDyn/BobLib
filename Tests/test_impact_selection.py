@@ -80,9 +80,10 @@ def test_real_pytest_filter_precedes_shards_and_empty_selection_succeeds(tmp_pat
     tests = tmp_path / "Tests"
     tests.mkdir()
     source = Path(__file__).parent
-    for name in ("conftest.py", "impact_selection.py", "ci_changes.py", "modelica_impact.py"):
+    for name in ("conftest.py", "shard_plan.py", "impact_selection.py", "ci_changes.py", "modelica_impact.py"):
         shutil.copy2(source / name, tests / name)
     (tests / "test_cases.py").write_text('''import pytest
+BOBLIB_SHARD_BY_TEST = True
 @pytest.mark.modelica_models("BobLibTest.TestA")
 @pytest.mark.parametrize("number", range(4))
 def test_affected(number):
@@ -116,6 +117,13 @@ def test_unaffected():
         cwd=tmp_path, env=env, text=True, capture_output=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    empty = tests / "test_empty.py"
+    empty.write_text("")
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", str(empty), "--boblib-impact-plan", str(path)],
+        cwd=tmp_path, env=env, text=True, capture_output=True,
+    )
+    assert result.returncode == pytest.ExitCode.NO_TESTS_COLLECTED
     # A selected test failure must retain pytest's failure exit code.
     cases_file = tests / "test_cases.py"
     cases_file.write_text(cases_file.read_text().replace("assert number >= 0", "assert False"))
@@ -130,3 +138,24 @@ def test_unaffected():
                             cwd=tmp_path, env=env, text=True, capture_output=True)
     assert result.returncode != 0
     assert "sources changed" in result.stderr
+
+
+def test_module_markers_cover_inline_model_references():
+    """A new fixture reference must also enter the dependency contract."""
+    import ast
+    import re
+
+    for path in Path(__file__).parent.glob("test_*.py"):
+        text = path.read_text()
+        tree = ast.parse(text)
+        for statement in tree.body:
+            if not isinstance(statement, ast.Assign) or not any(
+                isinstance(target, ast.Name) and target.id == "pytestmark" for target in statement.targets
+            ):
+                continue
+            markers = [node for node in ast.walk(statement.value) if isinstance(node, ast.Call)
+                       and isinstance(node.func, ast.Attribute) and node.func.attr == "modelica_models"]
+            if markers:
+                declared = {ast.literal_eval(arg) for marker in markers for arg in marker.args}
+                references = set(re.findall(r"\bBobLib(?:Test)?(?:\.[A-Za-z_]\w*)+", text))
+                assert references <= declared, (path, references - declared)

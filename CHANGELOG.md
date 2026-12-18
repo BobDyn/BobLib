@@ -33,6 +33,36 @@ change to user models.
   from accepted steady state; callers must inspect it rather than treating a
   zero process exit code as convergence. Invalid calibration still asserts.
 
+### Fixed
+
+- Inverter power tapers continuously within `voltageDeratingBand` of each DC
+  voltage cutoff. The default band is 1 V. This resolves inconsistent operating
+  points with resistive sources near the cutoff and changes power availability
+  inside that band. Fixed-table efficiency interpolation exposes its derivative
+  while preserving the table values and endpoint extrapolation.
+- The maneuver load limiter uses latched stop-event values for its smooth
+  steering-rate ramp, keeping load feedback outside the discrete event solve.
+- A failed solve of a bellcrank pushrod loop or a stabilizer-bar drop-link loop
+  can no longer move the linkage to its second assembly (#91). These loops are
+  now solved in closed form, like the wishbone loop, on the branch chosen at
+  initialization. The bellcranks now contain their push/pullrods and the
+  stabilizer bar contains its drop links. Results on the original branch are
+  unchanged to 1e-12.
+- Frame mass, CG, inertia and reference points, the aero mount offset and
+  static toe and camber now take effect when overridden at run time. OMC used
+  to fold them into the compiled model, so an override was accepted and did
+  nothing. Default results are unchanged. Suspension hardpoints still need a
+  rebuild.
+
+### Performance
+
+- FMUs from `Tests/modelica_fmu_export.py` solve faster. Torn linear systems
+  of two or more unknowns reuse their last LU factors with refinement, and
+  CVODE keeps its Jacobian for up to 500 steps instead of 51. Results change
+  only within the solver's error. In lhre's Orion FMU, a 20 ms step takes
+  43.3 ms of CPU on x86 instead of 140.9 ms. `Tools/export_fmu.py` does not
+  get these edits.
+
 ## 0.2.0 - 2026-08-09
 
 Minor release focused on physically consistent vehicle initialization, correct

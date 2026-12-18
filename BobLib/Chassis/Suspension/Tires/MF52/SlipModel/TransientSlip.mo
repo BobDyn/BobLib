@@ -6,6 +6,10 @@ model TransientSlip
 
   parameter BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.Tire.MF52.RelaxationRecord pSlip "Tire relaxation and low-speed slip calibration" annotation(Dialog(group = "Calibration"));
 
+  parameter Boolean useLowSpeedRelaxation = false
+    "Shorten the transient tire response near standstill for driving simulation"
+    annotation(Evaluate = true, choices(checkBox = true));
+
   extends BaseSlipModel;
 
   SI.Length u(nominal = 0.1)
@@ -21,45 +25,22 @@ model TransientSlip
     "PAC2002 lateral relaxation length";
 
 protected
+  constant SI.Velocity transitionSpeed = 2 "Contact speed above which the original relaxation law applies";
+  constant Real maximumRateRatio = 81 "Ratio of accelerated to nominal relaxation rates at rest";
+  Real rateRatio "Transient rate relative to the calibrated relaxation rate";
   SI.Velocity Vsx;
   SI.Velocity Vsy;
   SI.Velocity Vx_abs_eff;
-  SI.Force Fz_eff;
-  SI.Force Fz0;
-  SI.Force Fz0_scaled;
 
   Real kappa_raw;
   Modelica.Units.SI.Angle alpha_raw;
-  Real dfz;
-  Real camber_factor;
 
 initial equation
   u = -sigma_kappa * (Vx - R0*omega) / Vx_abs_eff;
   v = sigma_alpha * (-Vy) / Vx_abs_eff;
 
 equation
-  assert(
-    pSlip.V_min > 0 and pSlip.sigma_kappa_default > 0 and pSlip.sigma_alpha_default > 0 and pSlip.FNOMIN > 0 and pSlip.LFZO > 0 and pSlip.UNLOADED_RADIUS > 0,
-    "TransientSlip: speed regularization, relaxation lengths, nominal load, load scale and radius must be positive");
-  Fz_eff = noEvent(max(Fz, 1e-3));
-  Fz0 = noEvent(max(pSlip.FNOMIN, 1e-3));
-  Fz0_scaled = noEvent(max(pSlip.FNOMIN*pSlip.LFZO, 1e-3));
-  dfz = (Fz_eff - Fz0_scaled) / Fz0_scaled;
-  camber_factor = 1 - pSlip.PKY3*abs(gamma);
-
-  sigma_kappa =
-
-    if pSlip.PTX1 > 0 then
-      noEvent(max(1e-4, Fz_eff * (pSlip.PTX1 + pSlip.PTX2*dfz) * exp(-pSlip.PTX3*dfz) * (pSlip.UNLOADED_RADIUS/Fz0) * pSlip.LSGKP))
-    else
-      pSlip.sigma_kappa_default;
-
-  sigma_alpha =
-
-    if pSlip.PTY1 > 0 and pSlip.PTY2 > 0 then
-      noEvent(max(1e-4, pSlip.PTY1 * sin(2*atan(Fz_eff/(pSlip.PTY2*Fz0*pSlip.LFZO))) * camber_factor * pSlip.UNLOADED_RADIUS * pSlip.LFZO * pSlip.LSGAL))
-    else
-      pSlip.sigma_alpha_default;
+  (sigma_kappa, sigma_alpha) = relaxationLengths(pSlip, Fz, gamma);
 
   // Slip velocities
   Vsx = Vx - R0 * omega;
@@ -68,9 +49,12 @@ equation
   // Smooth regularized speed
   Vx_abs_eff = sqrt(Vx^2 + pSlip.V_min^2);
 
-  // Transient dynamics (MF5.2 consistent)
-  der(u) = -Vsx - (Vx_abs_eff / sigma_kappa) * u;
-  der(v) = Vsy - (Vx_abs_eff / sigma_alpha) * v;
+  // Both components of contact velocity matter when sliding sideways.
+  // Scaling the entire balance preserves the steady solution and initial conditions.
+  rateRatio = if useLowSpeedRelaxation then 1 + (maximumRateRatio - 1)*
+    noEvent(max(0, 1 - (Vx^2 + Vy^2)/transitionSpeed^2))^2 else 1;
+  der(u) = rateRatio * (-Vsx - (Vx_abs_eff / sigma_kappa) * u);
+  der(v) = rateRatio * (Vsy - (Vx_abs_eff / sigma_alpha) * v);
 
   // Output slips
   kappa_raw = u / sigma_kappa;
@@ -87,5 +71,11 @@ Model <code>TransientSlip</code> computes tire slip with relaxation dynamics.
 <p>
 It introduces transient longitudinal and lateral slip states so users can study tire relaxation behavior at the cost of additional dynamics.
 </p>
+<p>The optional driving approximation shortens the response of both deformation states
+below 2 m/s of planar contact speed. The gain and its slope return continuously to
+the nominal law at the transition. With 0.5 m relaxation lengths and a 0.5 m/s
+regularization speed, the time constant at rest changes from 1 s to about 12 ms.
+This changes transient forces during launch, creep and stopping. The rate ratio
+is an engineering choice for the driving simulator and has no measured tire data fit.</p>
 </html>"));
 end TransientSlip;

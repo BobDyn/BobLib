@@ -43,11 +43,18 @@ record InverterDCRecord
     eta_reg,
     max(eta_min, eta_reg - 0.005)}
     "Regen efficiency vs normalized output power";
+  parameter SI.Voltage voltageDeratingBand = 1
+    "Voltage interval inside each bus limit over which available conversion power rises from zero to its full limit";
   annotation(
     Documentation(info = "<html>
 <p>
 Record <code>InverterDCRecord</code> contains the vehicle-level parameters
 passed to <code>PowerElectronics.InverterDC</code>.
+</p>
+<p>
+Available motoring and regenerative power taper linearly inside their respective
+voltage limits over <code>voltageDeratingBand</code>. This continuous limit lets
+a resistive DC source reach a consistent operating point near the cutoff.
 </p>
 <p>
 Current, power, voltage, and efficiency-map calibration is passed as this complete

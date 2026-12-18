@@ -191,8 +191,9 @@ equation
   minTireNormalLoad = noEvent(min(min(normalLoad_1BusTap, normalLoad_2BusTap), min(normalLoad_3BusTap, normalLoad_4BusTap)));
   rampEnding = rampEndingState;
 
-  tireNormalLoadStopXi = if rampEndingState then
-    noEvent(min(1, max(0, (time - rampEndTime)/max(handwheelRampStopDuration, 1e-6))))
+  // Read the latched event values to keep load feedback outside the discrete solve.
+  tireNormalLoadStopXi = if pre(rampEndingState) then
+    noEvent(min(1, max(0, (time - pre(rampEndTime))/max(handwheelRampStopDuration, 1e-6))))
       else 0;
   tireNormalLoadRateXi =
     noEvent(min(1, max(0, tireNormalLoadStopXi)));
