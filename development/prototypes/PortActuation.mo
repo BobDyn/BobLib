@@ -88,7 +88,6 @@ package PortActuation "Experimental Modelica condensation of massless suspension
         Modelica.Math.Vectors.length(pGeometry.upper_o-pGeometry.lower_o));
       rod := upperPivot+rotate(upperAxis, upperAngle, pActuation.rodMount-upperPivot);
     end if;
-
     if kind==1 then
       y[1] := Modelica.Math.Vectors.length(rod-pActuation.shockMount);
       y[2] := 0;
@@ -226,7 +225,6 @@ package PortActuation "Experimental Modelica condensation of massless suspension
   end PartialActuation;
 
   model Direct
-
     extends PartialActuation(redeclare record AxleRecord = BobLib.Records.VehicleRecord.Chassis.Suspension.DoubleWishboneDirectRecord, final kind = 1,
       normalized(rodToLower = pAxle.actuation.rodToLower,
         rodMount = pAxle.actuation.rodMount,
@@ -246,7 +244,6 @@ package PortActuation "Experimental Modelica condensation of massless suspension
         stabarPickup = 3));
   end Direct;
   model Bellcrank
-
     extends PartialActuation(redeclare record AxleRecord = BobLib.Records.VehicleRecord.Chassis.Suspension.DoubleWishboneBellcrankRecord, final kind = 2,
       normalized(rodToLower = pAxle.actuation.rodToLower,
         rodMount = pAxle.actuation.rodMount,
@@ -266,7 +263,6 @@ package PortActuation "Experimental Modelica condensation of massless suspension
         stabarPickup = 3));
   end Bellcrank;
   model Stabilizer
-
     extends PartialActuation(redeclare record AxleRecord = BobLib.Records.VehicleRecord.Chassis.Suspension.DoubleWishboneBellcrankStabarRecord, final kind = 3,
       normalized = pAxle.actuation);
   end Stabilizer;

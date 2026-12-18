@@ -5,4 +5,8 @@ KnCLocked
 FourPostSim
 VehicleSim
 VehicleFMI
+VehicleSimIndependent
+VehicleFMIIndependent
+VehicleSimCompact
+VehicleFMICompact
 ManeuverFMI
