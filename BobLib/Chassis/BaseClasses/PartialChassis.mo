@@ -10,33 +10,15 @@ partial model PartialChassis
 
   extends BobLib.Chassis.BaseClasses.PartialChassisAssembly(
     final useRoadSurface = true,
+    final axleRotorEffects = includeRotorEffects,
     final exposeWheelBearings = includeWheelBearings or usingMultiBodyDriveline or includeRotorEffects);
 
-  extends BobLib.Chassis.Interfaces.Base(
-    final includeChassisFrame = true,
-    final includeSteeringWheel = true);
+  extends BobLib.Chassis.Interfaces.DynamicBase;
 
-  parameter SI.Velocity initialLongitudinalVelocity = 0
-    "Initial longitudinal speed used to initialize tire spin" annotation(Dialog(group = "Initialization"));
-  parameter SI.Position chassisReferencePosition[3] = {0, 0, 0}
-    "Initial world position of the chassis reference frame" annotation(Dialog(group = "Initialization"));
-  parameter SI.Angle chassisReferenceAngles[3] = {0, 0, 0}
-    "Initial chassis orientation using the FreeMotion rotation sequence" annotation(Dialog(group = "Initialization"));
-  inner parameter Boolean headless = false
-    "Run without MultiBody animation geometry"
-    annotation(choices(checkBox = true), Evaluate = true, Dialog(tab = "Animation"));
-
-  output SI.Force Fz_1 "Front-left tire normal load";
-  output SI.Force Fz_2 "Front-right tire normal load";
-  output SI.Force Fz_3 "Rear-left tire normal load";
-  output SI.Force Fz_4 "Rear-right tire normal load";
   output SI.Length frontLeftSpringLength "Front-left suspension spring length";
   output SI.Length frontRightSpringLength "Front-right suspension spring length";
   output SI.Length rearLeftSpringLength "Rear-left suspension spring length";
   output SI.Length rearRightSpringLength "Rear-right suspension spring length";
-  output SI.Angle leftSteerAngle "Front-left road wheel steer angle";
-  output SI.Angle rightSteerAngle "Front-right road wheel steer angle";
-  output SI.Angle avgSteerAngle "Average front road wheel steer angle";
 
   Modelica.Blocks.Interfaces.RealOutput rideHeight_1(unit = "m") "Front-left aero ride height";
 
@@ -45,15 +27,6 @@ partial model PartialChassis
   Modelica.Blocks.Interfaces.RealOutput rideHeight_3(unit = "m") "Rear-left aero ride height";
 
   Modelica.Blocks.Interfaces.RealOutput rideHeight_4(unit = "m") "Rear-right aero ride height";
-
-  Modelica.Blocks.Interfaces.RealOutput vehicleSpeed(unit = "m/s")
-    "Chassis speed magnitude published for controller subscribers";
-  output SI.Velocity bodyVelocity[3]
-    "Chassis reference-frame velocity resolved in the chassis frame";
-  output SI.AngularVelocity bodyAngularVelocity[3]
-    "Chassis angular velocity resolved in the chassis frame";
-  output SI.Acceleration bodyAcceleration[3]
-    "Chassis reference-frame acceleration resolved in the chassis frame";
 
 protected
 

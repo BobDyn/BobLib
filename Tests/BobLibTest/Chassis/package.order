@@ -4,3 +4,6 @@ Suspension
 BaseClasses
 ChassisBusContractSmoke
 TestDoubleWishbone
+TestIndependentCoordinates
+TestCompact
+Internal

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "status": "engineering screening contract, incomplete physical validation",
+  "steering_force_feedback_required": true,
+  "accepted_physical_reductions": [],
+  "validated_internal_rate_hz_in_existing_replays": 3840,
+  "unfiltered_error_limits": {
+    "velocity_m_per_s": 0.02,
+    "yaw_rate_rad_per_s": 0.005,
+    "roll_rad": 0.002,
+    "steering_torque_Nm": 0.1,
+    "corner_normal_load_N": 2.0,
+    "position_m": 0.02
+  },
+  "local_analysis_frequency_range_hz": [
+    0.1,
+    100
+  ],
+  "local_reduction_screen_fraction_of_absolute_allowance": 0.1,
+  "provisional_frequency_response_limits": {
+    "relative_gain_error": 0.02,
+    "phase_error_degrees": 2.0,
+    "apply_relative_limits_when_reference_amplitude_exceeds_absolute_allowance_by": 5,
+    "status": "engineering targets, not perception thresholds or measured vehicle tolerances"
+  },
+  "required_preserved_behaviors": [
+    "static equilibrium, geometry, mass and inertia",
+    "heave, roll, pitch, yaw and translational vehicle response",
+    "corner travel, wheel hop and load transfer",
+    "MF52 combined-slip force and moment response with relaxation",
+    "steering reaction torque including transient peaks and timing",
+    "drivetrain momentum, compliance, differential behavior and reaction paths",
+    "brake sticking, breakaway, stopping and reversal",
+    "passive-element dissipation and calibrated static compliance",
+    "parameter propagation and architecture-specific validity"
+  ],
+  "required_before_accepting_physical_reduction": [
+    "matched unreduced reference and configuration manifest",
+    "unfiltered nonlinear transient comparison",
+    "gain, phase and resonance comparison",
+    "independent four-corner road excitation and contact-loss cases",
+    "combined braking and cornering, split friction and reversal",
+    "supported differential and brake architectures",
+    "mass, inertia, stiffness, damping and tire calibration envelope",
+    "steering-feedback transport bandwidth and hardware timing",
+    "explicit record of omitted dynamics and fallback conditions"
+  ],
+  "additional_requirement_for_real_vehicle_accuracy_claim": "correlation with measured vehicle and tire data",
+  "missing_acceptance_limits": [
+    "heave, pitch and body acceleration",
+    "wheel travel and wheel speed",
+    "tire force and aligning moment",
+    "steering torque impulse and contact/friction event timing"
+  ],
+  "filtering_policy": "Band-limited agreement supplements the unfiltered gates and cannot waive a failed peak limit.",
+  "runtime_qualification": false,
+  "input_path_requirement": "Declare sampling, hold, reconstruction and command filtering as part of the reference. Match input histories when assessing model reduction. Validate causal reconstruction against measured or explicitly prescribed continuous commands."
+}

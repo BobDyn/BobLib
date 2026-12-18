@@ -68,7 +68,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Translate standard smoke models
         run: make modelica-smoke
@@ -81,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     container: openmodelica/openmodelica:v1.27.1-ompython
     needs: python
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -97,18 +97,47 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
+      # Four runners, each running its shard across every logical CPU. A runner
+      # alone tops out near 2x (2 physical cores), so one xdist job took 48 min
+      # against 17 min for this split.
       - name: Run component, contract and Python tests
-        run: make test-additional PYTEST_FLAGS="--junitxml=/tmp/boblib-components.xml -ra --boblib-shard ${{ matrix.shard }}/4"
+        run: make test-additional PYTEST_WORKERS=logical PYTEST_FLAGS="--junitxml=/tmp/boblib-components.xml -ra --boblib-shard ${{ matrix.shard }}/4"
 
       - name: Retain component test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boblib-component-contracts-${{ matrix.shard }}
           path: /tmp/boblib-components.xml
           if-no-files-found: warn
+
+  modelica-components-summary:
+    # The one name for the ruleset to require. The shard names change with the
+    # shard count, and a skipped matrix job reports only its unexpanded name,
+    # so requiring the shards themselves would leave PRs waiting forever.
+    # Skipped shards pass here; a failed or cancelled Python Checks or shard
+    # fails it. Python Checks is checked because its failure skips the shards.
+    name: OpenModelica Component Contracts
+    runs-on: ubuntu-latest
+    needs: [python, modelica-components]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: Check the contract shards
+        env:
+          PYTHON_RESULT: ${{ needs.python.result }}
+          SHARDS_RESULT: ${{ needs.modelica-components.result }}
+        run: |
+          echo "Python Checks: $PYTHON_RESULT"
+          echo "Component contract shards: $SHARDS_RESULT"
+          for result in "$PYTHON_RESULT" "$SHARDS_RESULT"; do
+            if [ "$result" = failure ] || [ "$result" = cancelled ]; then
+              exit 1
+            fi
+          done
 
   modelica-profile:
     name: OpenModelica Profiles
@@ -128,7 +157,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Install Modelica libraries
         run: make modelica-deps
@@ -138,7 +167,7 @@ jobs:
 
       - name: Retain component profiles and compiler logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boblib-component-profiles
           path: /tmp/boblib-profile
@@ -161,7 +190,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Export and drive the FMUs
         run: make modelica-fmu

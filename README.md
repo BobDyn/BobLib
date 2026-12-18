@@ -34,6 +34,10 @@ See [export tools](Tools/README.md) for reusable native binaries, FMUs, and cros
 verification. The ownership and layout for native runtime adapters are documented
 in [Tools/native/](Tools/native/README.md).
 
+The [vehicle implementation catalog](development/vehicle-catalog.md) describes the
+parallel assembled, independent-coordinate and experimental compact models, their
+shared interfaces and native/FMU build selections.
+
 ## Repository map
 
 | Directory | Purpose |

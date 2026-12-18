@@ -1,3 +1,5 @@
 Tensor
 Vector
 extendLinearTable
+interpolateFixed
+interpolateFixed_der

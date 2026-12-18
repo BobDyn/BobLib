@@ -14,6 +14,8 @@ model RearFinalDriveDifferential
     final driveLayout = BobLib.Drivelines.Types.DriveLayout.Rear,
     includeMount = usingMultiBodyTransmission or usingMultiBodyChassis);
 
+  parameter Boolean rigidHalfshafts = false "Use rigid driven and inboard-brake shafts with retained inertia and support paths" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
+
   parameter Boolean includeRotorEffects = false
     "Include gyroscopic and carrier-acceleration effects when mounted" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
 
@@ -39,7 +41,7 @@ model RearFinalDriveDifferential
     J = pDriveline.inputInertia,
     w(
       start = initialOutputAngularVelocity,
-      fixed = true)) if not (usingMultiBodyTransmission and includeRotorEffects) annotation(
+      fixed = not rigidHalfshafts)) if not (usingMultiBodyTransmission and includeRotorEffects) annotation(
       Placement(
         visible = not (usingMultiBodyTransmission and includeRotorEffects),
         transformation(origin = {-28.8, 0}, extent = {{-8, -8}, {8, 8}})));
@@ -49,7 +51,7 @@ model RearFinalDriveDifferential
     J = pDriveline.inputInertia,
     w(
       start = initialOutputAngularVelocity,
-      fixed = true)) if usingMultiBodyTransmission and includeRotorEffects annotation(
+      fixed = not rigidHalfshafts)) if usingMultiBodyTransmission and includeRotorEffects annotation(
       Placement(
         visible = usingMultiBodyTransmission and includeRotorEffects,
         transformation(origin = {-28.8, 0}, extent = {{-8, -8}, {8, 8}})));
@@ -75,6 +77,7 @@ model RearFinalDriveDifferential
     "Compliance law used on both halfshafts" annotation(choicesAllMatching = true);
 
   BobLib.Drivelines.Internal.Halfshaft leftHalfshaft(
+    final rigid = rigidHalfshafts,
     final includeRotorEffects = includeRotorEffects,
     pHalfshaft = pDriveline.halfshaft,
     useMount = usingMultiBodyTransmission,
@@ -82,11 +85,12 @@ model RearFinalDriveDifferential
     useInboardBrake = useRearInboardBrakes,
     shaftAxis = shaftAxis,
     initialAngularVelocity = initialOutputAngularVelocity,
-    fixInitialSpeed = not diff_lockedKinematics,
+    fixInitialSpeed = not diff_lockedKinematics and not rigidHalfshafts,
     redeclare model ComplianceModel = HalfshaftModel) annotation(
       Placement(transformation(origin = {96, -55}, extent = {{-12, -12}, {12, 12}}, rotation = -90)));
 
   BobLib.Drivelines.Internal.Halfshaft rightHalfshaft(
+    final rigid = rigidHalfshafts,
     final includeRotorEffects = includeRotorEffects,
     pHalfshaft = pDriveline.halfshaft,
     useMount = usingMultiBodyTransmission,
@@ -95,25 +99,30 @@ model RearFinalDriveDifferential
     shaftAxis = shaftAxis,
     initialAngularVelocity = initialOutputAngularVelocity,
     fixInitialSpeed = false,
+
+    // The spool and initialized wheel phases determine the second shaft twist.
+    fixInitialTwist = not diff_lockedKinematics,
     redeclare model ComplianceModel = HalfshaftModel) annotation(
       Placement(transformation(origin = {96, 55}, extent = {{-12, -12}, {12, 12}}, rotation = 90)));
 
   BobLib.Drivelines.Internal.Halfshaft frontLeftBrakeShaft(
+    final rigid = rigidHalfshafts,
     final includeRotorEffects = includeRotorEffects,
     pHalfshaft = pDriveline.frontBrakeHalfshaft,
     useMount = usingMultiBodyTransmission, useWheelFrame = usingMultiBodyChassis,
     useInboardBrake = true, shaftAxis = shaftAxis,
-    initialAngularVelocity = initialFrontAngularVelocity, fixInitialSpeed = true) if useFrontInboardBrakes annotation(
+    initialAngularVelocity = initialFrontAngularVelocity, fixInitialSpeed = not rigidHalfshafts) if useFrontInboardBrakes annotation(
     Placement(
       visible = useFrontInboardBrakes,
       transformation(origin = {-96, -55}, extent = {{-12, -12}, {12, 12}}, rotation = -90)));
 
   BobLib.Drivelines.Internal.Halfshaft frontRightBrakeShaft(
+    final rigid = rigidHalfshafts,
     final includeRotorEffects = includeRotorEffects,
     pHalfshaft = pDriveline.frontBrakeHalfshaft,
     useMount = usingMultiBodyTransmission, useWheelFrame = usingMultiBodyChassis,
     useInboardBrake = true, shaftAxis = shaftAxis,
-    initialAngularVelocity = initialFrontAngularVelocity, fixInitialSpeed = true) if useFrontInboardBrakes annotation(
+    initialAngularVelocity = initialFrontAngularVelocity, fixInitialSpeed = not rigidHalfshafts) if useFrontInboardBrakes annotation(
     Placement(
       visible = useFrontInboardBrakes,
       transformation(origin = {-96, 35}, extent = {{-12, -12}, {12, 12}}, rotation = 90)));
@@ -317,6 +326,7 @@ equation
     rightHalfshaft.flange_b,
     wheelHub_4.flange) annotation(Line(visible = true, points = {{96, 67}, {96, 100}}, color = {0, 0, 0}));
   annotation(Documentation(info = "<html>
+<p>rigidHalfshafts selects algebraic shaft connections while retaining the configured shaft inertias, differential architecture, mounts and brake paths. Shaft speed initialization is then supplied by the connected wheel assembly. The default retains compliant shafts.</p>
 <p>usingMultiBodyTransmission enables the VI mount, gear housing reaction,
 independently of rotor fidelity. includeRotorEffects selects Rotor1D
 carrier/gyroscopic corrections for the input and halfshaft inertias, replacing
