@@ -99,6 +99,9 @@ Run the full local gate before trusting a branch:
 make ci
 ```
 
+`make clean` removes `build/`, `.pytest_cache`, `.ruff_cache` and `__pycache__`
+folders. It skips virtual environments.
+
 The OpenModelica suites (`make test`, `make test-additional`,
 `make modelica-components`) run in parallel with pytest-xdist, one worker per
 physical core by default. Each case compiles in its own temporary directory, so workers do not
