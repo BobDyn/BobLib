@@ -24,7 +24,7 @@ threshold and regularization as the MSL operation.
 ## Reproduction
 
 Use OpenModelica with Modelica 4.1.0 and VehicleInterfaces 2.0.2, a C compiler,
-and a Python environment installed from `Tests/requirements-dev.txt`.
+and a Python environment installed with `uv sync` (from `uv.lock`).
 Run from the checkout root. Build directories must be new and outside BobLib/.
 
 ```sh
