@@ -54,3 +54,47 @@ getErrorString();
         if end * 1.02 < ratio < start * 0.98 and abs(axle) > 1:
             loaded_shift = True
     assert loaded_shift
+
+
+@pytest.mark.skipif(not shutil.which("omc"), reason="OpenModelica is required")
+def test_replacement_controller_inherits_vehicle_bindings(tmp_path):
+    """A controller can implement the bus contract without extending the stock VCU."""
+    (tmp_path / "Replacement.mo").write_text("""\
+model Replacement
+  extends BobLib.Controllers.Interfaces.Base;
+  BobLib.Controllers.VCU implementation(pVCU=pVCU, activeDriveRatio=activeDriveRatio);
+equation
+  connect(controlBus, implementation.controlBus);
+end Replacement;
+model Standalone
+  extends BobLib.Experiments.Standards.VehicleSim(redeclare Replacement vcu);
+end Standalone;
+model Exported
+  extends BobLib.Experiments.Standards.VehicleFMI(redeclare Replacement vcu);
+end Exported;
+""")
+    (tmp_path / "replacement.mos").write_text(f"""\
+loadModel(Modelica, {{"4.1.0"}});
+loadModel(VehicleInterfaces, {{"2.0.2"}});
+loadFile("{ROOT}/BobLib/package.mo");
+loadFile("Replacement.mo");
+writeFile("Standalone.txt", instantiateModel(Standalone));
+getErrorString();
+writeFile("Exported.txt", instantiateModel(Exported));
+getErrorString();
+""")
+    run = subprocess.run(["omc", "replacement.mos"], cwd=tmp_path,
+                         text=True, capture_output=True, timeout=180, check=True)
+
+    def binding(flat, name):
+        return flat.split(f" {name} = ", 1)[1].split('"', 1)[0].strip()
+
+    for model in ("Standalone", "Exported"):
+        flat = (tmp_path / f"{model}.txt").read_text()
+        assert flat, run.stdout + run.stderr
+        # The standalone template evaluates the vehicle record during translation.
+        # The FMU keeps the calibration as a parameter expression.
+        assert binding(flat, "vcu.pVCU.finalDriveRatio") in (
+            "pVehicle.controller.finalDriveRatio", binding(flat, "pVehicle.controller.finalDriveRatio")
+        )
+        assert "transmission.ratioMultiplier" in binding(flat, "vcu.activeDriveRatio")
