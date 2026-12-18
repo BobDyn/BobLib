@@ -112,6 +112,18 @@ protected
     Placement(transformation(origin = {30, 0}, extent = {{-10, -10}, {10, 10}})));
 
 equation
+
+  // The rod end must lie between the nearest and farthest points of the pickup
+  // circle. Outside that band the loop has no solution. Stop with this message
+  // before the MSL joint stops with a generic one.
+  assert(
+    (Vectors.norm(rodLoop.relativePosition.r_rel - (Vectors.normalize(pivotAxis)*rodLoop.relativePosition.r_rel)*Vectors.normalize(pivotAxis))
+      - Vectors.norm((pickup_1 - pivot) - (Vectors.normalize(pivotAxis)*(pickup_1 - pivot))*Vectors.normalize(pivotAxis)))^2
+      + (Vectors.normalize(pivotAxis)*(rodLoop.relativePosition.r_rel - (pickup_1 - pivot)))^2 < Vectors.norm(pickup_1 - rodMount)^2 and
+    (Vectors.norm(rodLoop.relativePosition.r_rel - (Vectors.normalize(pivotAxis)*rodLoop.relativePosition.r_rel)*Vectors.normalize(pivotAxis))
+      + Vectors.norm((pickup_1 - pivot) - (Vectors.normalize(pivotAxis)*(pickup_1 - pivot))*Vectors.normalize(pivotAxis)))^2
+      + (Vectors.normalize(pivotAxis)*(rodLoop.relativePosition.r_rel - (pickup_1 - pivot)))^2 > Vectors.norm(pickup_1 - rodMount)^2,
+    "The push/pullrod can no longer reach the bellcrank: the wishbone has moved past the travel where the rod length closes the loop. Check rodMount, pickup_1, pivot and pivotAxis against the wishbone travel. The run stops here instead of switching the bellcrank to its other assembly.");
   connect(mountFrame, rodLoop.frame_b) annotation(
     Line(points = {{-100, 0}, {-90, 0}, {-90, -40}, {-80, -40}}));
   connect(rodFrame, rodLoop.frame_a) annotation(
@@ -145,7 +157,7 @@ Model <code>Bellcrank2</code> represents a suspension bellcrank with two driven 
 It converts rod motion about a pivot axis into shock, bar, or additional linkage motion while preserving multibody force paths.
 </p>
 <p>
-The push/pullrod is part of the model: it runs from <code>rodFrame</code> (the wishbone pickup) to the first pickup. The rod length sets the pivot angle in closed form, as in the MSL <code>JointUSR</code>. The loop has two solutions. The one closest to <code>phi_guess</code> is chosen once at initialization and kept for the whole run, so a failed solver step cannot move the bellcrank onto the other solution. If the rod cannot reach the bellcrank, the simulation stops with an assertion.
+The push/pullrod is part of the model: it runs from <code>rodFrame</code> (the wishbone pickup) to the first pickup. The rod length sets the pivot angle in closed form, as in the MSL <code>JointUSR</code>. The loop has two solutions. The one closest to <code>phi_guess</code> is chosen once at initialization and kept for the whole run, so a failed solver step cannot move the bellcrank onto the other solution. If the rod cannot reach the bellcrank, the simulation stops with an assertion that names the push/pullrod. In an exported FMU the step then returns <code>fmi2Error</code>: there is no solver retry and no switch to the other branch.
 </p>
 </html>"));
 end Bellcrank2;

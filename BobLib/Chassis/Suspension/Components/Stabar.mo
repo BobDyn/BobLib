@@ -134,7 +134,7 @@ Model <code>Stabar</code> represents a stabilizer-bar linkage with rigid arms an
 It couples left and right suspension travel through the bar geometry and rate supplied by the axle record.
 </p>
 <p>
-The drop links are part of the model: each runs from its bellcrank pickup (<code>leftDroplinkFrame</code>, <code>rightDroplinkFrame</code>) to its arm end. Each drop-link length sets one bar angle in closed form, as in the MSL <code>JointSSR</code>. The right link sets the rotation of the bar in its mounts, and the left link sets the twist of the left half. Each loop has two solutions. The one closest to the reference geometry is chosen once at initialization and kept for the whole run, so a failed solver step cannot move the bar onto the other solution.
+The drop links are part of the model: each runs from its bellcrank pickup (<code>leftDroplinkFrame</code>, <code>rightDroplinkFrame</code>) to its arm end. Each drop-link length sets one bar angle in closed form, as in the MSL <code>JointSSR</code>. The right link sets the rotation of the bar in its mounts, and the left link sets the twist of the left half. Each loop has two solutions. The one closest to the reference geometry is chosen once at initialization and kept for the whole run, so a failed solver step cannot move the bar onto the other solution. If a drop link can no longer reach its arm, the simulation stops with an assertion; in an exported FMU the step returns <code>fmi2Error</code>.
 </p>
 </html>"));
 end Stabar;
