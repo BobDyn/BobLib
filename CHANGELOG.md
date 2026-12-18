@@ -33,8 +33,8 @@ change to user models.
   from accepted steady state; callers must inspect it rather than treating a
   zero process exit code as convergence. Invalid calibration still asserts.
 
-These changes break user models that connect to the suspension linkages. See
-[MIGRATION.md](MIGRATION.md).
+The migration guide linked above covers the following changes to suspension
+connections in existing models.
 
 - Bellcrank2 and Bellcrank3 contain the push/pullrod (#91). Connect the
   wishbone rod pickup to the new `rodFrame` and set `rodMount`. Stabar contains
