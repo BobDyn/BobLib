@@ -153,7 +153,9 @@ partial model PartialVehicleSim
   discrete Real steadyStateRollRate(start = 0, fixed = true);
   discrete Real steadyStateHandwheelRate(start = 0, fixed = true);
 
-  replaceable BobLib.Controllers.VCU vcu(pVCU = pVehicle.controller) annotation(
+  replaceable BobLib.Controllers.VCU vcu(
+    pVCU = pVehicle.controller,
+    activeDriveRatio = pVehicle.controller.finalDriveRatio*transmission.ratioMultiplier) annotation(
     choicesAllMatching = true,
     Dialog(tab = "Subsystems", group = "Controller Models"),
     Placement(transformation(origin = {130, 50}, extent = {{-10, -10}, {10, 10}}))) constrainedby BobLib.Controllers.Interfaces.Base "Standard vehicle control unit";
