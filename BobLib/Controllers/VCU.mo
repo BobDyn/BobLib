@@ -5,13 +5,7 @@ model VCU
 
   import Modelica.Units.SI;
 
-  parameter BobLib.Records.VehicleRecord.Controllers.VCURecord pVCU(
-    tau_max = 240,
-    regenTorqueLimit = 0) "Torque limits, reduction and brake blending calibration" annotation(Dialog(group = "Calibration"));
-
-  extends BobLib.Controllers.Interfaces.Base;
-
-  input Real activeDriveRatio = pVCU.finalDriveRatio "Instantaneous motor to axle speed ratio";
+  extends BobLib.Controllers.Interfaces.Base(pVCU(tau_max = 240, regenTorqueLimit = 0));
 
   // Electric-drive torque mapping
 
