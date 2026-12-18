@@ -38,6 +38,12 @@ entries describe fixed choices, not setters. Export fails when a numeric
 calibration is silently frozen, a known dependency becomes editable, or a
 VehicleDefn field disappears from compiler metadata.
 
+In the default vehicle export, each wheel bearing axis has a three-point law.
+The two signed loads derive from that axis's translation or rotation stiffness.
+Changing stiffness before initialization recalculates both endpoints and the
+associated damping. A native wrapper that explicitly binds measured bearing
+tables provides its own independent table entries.
+
 Spring and damper tables have 64 rows, with configurable active point counts.
 Aero maps have 16 points per axis. Only the active rows/cells participate;
 counts and ordered breakpoints are validated by the plant. Values in unused

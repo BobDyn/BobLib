@@ -184,6 +184,20 @@
       "stop_time": 3.0
     },
     {
+      "model": "BobLib.Chassis.Suspension.Components.TabularBearingSpring",
+      "test": "BobLibTest.Chassis.Suspension.Components.TestTabularBearingSpring",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.TabularBearingTorsion",
+      "test": "BobLibTest.Chassis.Suspension.Components.TestTabularBearingTorsion",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
       "model": "BobLib.Chassis.Suspension.Components.TabularDamper",
       "test": "BobLibTest.Chassis.Suspension.Components.TestTabularDamper",
       "mode": "simulate",

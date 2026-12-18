@@ -6,5 +6,6 @@ TestWheel1DOF_Z
 TestWheel2DOF_YZ
 TestWheelAlignment
 TestWheelCompliance
+TestTabularWheelCompliance
 TestDampedWheelCompliance
 WheelAlignmentUnitsSmoke
