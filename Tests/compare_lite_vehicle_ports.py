@@ -38,14 +38,15 @@ def run_case(directory, source, case):
         work = directory / name / kind
         work.mkdir(parents=True, exist_ok=True)
         chassis = (
-            f"redeclare model FrActuationModel = PortActuation.{AXLES[front][2]}, "
-            f"redeclare model RrActuationModel = PortActuation.{AXLES[rear][2]}"
+            f"redeclare model FrActuationModel = BobLib.Chassis.Suspension.Components.FittedActuation.{AXLES[front][2]}, "
+            f"redeclare model RrActuationModel = BobLib.Chassis.Suspension.Components.FittedActuation.{AXLES[rear][2]}"
             if kind == "candidate"
             else f"redeclare model FrAxleModel = BobLib.Chassis.Suspension.{AXLES[front][1]}, "
             f"redeclare model RrAxleModel = BobLib.Chassis.Suspension.{AXLES[rear][1]}"
         )
         (work / "Case.mo").write_text(f"""model Case
-  PortVehicle.{"FMI" if kind == "candidate" else "Reference"} vehicle(
+  {"BobLib.Experiments.Standards.VehicleFMICompact" if kind == "candidate" else "CompactVehicleReference.Reference"} vehicle(
+    headless=true, initialVel=8,
     redeclare record VehicleRecord = {record},
     differentialArchitecture = BobLib.Drivelines.Types.DifferentialArchitecture.{diff},
     frontBrakePlacement = BobLib.Brakes.Types.Placement.{fb},
@@ -60,8 +61,7 @@ end Case;
         (work / "run.mos").write_text(f'''loadModel(Modelica,{{"4.1.0"}});
 loadModel(VehicleInterfaces,{{"2.0.2"}});
 loadFile("{source}/BobLib/package.mo");
-loadFile("{source}/PortActuation.mo");
-loadFile("{source}/PortVehicle.mo");
+loadFile("{source}/CompactVehicleReference.mo");
 loadFile("Case.mo");getErrorString();
 setCommandLineOptions("--numProcs=2 --matchingAlgorithm=PFPlusExt --indexReductionMethod=dynamicStateSelection --maxSizeLinearTearing=5000 --homotopyApproach=equidistantLocal --generateDynamicJacobian=numeric --postOptModules+=cseBinary -d=-NLSanalyticJacobian,-LSanalyticJacobian");
 simulate(Case,stopTime=1,numberOfIntervals=1000,tolerance=1e-9,outputFormat="csv",
@@ -148,8 +148,7 @@ def main():
     source = args.output / "source"
     if not args.resume:
         shutil.copytree(ROOT / "BobLib", source / "BobLib")
-        for n in ("PortActuation.mo", "PortVehicle.mo"):
-            shutil.copy2(ROOT / "Tools/lite/models" / n, source / n)
+        shutil.copy2(ROOT / "Tests/fixtures/CompactVehicleReference.mo", source / "CompactVehicleReference.mo")
         shutil.copy2(__file__, source / Path(__file__).name)
     hashes = {
         str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest()

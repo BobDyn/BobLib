@@ -1,7 +1,7 @@
 within BobLib.Brakes.Internal;
 model AxleBrakes "Left/right brake rotors with explicit caliper mounting frames"
 
-  parameter Modelica.Units.SI.AngularVelocity wRegularization(min = 0) = 0.1 "Speed band over which brake torque reverses smoothly";
+  parameter Modelica.Units.SI.AngularVelocity wRegularization(min = 0) = 0.1 "Speed band over which brake torque reverses smoothly" annotation(Evaluate = false);
   parameter Boolean usingMultiBodyChassis = false "Expose the two spatial caliper mounts" annotation(choices(checkBox = true), Evaluate = true);
   input Modelica.Units.SI.Torque leftTorqueRequest "Left brake torque magnitude";
   input Modelica.Units.SI.Torque rightTorqueRequest "Right brake torque magnitude";
