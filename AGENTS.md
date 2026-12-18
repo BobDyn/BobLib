@@ -13,6 +13,14 @@ future agents preserve the package boundaries.
   `make` target that does not exist (`Tools/docs_check.py`). When you move or
   rename a class, file or target, fix the docs that name it in the same PR.
 
+## CI
+
+- CI runs only the newest commit. Every workflow that runs on pull requests
+  or on pushes to `main` has a `concurrency` group per PR or branch with
+  `cancel-in-progress: true`, so a new push cancels the run it replaces. Only
+  release and tag workflows keep `cancel-in-progress: false`. Give a new
+  workflow the same block.
+
 ## BobLib Architecture
 
 - Every package icon has a black, unfilled outer border matching its icon canvas,
