@@ -6,6 +6,11 @@ partial model Base "Basic interface definition for a controller"
   // (C) 2013-2025 Modelica Association. Modelica License 1.1:
   // Resources/Licenses/LICENSE_VehicleInterfaces.txt.
 
+  parameter BobLib.Records.VehicleRecord.Controllers.VCURecord pVCU
+    "Torque limits, reduction and brake blending calibration" annotation(Dialog(group = "Calibration"));
+  input Real activeDriveRatio = pVCU.finalDriveRatio
+    "Instantaneous motor to axle speed ratio";
+
   BobLib.Utilities.Interfaces.ControlBus controlBus "Control signal bus"
     annotation(Placement(transformation(extent = {{-20, -80}, {20, -120}})));
   annotation(

@@ -5,11 +5,7 @@ model VCU
 
   import Modelica.Units.SI;
 
-  parameter BobLib.Records.VehicleRecord.Controllers.VCURecord pVCU(
-    tau_max = 240,
-    regenTorqueLimit = 0) "Torque limits, reduction and brake blending calibration" annotation(Dialog(group = "Calibration"));
-
-  extends BobLib.Controllers.Interfaces.Base;
+  extends BobLib.Controllers.Interfaces.Base(pVCU(tau_max = 240, regenTorqueLimit = 0));
 
   // Electric-drive torque mapping
 
@@ -96,7 +92,7 @@ protected
       Placement(transformation(origin = {310, -10}, extent = {{-15, -15}, {15, 15}}, rotation = 0)));
 
   Modelica.Blocks.Sources.RealExpression motorTorqueRequest(
-    y = driveTorqueCmd / max(pVCU.finalDriveRatio, 1e-6)) annotation(
+    y = driveTorqueCmd / max(activeDriveRatio, 1e-6)) annotation(
       Placement(transformation(origin = {20, 130}, extent = {{-22.5, -22.5}, {22.5, 22.5}}, rotation = 0)));
 
   Modelica.Blocks.Sources.RealExpression regenLimitRequest(
@@ -134,10 +130,10 @@ equation
   connect(brakesControlBus, controlBus.brakesControlBus) annotation(
     Line(points = {{350, -40}, {350, -75}, {0, -75}, {0, -100}}, color = {255, 204, 51}, thickness = 0.5));
   rearAxleTorqueCapacity =
-    pVCU.tau_max * max(pVCU.finalDriveRatio, 1e-6);
+    pVCU.tau_max * max(activeDriveRatio, 1e-6);
 
   rearAxleRegenTorqueCapacity =
-    pVCU.regenTorqueLimit * max(pVCU.finalDriveRatio, 1e-6);
+    pVCU.regenTorqueLimit * max(activeDriveRatio, 1e-6);
 
   cmd_accelerator_pedal = acceleratorPedalBusTap;
   cmd_brake_pedal = brakePedalBusTap;

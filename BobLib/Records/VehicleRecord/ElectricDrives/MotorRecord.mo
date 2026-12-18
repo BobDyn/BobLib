@@ -42,7 +42,7 @@ record MotorRecord
   parameter Boolean useTorqueTable = false
     "Use a torque-vs-rpm curve as an additional peak-torque cap";
   parameter Real torqueTable[:, 2] = [0.0, 1e9; 1.0, 1e9]
-    "Peak torque vs speed (rpm, Nm); applied as an extra cap when useTorqueTable";
+    "Absolute speed in rpm and torque magnitude in Nm, held at both endpoints";
 
   parameter SI.Voltage V_eps(min = Modelica.Constants.small) = 1
     "Voltage regularization for the averaged constant-power load";
