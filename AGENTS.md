@@ -7,6 +7,12 @@ future agents preserve the package boundaries.
 
 - Read `MIGRATION.md` and `RELEASE_READINESS.md` for migration scope and remaining release work.
 
+## Docs
+
+- `make test-python` fails when a Markdown doc names a path, a link or a
+  `make` target that does not exist (`Tools/docs_check.py`). When you move or
+  rename a class, file or target, fix the docs that name it in the same PR.
+
 ## BobLib Architecture
 
 - Every package icon has a black, unfilled outer border matching its icon canvas,
@@ -124,10 +130,14 @@ future agents preserve the package boundaries.
   `DoubleWishbone.FrameModel` is constrained by `Body.FrameBase`; place
   compliance-only modifiers on the default compliant model selection, not on
   the shared frame instance, so rigid/custom frames remain substitutable.
-- The chassis inherits its three-component assembly from
+- The assembled MultiBody chassis inherits its three-component assembly from
   `Chassis.BaseClasses.PartialChassisAssembly`; do not reintroduce a nested complete
   chassis component. Keep front axle, sprung body, and rear axle visible in the
   adapter diagram, but protected as implementation details of the public adapter.
+- Standard EV chassis slots are constrained by `Chassis.Interfaces.DynamicBase`.
+  Alternative coordinate formulations implement that contract and may reuse
+  the shared assembly when retaining its physical components. Keep geometry, body projection and force laws
+  separate, with shared rigid-body calculations under `Utilities.Mechanics.Functions`.
 - Local subsystem buses use domain-owned typed connectors under `Interfaces`,
   extending the corresponding VehicleInterfaces bus. Axles use
   `Suspension.Interfaces.AxleBus`; `Chassis.BaseClasses.PartialChassis` maps axle
@@ -164,6 +174,10 @@ future agents preserve the package boundaries.
   aggregate domain-owned records such as `pBattery`, `pVCU`, `pInverter`,
   `pMotor`, and `pDriveline`; avoid reintroducing a monolithic powertrain
   record as a second access path.
+- Parallel vehicle formulations implement `Chassis.Interfaces.DynamicBase` and
+  reuse the standard maneuver and commanded-driver boundaries. Keep reusable
+  physical components in their owning BobLib domain. Export tools select library
+  classes and package artifacts, rather than embedding Modelica component equations.
 - Experiment implementations live in `Experiments.Standards.BaseClasses`.
   Share plant declarations and wiring in `PartialVehicle`; keep maneuver policy
   and FMI commands in their wrappers. Do not restore a production model for

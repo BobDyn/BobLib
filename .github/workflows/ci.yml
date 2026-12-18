@@ -62,7 +62,7 @@ jobs:
           fi
 
       - name: Retain dependency plan
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: modelica-impact-plan
           path: impact-plan.json
@@ -107,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: modelica-impact-plan
 
@@ -121,28 +121,21 @@ jobs:
           key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Translate standard smoke models
-        env:
-          FULL_GATE: ${{ needs.changes.outputs.full }}
-        run: |
-          if [ "$FULL_GATE" = true ]; then
-            make modelica-smoke
-          else
-            make modelica-translation PYTEST_FLAGS="--boblib-impact-report=/tmp/translation-selection.json"
-          fi
+        run: make modelica-smoke
 
       - name: Check Modelica initialization baselines
         run: make modelica-initialization PYTEST_FLAGS="--boblib-impact-report=/tmp/initialization-selection.json"
 
       - name: Retain test selection decisions
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: modelica-smoke-selection
           path: /tmp/*-selection*.json
           if-no-files-found: ignore
 
   modelica-components:
-    name: OpenModelica Component Contracts (${{ matrix.shard }}/${{ needs.changes.outputs.shard_count }})
+    name: OpenModelica Component Contracts (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     container: openmodelica/openmodelica:v1.27.1-ompython
     needs: [python, changes]
@@ -158,7 +151,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: modelica-impact-plan
 
@@ -171,10 +164,9 @@ jobs:
           path: ~/.openmodelica
           key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
-      # COMPONENT_TESTS is empty on a full run, so the makefile's own list applies.
-      # Each runner runs its shard across every logical CPU. A runner alone tops
-      # out near 2x (2 physical cores), so one xdist job took 48 min against
-      # 17 min for a four-way split.
+      # Four runners, each running its shard across every logical CPU. A runner
+      # alone tops out near 2x (2 physical cores), so one xdist job took 48 min
+      # against 17 min for this split.
       - name: Run component, contract and Python tests
         env:
           EXTRA_TESTS: ${{ needs.changes.outputs.extra_tests }}
@@ -184,7 +176,7 @@ jobs:
 
       - name: Retain component test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boblib-component-contracts-${{ matrix.shard }}
           path: /tmp/boblib-components.xml
@@ -192,7 +184,7 @@ jobs:
 
       - name: Retain test selection decisions
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: modelica-components-selection${{ matrix.shard }}
           path: /tmp/*-selection*.json
@@ -202,24 +194,24 @@ jobs:
     # The one name for the ruleset to require. The shard names change with the
     # shard count, and a skipped matrix job reports only its unexpanded name,
     # so requiring the shards themselves would leave PRs waiting forever.
-    # Skipped shards pass here; a failed or cancelled Changes, Python Checks or
-    # shard fails it. Changes is checked because its failure skips the shards.
+    # Skipped shards pass here; a failed or cancelled Python Checks or shard
+    # fails it. Python Checks is checked because its failure skips the shards.
     name: OpenModelica Component Contracts
     runs-on: ubuntu-latest
-    needs: [changes, python, modelica-components]
+    needs: [python, changes, modelica-components]
     if: always()
     timeout-minutes: 5
 
     steps:
       - name: Check the contract shards
         env:
-          CHANGES_RESULT: ${{ needs.changes.result }}
           PYTHON_RESULT: ${{ needs.python.result }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
           SHARDS_RESULT: ${{ needs.modelica-components.result }}
         run: |
-          echo "Changes: $CHANGES_RESULT"
           echo "Python Checks: $PYTHON_RESULT"
           echo "Component contract shards: $SHARDS_RESULT"
+          echo "Changes: $CHANGES_RESULT"
           for result in "$CHANGES_RESULT" "$PYTHON_RESULT" "$SHARDS_RESULT"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               exit 1
@@ -254,7 +246,7 @@ jobs:
 
       - name: Retain component profiles and compiler logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: boblib-component-profiles
           path: /tmp/boblib-profile
@@ -273,7 +265,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: modelica-impact-plan
 
@@ -299,7 +291,7 @@ jobs:
 
       - name: Retain test selection decisions
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fmu-selection
           path: /tmp/*-selection*.json

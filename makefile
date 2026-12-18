@@ -18,12 +18,16 @@ PYTHON_TESTS := \
 	Tests/test_ci_changes.py \
 	Tests/test_modelica_impact.py \
 	Tests/test_impact_selection.py \
+	Tests/test_lite_direct_recipe.py \
+	Tests/test_lite_driver_replay.py \
 	Tests/test_modelica_linter.py \
 	Tests/test_modelica_fmu_source_edits.py \
 	Tests/test_fmu_export.py \
 	Tests/test_native_artifact.py \
 	Tests/test_modelica_fmu_export_timeout.py \
-	Tests/test_modelica_test_library.py
+	Tests/test_modelica_test_library.py \
+	Tests/test_shard_plan.py \
+	Tests/test_docs_check.py
 
 MODELICA_REGRESSION_TESTS := \
 	Tests/test_modelica_regression.py \
@@ -55,6 +59,7 @@ ADDITIONAL_TESTS := $(filter-out \
 help:
 	@printf '%s\n' \
 		'BobLib development targets:' \
+		'  make build-lite           Build fitted actuation or select LITE_DIRECT_FMU=1 for driving' \
 		'  make lint                 Run Python lint checks' \
 		'  make modelica-lint        Check Modelica formatting without rewriting files' \
 		'  make modelica-format      Rewrite Modelica formatting in MODELICA_LINT_PATHS' \
@@ -151,3 +156,8 @@ modelica-profile:
 .PHONY: modelica-components
 modelica-components: modelica-deps
 	$(PYTEST) $(PYTEST_PARALLEL) $(PYTEST_FLAGS) Tests/test_modelica_components.py
+
+.PHONY: build-lite
+LITE_OUTPUT_DIR ?= build/lite
+build-lite:
+	$(PYTHON) Tools/build_lite.py $(if $(filter 1,$(LITE_DIRECT_FMU)),--direct-fmu) $(if $(filter 1,$(LITE_LOW_SPEED)),--low-speed-relaxation) $(if $(LITE_DAE_EXPORTER),--dae-exporter "$(LITE_DAE_EXPORTER)") --output "$(LITE_OUTPUT_DIR)" $(if $(LITE_CONFIG),--config "$(LITE_CONFIG)")

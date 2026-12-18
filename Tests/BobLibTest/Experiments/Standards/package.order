@@ -8,3 +8,7 @@ TestVehicleSim
 TestVehicleFMI
 VehicleSimAnimationOn
 TestManeuverFMI
+TestVehicleSimIndependent
+TestVehicleSimCompact
+TestVehicleFMIIndependent
+TestVehicleFMICompact

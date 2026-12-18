@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -60,3 +61,64 @@ getErrorString();
     assert "class NeutralAxleContract.Chassis" in result.stdout
     assert "class NeutralAxleContract.Rig" in result.stdout
     assert "Wishbone" not in result.stdout
+
+
+def test_vehicle_wrappers_accept_a_chassis_without_an_axle_assembly(tmp_path: Path) -> None:
+    """Flatten a deliberately incomplete replacement to test the type boundary.
+
+    The probe supplies declarations only. It is not a physical chassis or a
+    simulation acceptance fixture. It must need neither wishbone initialization
+    parameters nor the reference implementation's axle/body/joint components.
+    """
+    omc = shutil.which("omc")
+    if omc is None:
+        pytest.skip("OpenModelica omc is not installed")
+    root = Path(__file__).resolve().parents[1]
+    fixture = tmp_path / "IndependentChassisContract.mo"
+    fixture.write_text('''package IndependentChassisContract
+  model Chassis
+    extends BobLib.Chassis.Interfaces.DynamicBase;
+  end Chassis;
+  model Sim
+    extends BobLib.Experiments.Standards.VehicleSim(
+      includeRotorEffects=true, headless=true, initialVel=17,
+      redeclare Chassis chassis);
+  end Sim;
+  model FMI
+    extends BobLib.Experiments.Standards.VehicleFMI(
+      includeRotorEffects=true, headless=true, initialVel=17,
+      redeclare Chassis chassis);
+  end FMI;
+end IndependentChassisContract;
+''')
+    script = tmp_path / "check.mos"
+    script.write_text(f'''loadModel(Modelica, {{"4.1.0"}});
+loadModel(VehicleInterfaces, {{"2.0.2"}});
+loadFile("{root}/BobLib/package.mo");
+loadFile("{fixture}");
+writeFile("sim.flat",instantiateModel(IndependentChassisContract.Sim));
+getErrorString();
+writeFile("fmi.flat",instantiateModel(IndependentChassisContract.FMI));
+getErrorString();
+''')
+    result = subprocess.run([omc, str(script)], cwd=tmp_path, text=True,
+                            capture_output=True, check=True, timeout=180)
+    (tmp_path / "check.log").write_text(result.stdout + result.stderr)
+    assert "Error:" not in result.stdout + result.stderr, result.stdout + result.stderr
+    for name in ("sim", "fmi"):
+        flat = (tmp_path / f"{name}.flat").read_text()
+        assert "chassis.bodyVelocity[1]" in flat
+        assert "chassis.steeringWheel.phi" in flat
+        assert "chassis.wheelHub_1.flange.tau" in flat
+        assert "chassis.frAxleDW" not in flat
+        assert "chassis.rrAxleDW" not in flat
+        assert "chassis.spaceFrame" not in flat
+        assert "chassis.cgFreeMotion" not in flat
+        assert "chassis.initialFrontLeftLowerArmAngle" not in flat
+        assert "chassis.frontLeftSpringLength" not in flat
+        assert "chassis.pChassis" not in flat
+        # Shared requirements remain attached to the replacement contract.
+        for setting in ("includeRotorEffects", "headless", "usingMultiBodyDriveline"):
+            assert re.search(rf"parameter Boolean chassis\.{setting} = true\b", flat)
+        assert re.search(r"parameter Real initialVel\([^;]* = 17\b", flat)
+        assert re.search(r"parameter Real chassis\.initialLongitudinalVelocity\([^;]* = initialVel\b", flat)

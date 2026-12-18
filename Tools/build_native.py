@@ -17,8 +17,9 @@ from export_fmu import (
     ARCHITECTURES,
     AXLES,
     DEFAULTS,
-    FLAGS,
+    IMPLEMENTATIONS,
     ROOT,
+    compiler_flags,
     compiler_timings,
     parameter_manifest,
     run,
@@ -30,13 +31,16 @@ from export_fmu import (
 
 def build(front: str, rear: str, output: Path, *, rotor_effects: bool = False,
           differential: str = DEFAULTS['differential'], front_brakes: str = DEFAULTS['front_brakes'],
-          rear_brakes: str = DEFAULTS['rear_brakes']) -> Path:
+          rear_brakes: str = DEFAULTS['rear_brakes'], implementation: str = 'assembled',
+          rigid_halfshafts: bool = False) -> Path:
     name, source = vehicle_model(front, rear, rotor_effects=rotor_effects, differential=differential,
-                                 front_brakes=front_brakes, rear_brakes=rear_brakes)
+                                 front_brakes=front_brakes, rear_brakes=rear_brakes, implementation=implementation,
+                                 rigid_halfshafts=rigid_halfshafts)
     identity = source_fingerprint(ROOT)
     destination = output / name
     destination.mkdir(parents=True, exist_ok=True)
-    flags = FLAGS.replace(' --fmiFlags=s:cvode', '').replace('disableStartCalc', 'disableStartCalc,execstat')
+    flags = compiler_flags(implementation).replace(' --fmiFlags=s:cvode', '').replace('disableStartCalc', 'disableStartCalc,execstat')
+    optimization = "-Os" if implementation == "assembled" else "-O2"
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix='boblib-native-') as temporary:
         work = Path(temporary)
@@ -47,7 +51,7 @@ loadModel(VehicleInterfaces,{{{json.dumps(ARCHITECTURES["libraries"]["VehicleInt
 loadFile({json.dumps(str(ROOT / 'BobLib/package.mo'))});
 loadFile({json.dumps(str(wrapper))});
 setCommandLineOptions({json.dumps(flags)});
-buildModel({name},stopTime=1,outputFormat="csv",cflags="-Os");
+buildModel({name},stopTime=1,outputFormat="csv",cflags="{optimization}");
 getErrorString();
 '''
         (work / 'build.mos').write_text(script)
@@ -72,9 +76,11 @@ getErrorString();
             dependencies = result.stdout
         manifest.update(architecture={'front': front, 'rear': rear, 'differential': differential,
                                       'front_brakes': front_brakes, 'rear_brakes': rear_brakes,
-                                      'rotor_effects': rotor_effects,
+                                      'rotor_effects': rotor_effects, 'implementation': implementation,
+                                      'experimental': IMPLEMENTATIONS[implementation]['experimental'],
+                                      'rigid_halfshafts': rigid_halfshafts,
                                       'fixed_models': ARCHITECTURES['fixed_models']},
-                        source=identity, compiler_flags=flags,
+                        source=identity, compiler_flags=flags, c_optimization=optimization,
                         omc=subprocess.check_output(['omc','--version'],text=True).strip(),
                         platform={'system': platform.system(), 'machine': platform.machine()},
                         runtime_dependencies=dependencies,
@@ -111,6 +117,8 @@ getErrorString();
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--implementation', choices=IMPLEMENTATIONS, default='assembled')
+    parser.add_argument('--rigid-halfshafts', action='store_true')
     parser.add_argument('--all', action='store_true', help='Build all nine default suspension pairs')
     parser.add_argument('--front', choices=AXLES, default=DEFAULTS['front'])
     parser.add_argument('--rear', choices=AXLES, default=DEFAULTS['rear'])
@@ -124,7 +132,8 @@ def main() -> None:
     for front, rear in pairs:
         print(build(front, rear, args.output.resolve(), rotor_effects=args.rotor_effects,
                     differential=args.differential, front_brakes=args.front_brakes,
-                    rear_brakes=args.rear_brakes), flush=True)
+                    rear_brakes=args.rear_brakes, implementation=args.implementation,
+                    rigid_halfshafts=args.rigid_halfshafts), flush=True)
 
 
 if __name__ == '__main__':

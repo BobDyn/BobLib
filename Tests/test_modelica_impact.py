@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -80,6 +81,7 @@ def test_unsupported_or_unresolved_source_cannot_claim_a_safe_graph(body):
         dependency_graph(sources(User=body))
 
 
+@pytest.mark.skipif(shutil.which("git") is None, reason="Requires the git CLI")
 def test_revision_reads_deleted_files_without_checkout(tmp_path):
     import subprocess
 

@@ -1,5 +1,5 @@
 within BobLib.Drivelines.Internal;
-model Halfshaft "Lumped halfshaft inertia and replaceable torsional compliance"
+model Halfshaft "Lumped halfshaft inertia with rigid or compliant torque transmission"
 
   parameter BobLib.Records.VehicleRecord.Drivelines.HalfshaftRecord pHalfshaft "Shared per-halfshaft inertia, torsional stiffness and damping calibration" annotation(Dialog(group = "Calibration"));
   parameter Boolean useWheelFrame = false "Include shaft carrier-motion and reaction transport" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
@@ -10,6 +10,8 @@ model Halfshaft "Lumped halfshaft inertia and replaceable torsional compliance"
   parameter Modelica.Mechanics.MultiBody.Types.Axis shaftAxis = {0, 1, 0} "Positive shaft rotation axis resolved in the non-spinning housing frame" annotation(Dialog(group = "Operating settings"), Evaluate = true);
   parameter Modelica.Units.SI.AngularVelocity initialAngularVelocity = 0 "Initial shaft angular velocity; enforced when fixInitialSpeed is true" annotation(Dialog(group = "Initialization"));
   parameter Boolean fixInitialSpeed = false "Fix shaft speed to initialAngularVelocity during initialization" annotation(Dialog(group = "Initialization"), choices(checkBox = true), Evaluate = true);
+  parameter Boolean fixInitialTwist = true "Initialize unloaded shaft twist when it is an independent condition" annotation(Dialog(group = "Initialization"), choices(checkBox = true), Evaluate = true);
+  parameter Boolean rigid = false "Use an algebraic shaft connection while retaining inertia and reaction transport" annotation(Dialog(group = "Architecture"), choices(checkBox = true), Evaluate = true);
   replaceable model ComplianceModel = Modelica.Mechanics.Rotational.Components.SpringDamper(
     c = pHalfshaft.stiffness, d = pHalfshaft.damping, stateSelect = StateSelect.never)
     constrainedby Modelica.Mechanics.Rotational.Interfaces.PartialCompliant
@@ -49,9 +51,10 @@ model Halfshaft "Lumped halfshaft inertia and replaceable torsional compliance"
       visible = useMount and includeRotorEffects,
       transformation(origin = {-60, 0}, extent = {{-15, -15}, {15, 15}})));
 
-  ComplianceModel compliance(phi_rel(start = 0)) annotation(
-    Placement(transformation(origin = {0, 0}, extent = {{-15, -15}, {15, 15}})));
-  output Modelica.Units.SI.Torque tau = compliance.tau "Wheel-side reaction torque (MSL compliance convention)";
+  ComplianceModel compliance(phi_rel(start = 0)) if not rigid annotation(
+    Placement(visible = not rigid, transformation(origin = {0, 0}, extent = {{-15, -15}, {15, 15}})));
+  RigidShaft rigidShaft if rigid annotation(Placement(visible = rigid, transformation(origin = {0, 0}, extent = {{-15, -15}, {15, 15}})));
+  output Modelica.Units.SI.Torque tau "Wheel-side reaction torque (MSL compliance convention)";
 
 protected
   outer Modelica.Mechanics.MultiBody.World world;
@@ -62,9 +65,18 @@ initial equation
     "Halfshaft: useWheelFrame with a 3D drivetrain requires useMount");
   assert(pHalfshaft.stiffness >= 0 and pHalfshaft.damping >= 0,
     "Halfshaft: stiffness and damping must be nonnegative");
-  compliance.phi_rel = 0;
+
+  if fixInitialTwist and not rigid then
+    compliance.phi_rel = 0;
+  end if;
 
 equation
+  if rigid then
+    tau = rigidShaft.tau;
+  else
+    tau = compliance.tau;
+  end if;
+
   if useMount and not useWheelFrame and not includeRotorEffects then
     mount.f = zeros(3);
     mount.t = zeros(3);
@@ -77,23 +89,40 @@ equation
     spatialRotor.flange_a) annotation(Line(visible = useMount and includeRotorEffects, points = {{-100, 0}, {-75, 0}}));
   connect(
     rotor.flange_b,
-    compliance.flange_a) annotation(Line(visible = not (useMount and includeRotorEffects), points = {{-45, 0}, {-15, 0}}));
+    compliance.flange_a) annotation(Line(visible = not rigid and not (useMount and includeRotorEffects), points = {{-45, 0}, {-15, 0}}));
+  connect(
+    rotor.flange_b,
+    rigidShaft.flange_a) annotation(Line(visible = rigid and not (useMount and includeRotorEffects), points = {{-45, 0}, {-15, 0}}));
   connect(
     spatialRotor.flange_b,
-    compliance.flange_a) annotation(Line(visible = useMount and includeRotorEffects, points = {{-45, 0}, {-15, 0}}));
+    compliance.flange_a) annotation(Line(visible = not rigid and useMount and includeRotorEffects, points = {{-45, 0}, {-15, 0}}));
+  connect(
+    spatialRotor.flange_b,
+    rigidShaft.flange_a) annotation(Line(visible = rigid and useMount and includeRotorEffects, points = {{-45, 0}, {-15, 0}}));
   connect(
     brake,
-    compliance.flange_a) annotation(Line(visible = useInboardBrake, points = {{-30, 60}, {-30, 0}, {-15, 0}}));
+    compliance.flange_a) annotation(Line(visible = not rigid and useInboardBrake, points = {{-30, 60}, {-30, 0}, {-15, 0}}));
+  connect(
+    brake,
+    rigidShaft.flange_a) annotation(Line(visible = rigid and useInboardBrake, points = {{-30, 60}, {-30, 0}, {-15, 0}}));
 
   if useWheelFrame then
     connect(
       compliance.flange_b,
-      transport.inboard) annotation(Line(visible = useWheelFrame, points = {{15, 0}, {50, 0}}));
+      transport.inboard) annotation(Line(visible = not rigid and useWheelFrame, points = {{15, 0}, {50, 0}}));
+  connect(
+      rigidShaft.flange_b,
+      transport.inboard) annotation(Line(visible = rigid and useWheelFrame, points = {{15, 0}, {50, 0}}));
     connect(
       transport.outboard,
       flange_b) annotation(Line(visible = useWheelFrame, points = {{80, 0}, {100, 0}}));
   else
-    connect(compliance.flange_b, flange_b) annotation(Line(visible = not useWheelFrame, points = {{15, 0}, {100, 0}}));
+    connect(
+      compliance.flange_b,
+      flange_b) annotation(Line(visible = not rigid and not useWheelFrame, points = {{15, 0}, {100, 0}}));
+  connect(
+    rigidShaft.flange_b,
+    flange_b) annotation(Line(visible = rigid and not useWheelFrame, points = {{15, 0}, {100, 0}}));
   end if;
   connect(
     transport.sprungFrame,
@@ -109,12 +138,15 @@ equation
     Icon(coordinateSystem(preserveAspectRatio = true), graphics = {
       Rectangle(extent = {{-100, 8}, {-60, -8}}, lineColor = {64, 64, 64}, fillColor = {160, 160, 160}, fillPattern = FillPattern.Solid),
       Rectangle(extent = {{-60, 32}, {-25, -32}}, lineColor = {64, 64, 64}, fillColor = {192, 192, 192}, fillPattern = FillPattern.Solid),
-      Line(points = {{-25, 0}, {-15, 0}, {-5, 25}, {10, -25}, {25, 25}, {40, -25}, {50, 0}, {100, 0}}),
+      Line(
+        visible = not rigid,
+        points = {{-25, 0}, {-15, 0}, {-5, 25}, {10, -25}, {25, 25}, {40, -25}, {50, 0}, {100, 0}}),
+      Line(visible = rigid, points = {{-25, 0}, {100, 0}}, thickness = 4),
       Line(
         visible = useMount or useWheelFrame,
         points = {{-42, -32}, {-42, -70}, {0, -70}, {0, -100}},
         color = {95, 95, 95}),
       Text(extent = {{-150, 85}, {150, 45}}, textString = "%name", lineColor = {0, 0, 255})}),
-    Documentation(info = "<html><p>Lumped rotational inertia followed by a replaceable compliance law. Both sides of a differential receive the same pHalfshaft record. Initial twist is zero; the assembly decides which shaft speeds require initial equations.</p><p>The optional mount supplies the sprung reaction reference. includeRotorEffects selects Rotor1D carrier/gyroscopic corrections when mounted and requires world.driveTrainMechanics3D. Shaft reaction transport remains active with scalar inertia. This is a torsional model, with ideal carrier-motion and torque-reaction transport when useWheelFrame is enabled; without CV-joint geometry, plunge forces or bending. The inboard brake taps the shaft before compliance; outboard brakes attach at the external wheel hub. Vehicle mass properties already include the locked rotor inertia.</p><h4>Parameter setup</h4><p>Set physical calibration once through <code>pHalfshaft</code>. The axle-level driveline copies this per-half record to both shafts. <code>useInboardBrake</code> exposes the brake rotor port; <code>useWheelFrame</code> adds carrier motion and the upright reaction path; <code>useMount</code> supplies the housing reference and is required with <code>useWheelFrame</code> when world.driveTrainMechanics3D=true. Rotor gyroscopic effects require both <code>useMount</code> and <code>includeRotorEffects</code>. These connector and physics switches select topology before translation. Set <code>initialAngularVelocity</code> with <code>fixInitialSpeed=true</code> to impose the initial speed; otherwise it is only a start guess.</p>
+    Documentation(info = "<html><p>The rigid setting selects an algebraic shaft connection. The compliant setting uses the replaceable compliance law. Both retain rotor inertia, brake attachment and carrier-motion reaction transport. Rigid shafts use the connected assembly to initialize their shared coordinates.</p><p>Lumped rotational inertia followed by a replaceable compliance law. Both sides of a differential receive the same pHalfshaft record. Initial twist is zero; the assembly decides which shaft speeds require initial equations.</p><p>The optional mount supplies the sprung reaction reference. includeRotorEffects selects Rotor1D carrier/gyroscopic corrections when mounted and requires world.driveTrainMechanics3D. Shaft reaction transport remains active with scalar inertia. This is a torsional model, with ideal carrier-motion and torque-reaction transport when useWheelFrame is enabled; without CV-joint geometry, plunge forces or bending. The inboard brake taps the shaft before compliance; outboard brakes attach at the external wheel hub. Vehicle mass properties already include the locked rotor inertia.</p><h4>Parameter setup</h4><p>Set physical calibration once through <code>pHalfshaft</code>. The axle-level driveline copies this per-half record to both shafts. <code>useInboardBrake</code> exposes the brake rotor port; <code>useWheelFrame</code> adds carrier motion and the upright reaction path; <code>useMount</code> supplies the housing reference and is required with <code>useWheelFrame</code> when world.driveTrainMechanics3D=true. Rotor gyroscopic effects require both <code>useMount</code> and <code>includeRotorEffects</code>. These connector and physics switches select topology before translation. Set <code>initialAngularVelocity</code> with <code>fixInitialSpeed=true</code> to impose the initial speed; otherwise it is only a start guess.</p>
 </html>"));
 end Halfshaft;

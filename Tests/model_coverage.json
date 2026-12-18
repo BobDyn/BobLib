@@ -310,6 +310,13 @@
       "stop_time": 0.01
     },
     {
+      "model": "BobLib.Chassis.Suspension.Tires.Wheels.WheelAlignment",
+      "test": "BobLibTest.Chassis.Suspension.Tires.Wheels.TestWheelAlignment",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.01
+    },
+    {
       "model": "BobLib.Controllers.Interfaces.Base",
       "test": "BobLibTest.Controllers.Interfaces.TestBase",
       "mode": "check",
@@ -828,6 +835,13 @@
       "stop_time": 0.01
     },
     {
+      "model": "BobLib.Transmissions.Internal.ConstantEfficiencyGear",
+      "test": "BobLibTest.Transmissions.Internal.TestConstantEfficiencyGear",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.1
+    },
+    {
       "model": "BobLib.Transmissions.Internal.FixedRatioGear",
       "test": "BobLibTest.Transmissions.Internal.TestFixedRatioGear",
       "mode": "simulate",
@@ -891,6 +905,13 @@
       "stop_time": 0.01
     },
     {
+      "model": "BobLib.Utilities.Mechanics.MultiBody.TunableFixedRotation",
+      "test": "BobLibTest.Utilities.Mechanics.MultiBody.TestTunableFixedRotation",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.01
+    },
+    {
       "model": "BobLib.Utilities.Mechanics.MultiBody.Joints.Internal.UniversalSpherical",
       "test": "BobLibTest.Utilities.Mechanics.MultiBody.Joints.Internal.TestUniversalSpherical",
       "mode": "simulate",
@@ -923,6 +944,134 @@
       "test": "BobLibTest.Chassis.Suspension.Tires.Wheels.TestDampedWheelCompliance",
       "mode": "simulate",
       "scope": "component",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.IndependentCoordinates",
+      "test": "BobLibTest.Chassis.TestIndependentCoordinates",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 0.1,
+      "simflags": "-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0"
+    },
+    {
+      "model": "BobLib.Chassis.Interfaces.DynamicBase",
+      "test": "BobLibTest.Chassis.Interfaces.TestDynamicBase",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.Internal.MinimalCoordinates.FixedBaseCorner",
+      "test": "BobLibTest.Chassis.Internal.MinimalCoordinates.TestFixedBaseCorner",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Internal.MinimalCoordinates.MovingCorner",
+      "test": "BobLibTest.Chassis.Internal.MinimalCoordinates.TestMovingCorner",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1.0,
+      "simflags": "-nlssMinSize=10000 -nlssMaxDensity=0 -lssMinSize=10000 -lssMaxDensity=0"
+    },
+    {
+      "model": "BobLib.Drivelines.Internal.RigidShaft",
+      "test": "BobLibTest.Drivelines.Internal.TestRigidShaft",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.02
+    },
+    {
+      "model": "BobLib.Drivelines.Internal.SampledAxleDynamics",
+      "test": "BobLibTest.Drivelines.Internal.TestSampledAxleDynamics",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 0.02
+    },
+    {
+      "model": "BobLib.Chassis.Internal.Lite.Mechanism",
+      "test": "BobLibTest.Chassis.Internal.Lite.TestMechanism",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Internal.Lite.MechanicalPorts",
+      "test": "BobLibTest.Chassis.Internal.Lite.TestMechanicalPorts",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Compact",
+      "test": "BobLibTest.Chassis.TestCompact",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.FittedActuation.Bellcrank",
+      "test": "BobLibTest.Chassis.Suspension.Components.FittedActuation.TestBellcrank",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.FittedActuation.Direct",
+      "test": "BobLibTest.Chassis.Suspension.Components.FittedActuation.TestDirect",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.FittedActuation.PartialActuation",
+      "test": "BobLibTest.Chassis.Suspension.Components.FittedActuation.TestPartialActuation",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.Components.FittedActuation.Stabilizer",
+      "test": "BobLibTest.Chassis.Suspension.Components.FittedActuation.TestStabilizer",
+      "mode": "simulate",
+      "scope": "component",
+      "stop_time": 1
+    },
+    {
+      "model": "BobLib.Chassis.Suspension.DoubleWishboneFittedStabar",
+      "test": "BobLibTest.Chassis.Suspension.TestDoubleWishboneFittedStabar",
+      "mode": "simulate",
+      "scope": "integration",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Experiments.Standards.VehicleFMICompact",
+      "test": "BobLibTest.Experiments.Standards.TestVehicleFMICompact",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Experiments.Standards.VehicleFMIIndependent",
+      "test": "BobLibTest.Experiments.Standards.TestVehicleFMIIndependent",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Experiments.Standards.VehicleSimCompact",
+      "test": "BobLibTest.Experiments.Standards.TestVehicleSimCompact",
+      "mode": "check",
+      "scope": "structural",
+      "stop_time": 0.01
+    },
+    {
+      "model": "BobLib.Experiments.Standards.VehicleSimIndependent",
+      "test": "BobLibTest.Experiments.Standards.TestVehicleSimIndependent",
+      "mode": "check",
+      "scope": "structural",
       "stop_time": 0.01
     }
   ],
