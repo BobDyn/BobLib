@@ -259,6 +259,7 @@ jobs:
     needs: [python, changes]
     if: needs.changes.outputs.fmu == 'true'
     env:
+      PYTEST_FLAGS: --boblib-impact-report=/tmp/fmu-selection.json
       BOBLIB_IMPACT_PLAN: ${{ github.workspace }}/impact-plan.json
     timeout-minutes: 60
 
@@ -279,7 +280,7 @@ jobs:
           key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Export and drive the FMUs
-        run: make modelica-fmu PYTEST_FLAGS="--boblib-impact-report=/tmp/fmu-selection.json"
+        run: make modelica-fmu
 
       - name: Check reusable FMU runtime corrections
         env:
