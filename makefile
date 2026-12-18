@@ -143,13 +143,20 @@ OM_IMAGE ?= openmodelica/openmodelica:v1.27.1-ompython
 UV_VERSION ?= 0.14.0
 DOCKER_TARGET ?= test
 DOCKER_FLAGS ?=
-docker-test:
+UV_BIN := build/uv-$(UV_VERSION)/uv
+# The OMC image has no uv. uv is one static binary, so copy it out of the
+# official image once and run it from the mounted workspace.
+$(UV_BIN):
+	mkdir -p $(@D)
+	id=$$(docker create ghcr.io/astral-sh/uv:$(UV_VERSION)) && \
+		docker cp "$$id:/uv" $@; status=$$?; docker container rm "$$id" >/dev/null; exit $$status
+
+docker-test: $(UV_BIN)
 	docker run --rm --init $(DOCKER_FLAGS) --user $$(id -u):$$(id -g) \
 		-e HOME=/work/build/docker-home -e PYTHONDONTWRITEBYTECODE=1 \
 		-v "$(CURDIR)":/work -w /work $(OM_IMAGE) sh -c '\
-		set -e; mkdir -p "$$HOME"; export PATH="/work/build/docker-venv/bin:$$HOME/.local/bin:$$PATH"; \
-		python3 -m pip install -q --user --no-warn-script-location uv==$(UV_VERSION); \
-		UV_PROJECT_ENVIRONMENT=/work/build/docker-venv uv sync -q --locked --python python3; \
+		set -e; mkdir -p "$$HOME"; export PATH="/work/build/docker-venv/bin:$$PATH"; \
+		UV_PROJECT_ENVIRONMENT=/work/build/docker-venv /work/$(UV_BIN) sync -q --locked --python python3; \
 		make $(DOCKER_TARGET) $(MAKEOVERRIDES)'
 
 check: ci
