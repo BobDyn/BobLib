@@ -146,3 +146,15 @@ purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
 comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
 target that no makefile here defines. BobSim and
 lhre run the same script. Keep the copies the same.
+
+## Operating points
+
+The compiled system interface provides residuals and Jacobians for solving steady operating points. The native GGV tools trace acceleration limits over speed and direction. The YMD fixture applies a world-vertical holding torque at the chassis and reports the opposite torque as yaw moment demand. Its four-input export is separate from the three-command driving FMU.
+
+```sh
+python Tests/export_native_ymd.py --help
+python Tests/native_ymd.py --help
+python Tests/adaptive_native_ggv.py --help
+```
+
+These tools are experimental. Full-vehicle validation depends on the selected wrapper, operating region and convergence checks. The small compiled fixtures exercise the numerical interfaces.
