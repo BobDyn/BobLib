@@ -63,7 +63,7 @@ help:
 		'  make test                 Run the full local pytest gate in parallel' \
 		'      PYTEST_WORKERS=4 sets the worker count (default auto, 0 = serial)' \
 		'  make docker-test          Run make test inside the CI OpenModelica image' \
-		'      DOCKER_TARGET=test-additional runs another target there instead' \
+		'      DOCKER_TARGET="lint test-python" runs other targets there instead' \
 		'  make test-python          Run pure Python pytest checks only' \
 		'  make test-pytest          Run every pytest-collected check in one invocation' \
 		'  make test-additional      Run component, contract and Python tests' \
@@ -130,15 +130,21 @@ test-modelica: modelica-fmu modelica-translation modelica-initialization modelic
 
 ci: lint modelica-lint modelica-coverage test
 
-# For machines without OpenModelica: the same image CI uses, with the repo
-# mounted and the installed Modelica libraries kept in a named volume.
+# For machines without OpenModelica or Python: run any target in the image CI
+# uses. The container runs as your user, so what it writes belongs to you. Its
+# HOME is build/docker-home, which keeps the Modelica libraries and the pinned
+# Python tools between runs. Variables set on the make command line pass through
+# to the make in the container.
 OM_IMAGE ?= openmodelica/openmodelica:v1.27.1-ompython
 DOCKER_TARGET ?= test
+DOCKER_FLAGS ?=
 docker-test:
-	docker run --rm -v "$(CURDIR)":/work -w /work -v boblib-openmodelica:/root/.openmodelica \
-		-e PYTHONDONTWRITEBYTECODE=1 -e PIP_ROOT_USER_ACTION=ignore $(OM_IMAGE) sh -c '\
-		python3 -m pip install -q --upgrade pip -r Tests/requirements-dev.txt && \
-		make $(DOCKER_TARGET) PYTEST_WORKERS=$(PYTEST_WORKERS) PYTEST_FLAGS="-p no:cacheprovider"'
+	docker run --rm --init $(DOCKER_FLAGS) --user $$(id -u):$$(id -g) \
+		-e HOME=/work/build/docker-home -e PYTHONDONTWRITEBYTECODE=1 \
+		-v "$(CURDIR)":/work -w /work $(OM_IMAGE) sh -c '\
+		set -e; mkdir -p "$$HOME"; export PATH="$$HOME/.local/bin:$$PATH"; \
+		python3 -m pip install -q --user --no-warn-script-location -r Tests/requirements-dev.txt; \
+		make $(DOCKER_TARGET) $(MAKEOVERRIDES)'
 
 check: ci
 

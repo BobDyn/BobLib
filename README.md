@@ -113,15 +113,21 @@ worker builds it once. CI also splits the component job across four runners with
 `--boblib-shard N/4`, planned by recorded test time (below). A file with an
 `xdist_group` always stays on one shard, even if it sets `BOBLIB_SHARD_BY_TEST`.
 
-No OpenModelica installed? Run the same targets in the CI image with Docker:
+No OpenModelica or Python installed? You need only Docker and make. `make docker-test`
+runs targets in the CI image, `openmodelica/openmodelica:v1.27.1-ompython`:
 
 ```sh
-make docker-test                              # make test in the container
-make docker-test DOCKER_TARGET=test-additional   # what the CI component job runs
+make docker-test                                   # make test in the container
+make docker-test DOCKER_TARGET=test-additional     # what the CI component job runs
+make docker-test DOCKER_TARGET=modelica-fmu-export # VehicleFMI FMU in build/
 ```
 
-The Modelica libraries install into a `boblib-openmodelica` Docker volume on the
-first run and are reused after that.
+The container runs as your user and sees only the checkout. Variables on the
+command line, such as `PYTEST_WORKERS=4`, go to the make in the container. The
+Modelica libraries and the Python tools install into `build/docker-home` on the
+first run, so `make clean` makes the next run download them again. Older
+checkouts used a `boblib-openmodelica` volume. Remove it with
+`docker volume rm boblib-openmodelica`.
 
 GitHub CI intentionally uses a lighter default gate for pushes and pull
 requests: Python lint/tests, Modelica formatting, smoke translation,
