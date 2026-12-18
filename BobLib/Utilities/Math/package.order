@@ -3,3 +3,9 @@ Vector
 extendLinearTable
 interpolateFixed
 interpolateFixed_der
+bearingTable
+bearingCenterStiffness
+bearingInterval
+bearingLoad
+bearingLoad_der
+bearingLoad_der2

@@ -4,15 +4,21 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 TESTS_DIR = Path(__file__).resolve().parent
 if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
+
 
 import shard_plan  # noqa: E402
 
 
 def pytest_addoption(parser) -> None:
     group = parser.getgroup("boblib")
+    group.addoption("--boblib-impact-plan", default=os.environ.get("BOBLIB_IMPACT_PLAN"),
+                    help="JSON dependency selection plan from Tests/ci_changes.py")
+    group.addoption("--boblib-impact-report", help="Write selection decisions as JSON")
     group.addoption(
         "--boblib-shard",
         action="store",
@@ -62,6 +68,11 @@ def pytest_addoption(parser) -> None:
 
 
 def pytest_collection_modifyitems(config, items) -> None:
+    import impact_selection
+
+    if getattr(config, "_boblib_impact_plan", None) and items:
+        config._boblib_had_candidates = True
+    impact_selection.apply(config, items, TESTS_DIR.parent)
     shard = config.getoption("--boblib-shard")
     if not shard:
         return
@@ -85,3 +96,29 @@ def pytest_collection_modifyitems(config, items) -> None:
     if len(selected) != len(items):
         config.hook.pytest_deselected(items=[item for item in items if unit(item) not in keep])
         items[:] = selected
+
+
+def pytest_configure(config) -> None:
+    import impact_selection
+
+    impact_selection.configure(config, TESTS_DIR.parent)
+    config.addinivalue_line(
+        "markers", "modelica_models(*names): complete local Modelica dependencies; empty means none"
+    )
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node, error) -> None:
+    # The xdist controller delegates collection to its workers.
+    if not error and getattr(node, "workeroutput", {}).get("boblib_had_candidates"):
+        node.config._boblib_had_candidates = True
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    # A filtered shard may be empty. A broken collection with no candidates must fail.
+    config = session.config
+    had_candidates = getattr(config, "_boblib_had_candidates", False)
+    if hasattr(config, "workeroutput"):
+        config.workeroutput["boblib_had_candidates"] = had_candidates
+    if exitstatus == pytest.ExitCode.NO_TESTS_COLLECTED and had_candidates:
+        session.exitstatus = pytest.ExitCode.OK

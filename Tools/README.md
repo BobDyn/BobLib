@@ -38,6 +38,12 @@ entries describe fixed choices, not setters. Export fails when a numeric
 calibration is silently frozen, a known dependency becomes editable, or a
 VehicleDefn field disappears from compiler metadata.
 
+In the default vehicle export, each wheel bearing axis has a three-point law.
+The two signed loads derive from that axis's translation or rotation stiffness.
+Changing stiffness before initialization recalculates both endpoints and the
+associated damping. A native wrapper that explicitly binds measured bearing
+tables provides its own independent table entries.
+
 Spring and damper tables have 64 rows, with configurable active point counts.
 Aero maps have 16 points per axis. Only the active rows/cells participate;
 counts and ordered breakpoints are validated by the plant. Values in unused
@@ -153,3 +159,15 @@ purpose, add a glob for it to `.docs-check-ignore` at the repo root with a
 comment that says why. A `doc: <glob>` line skips whole files. A `make <glob>` line allows a `make`
 target that no makefile here defines. BobSim and
 lhre run the same script. Keep the copies the same.
+
+## Operating points
+
+The compiled system interface provides residuals and Jacobians for solving steady operating points. The native GGV tools trace acceleration limits over speed and direction. The YMD fixture applies a world-vertical holding torque at the chassis and reports the opposite torque as yaw moment demand. Its four-input export is separate from the three-command driving FMU.
+
+```sh
+python Tests/export_native_ymd.py --help
+python Tests/native_ymd.py --help
+python Tests/adaptive_native_ggv.py --help
+```
+
+These tools are experimental. Full-vehicle validation depends on the selected wrapper, operating region and convergence checks. The small compiled fixtures exercise the numerical interfaces.

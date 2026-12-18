@@ -33,6 +33,16 @@ change to user models.
   from accepted steady state; callers must inspect it rather than treating a
   zero process exit code as convergence. Invalid calibration still asserts.
 
+The migration guide linked above covers the following changes to suspension
+connections in existing models.
+
+- Bellcrank2 and Bellcrank3 contain the push/pullrod (#91). Connect the
+  wishbone rod pickup to the new `rodFrame` and set `rodMount`. Stabar contains
+  both drop links: connect to `leftDroplinkFrame`/`rightDroplinkFrame` (were
+  `leftArmFrame`/`rightArmFrame`) and set `leftDroplinkEnd`. The axle-level
+  `leftPushrod`, `rightPushrod`, `leftDroplink` and `rightDroplink` components
+  are removed.
+
 ### Fixed
 
 - Inverter power tapers continuously within `voltageDeratingBand` of each DC
@@ -46,8 +56,11 @@ change to user models.
   can no longer move the linkage to its second assembly (#91). These loops are
   now solved in closed form, like the wishbone loop, on the branch chosen at
   initialization. The bellcranks now contain their push/pullrods and the
-  stabilizer bar contains its drop links. Results on the original branch are
-  unchanged to 1e-12.
+  stabilizer bar contains its drop links. The single-axle test rig's
+  kinematics and loads are unchanged to 1e-12. That match does not cover
+  full-vehicle runs: the solver now integrates different equations, so expect
+  differences on the order of the solver tolerance. A push/pullrod pulled out of reach of its bellcrank now
+  stops the run with a message that names the rod.
 - Frame mass, CG, inertia and reference points, the aero mount offset and
   static toe and camber now take effect when overridden at run time. OMC used
   to fold them into the compiled model, so an override was accepted and did

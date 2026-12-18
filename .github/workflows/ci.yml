@@ -25,6 +25,49 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.classify.outputs.full }}
+      extra_tests: ${{ steps.classify.outputs.extra_tests }}
+      smoke: ${{ steps.classify.outputs.smoke }}
+      fmu: ${{ steps.classify.outputs.fmu }}
+      components: ${{ steps.classify.outputs.components }}
+      shards: ${{ steps.classify.outputs.shards }}
+      shard_count: ${{ steps.classify.outputs.shard_count }}
+      component_tests: ${{ steps.classify.outputs.component_tests }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Build reverse dependencies from both revisions without compiling models.
+      # Unknown inputs retain the full gate; pushes/tags/manual runs are full.
+      - name: Classify changed paths
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git diff --name-only --no-renames "$BASE...$HEAD" > /tmp/changed.txt
+            cat /tmp/changed.txt
+            python3 Tests/ci_changes.py --base "$(git merge-base "$BASE" "$HEAD")" --plan impact-plan.json < /tmp/changed.txt >> "$GITHUB_OUTPUT"
+          else
+            python3 Tests/ci_changes.py --full --plan impact-plan.json >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Retain dependency plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: modelica-impact-plan
+          path: impact-plan.json
+          if-no-files-found: error
+
   python:
     name: Python Checks
     runs-on: ubuntu-latest
@@ -55,11 +98,18 @@ jobs:
     name: OpenModelica Smoke
     runs-on: ubuntu-latest
     container: openmodelica/openmodelica:v1.27.1-ompython
-    needs: python
+    needs: [python, changes]
+    if: needs.changes.outputs.smoke == 'true'
+    env:
+      BOBLIB_IMPACT_PLAN: ${{ github.workspace }}/impact-plan.json
     timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: modelica-impact-plan
 
       - name: Install Python test dependency
         run: python3 -m pip install --upgrade pip -r Tests/requirements-dev.txt
@@ -74,21 +124,36 @@ jobs:
         run: make modelica-smoke
 
       - name: Check Modelica initialization baselines
-        run: make modelica-initialization
+        run: make modelica-initialization PYTEST_FLAGS="--boblib-impact-report=/tmp/initialization-selection.json"
+
+      - name: Retain test selection decisions
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: modelica-smoke-selection
+          path: /tmp/*-selection*.json
+          if-no-files-found: ignore
 
   modelica-components:
     name: OpenModelica Component Contracts (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     container: openmodelica/openmodelica:v1.27.1-ompython
-    needs: python
+    needs: [python, changes]
+    if: needs.changes.outputs.components == 'true'
+    env:
+      BOBLIB_IMPACT_PLAN: ${{ github.workspace }}/impact-plan.json
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.changes.outputs.shards) }}
 
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: modelica-impact-plan
 
       - name: Install Python test dependencies
         run: python3 -m pip install --upgrade pip -r Tests/requirements-dev.txt
@@ -103,7 +168,11 @@ jobs:
       # alone tops out near 2x (2 physical cores), so one xdist job took 48 min
       # against 17 min for this split.
       - name: Run component, contract and Python tests
-        run: make test-additional PYTEST_WORKERS=logical PYTEST_FLAGS="--junitxml=/tmp/boblib-components.xml -ra --boblib-shard ${{ matrix.shard }}/4"
+        env:
+          EXTRA_TESTS: ${{ needs.changes.outputs.extra_tests }}
+          COMPONENT_TESTS: ${{ needs.changes.outputs.component_tests }}
+          SHARD: ${{ matrix.shard }}/${{ needs.changes.outputs.shard_count }}
+        run: make test-additional PYTEST_WORKERS=logical EXTRA_TESTS="$EXTRA_TESTS" ${COMPONENT_TESTS:+ADDITIONAL_TESTS="$COMPONENT_TESTS"} PYTEST_FLAGS="--boblib-impact-report=/tmp/components-selection.json --junitxml=/tmp/boblib-components.xml -ra --boblib-shard $SHARD"
 
       - name: Retain component test results
         if: always()
@@ -113,6 +182,14 @@ jobs:
           path: /tmp/boblib-components.xml
           if-no-files-found: warn
 
+      - name: Retain test selection decisions
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: modelica-components-selection${{ matrix.shard }}
+          path: /tmp/*-selection*.json
+          if-no-files-found: ignore
+
   modelica-components-summary:
     # The one name for the ruleset to require. The shard names change with the
     # shard count, and a skipped matrix job reports only its unexpanded name,
@@ -121,7 +198,7 @@ jobs:
     # fails it. Python Checks is checked because its failure skips the shards.
     name: OpenModelica Component Contracts
     runs-on: ubuntu-latest
-    needs: [python, modelica-components]
+    needs: [python, changes, modelica-components]
     if: always()
     timeout-minutes: 5
 
@@ -129,11 +206,13 @@ jobs:
       - name: Check the contract shards
         env:
           PYTHON_RESULT: ${{ needs.python.result }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
           SHARDS_RESULT: ${{ needs.modelica-components.result }}
         run: |
           echo "Python Checks: $PYTHON_RESULT"
           echo "Component contract shards: $SHARDS_RESULT"
-          for result in "$PYTHON_RESULT" "$SHARDS_RESULT"; do
+          echo "Changes: $CHANGES_RESULT"
+          for result in "$CHANGES_RESULT" "$PYTHON_RESULT" "$SHARDS_RESULT"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               exit 1
             fi
@@ -177,11 +256,19 @@ jobs:
     name: FMU Export
     runs-on: ubuntu-latest
     container: openmodelica/openmodelica:v1.27.1-ompython
-    needs: python
+    needs: [python, changes]
+    if: needs.changes.outputs.fmu == 'true'
+    env:
+      PYTEST_FLAGS: --boblib-impact-report=/tmp/fmu-selection.json
+      BOBLIB_IMPACT_PLAN: ${{ github.workspace }}/impact-plan.json
     timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: modelica-impact-plan
 
       - name: Install Python test dependencies
         run: python3 -m pip install --upgrade pip -r Tests/requirements-dev.txt
@@ -193,6 +280,9 @@ jobs:
           key: om-libs-${{ hashFiles('msl_setup.mos') }}
 
       - name: Export and drive the FMUs
+        # Cold builds of the generated vehicle C can exceed 15 minutes on hosted runners.
+        env:
+          MODELICA_FMU_TIMEOUT_S: "1500"
         run: make modelica-fmu
 
       - name: Check reusable FMU runtime corrections
@@ -202,3 +292,11 @@ jobs:
 
       - name: Check native and FMU calibration dependencies
         run: python3 -m pytest Tests/test_calibration_dependencies.py
+
+      - name: Retain test selection decisions
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fmu-selection
+          path: /tmp/*-selection*.json
+          if-no-files-found: ignore

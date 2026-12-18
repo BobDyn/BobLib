@@ -10,6 +10,8 @@ TestRod
 TestShockLinkage
 TestShockLinkagePreload
 TestStabar
+TestTabularBearingSpring
+TestTabularBearingTorsion
 TestTabularDamper
 TestTabularDamperNonlinear
 TestTabularDamperRuntime

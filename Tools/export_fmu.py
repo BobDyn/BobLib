@@ -37,6 +37,13 @@ FLAGS = ('--ignoreCommandLineOptionsAnnotation=true '
 DERIVED = ('pVehicle.chassis.frame.mass.',) + tuple(
     f'pVehicle.chassis.{axle}.tire.wheel.compliance.{kind}Damping['
     for axle in ('frontAxle', 'rearAxle') for kind in ('translation', 'rotation'))
+# The default three-point bearing laws calculate their two signed loads from
+# stiffness. Wrappers with independent measured tables replace these bindings.
+DEFAULT_BEARING_LOADS = {
+    f'pVehicle.chassis.{axle}.tire.wheel.compliance.{law}{axis}Table[{row},2]'
+    for axle in ('frontAxle', 'rearAxle') for law in ('translation', 'rotation')
+    for axis in 'XYZ' for row in (1, 3)
+}
 DERIVED_NAMES = {
     f'pVehicle.chassis.{axle}.tire.force.{section}.UNLOADED_RADIUS'
     for axle in ('frontAxle', 'rearAxle') for section in ('setup', 'relaxation')
@@ -76,11 +83,25 @@ def source_fingerprint(root: Path) -> dict:
             'files': hashes}
 
 
+# Any spelling of a BobLib include directory, for example through a symlinked
+# root or with Windows separators. Quotes, spaces and parentheses end a path.
+ABSOLUTE_INCLUDE = re.compile(r'[^\s"\'()]*BobLib[\\/]+Resources[\\/]+Include\b', re.IGNORECASE)
+RELOCATABLE_INCLUDE = '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include'
+
+
 def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
-    """Keep BobLib's external C include closure inside the source FMU."""
+    """Keep BobLib's external C include closure inside the source FMU.
+
+    Fail if a CMake file still names an absolute BobLib include path after the
+    rewrite. Such an FMU does not rebuild from its sources on another machine.
+    """
     include = root / 'BobLib/Resources/Include'
     if not include.is_dir():
-        return {}
+        raise FileNotFoundError(f'BobLib native header directory {include} is missing. '
+                                'The source FMU cannot embed its headers.')
+    if not (sources / 'CMakeLists.txt').is_file():
+        raise FileNotFoundError(f'{sources / "CMakeLists.txt"} is missing. '
+                                'The exporter cannot make the include path relative.')
     destination = sources / 'boblib_include'
     destination.mkdir(exist_ok=True)
     hashes = {}
@@ -93,7 +114,14 @@ def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
     for name in ('CMakeLists.txt', 'CMakeLists.txt.in'):
         path = sources / name
         if path.is_file():
-            path.write_text(path.read_text().replace(str(include), '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include'))
+            text = path.read_text().replace(str(include), RELOCATABLE_INCLUDE)
+            stale = sorted(set(ABSOLUTE_INCLUDE.findall(text)))
+            if stale:
+                raise RuntimeError(
+                    f'{path} still names an absolute BobLib include path: {", ".join(stale)}. '
+                    f'The exporter expected {include}. The source FMU would not rebuild on '
+                    'another machine. Load BobLib from the expected path.')
+            path.write_text(text)
     return hashes
 
 
@@ -341,7 +369,7 @@ def parameter_manifest(xml: Path, *, controller: bool = False) -> dict:
             if name.endswith(('springPoints', 'damperPoints', 'frontPoints', 'rearPoints')) and kind != 'parameter':
                 unexpected.append(name)
                 continue
-            if name.startswith(DERIVED) or name in DERIVED_NAMES:
+            if name.startswith(DERIVED) or name in DERIVED_NAMES or name in DEFAULT_BEARING_LOADS:
                 if kind != 'calculatedParameter':
                     raise ValueError('Derived vehicle calibration lost its dependency: ' + name)
                 group = 'derived'

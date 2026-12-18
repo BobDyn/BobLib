@@ -6,9 +6,11 @@ model TestPowerLimitedMotor
 
   BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringForward(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {-100, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
-  BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringReverse(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {-100, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringReverse(pMotor(enablePeakTimer = false,
+    useTorqueTable = true, torqueTable = [0, 40; 2000, 20])) annotation(Placement(transformation(origin = {-100, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
-  BobLib.ElectricDrives.Internal.PowerLimitedMotor regenForward(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {200, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor regenForward(pMotor(enablePeakTimer = false,
+    useTorqueTable = true, torqueTable = [0, 40; 500, 20])) annotation(Placement(transformation(origin = {200, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
   BobLib.ElectricDrives.Internal.PowerLimitedMotor regenReverse(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {200, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
@@ -80,6 +82,10 @@ equation
   connect(standstill.flange, forwardLaunch.shaft) annotation(Line(points = {{-175, -110}, {-172, -110}, {-172, -149}, {-62, -149}, {-62, -110}, {-65, -110}}, color = {0, 0, 0}));
   connect(reverseStandstill.flange, reverseLaunch.shaft) annotation(Line(points = {{125, -110}, {128, -110}, {128, -149}, {238, -149}, {238, -110}, {235, -110}}, color = {0, 0, 0}));
 
+  assert(abs(motoringReverse.tau_lim - (40 - motoringReverse.rpm / 100)) < 1e-6,
+    "Reverse torque must follow the interpolated cap at absolute speed");
+  assert(abs(regenForward.tau_lim - 20) < 1e-6,
+    "Regeneration above the last speed must hold the final torque cap");
   assert(forwardMotoringPower >= -1e-8 and reverseMotoringPower >= -1e-8,
     "Motoring must deliver mechanical power in either direction");
   assert(forwardMotoringPower <= positivePower.k + 1e-6 and reverseMotoringPower <= positivePower.k + 1e-6,
