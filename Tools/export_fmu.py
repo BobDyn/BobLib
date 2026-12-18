@@ -37,6 +37,13 @@ FLAGS = ('--ignoreCommandLineOptionsAnnotation=true '
 DERIVED = ('pVehicle.chassis.frame.mass.',) + tuple(
     f'pVehicle.chassis.{axle}.tire.wheel.compliance.{kind}Damping['
     for axle in ('frontAxle', 'rearAxle') for kind in ('translation', 'rotation'))
+# The default three-point bearing laws calculate their two signed loads from
+# stiffness. Wrappers with independent measured tables replace these bindings.
+DEFAULT_BEARING_LOADS = {
+    f'pVehicle.chassis.{axle}.tire.wheel.compliance.{law}{axis}Table[{row},2]'
+    for axle in ('frontAxle', 'rearAxle') for law in ('translation', 'rotation')
+    for axis in 'XYZ' for row in (1, 3)
+}
 DERIVED_NAMES = {
     f'pVehicle.chassis.{axle}.tire.force.{section}.UNLOADED_RADIUS'
     for axle in ('frontAxle', 'rearAxle') for section in ('setup', 'relaxation')
@@ -362,7 +369,7 @@ def parameter_manifest(xml: Path, *, controller: bool = False) -> dict:
             if name.endswith(('springPoints', 'damperPoints', 'frontPoints', 'rearPoints')) and kind != 'parameter':
                 unexpected.append(name)
                 continue
-            if name.startswith(DERIVED) or name in DERIVED_NAMES:
+            if name.startswith(DERIVED) or name in DERIVED_NAMES or name in DEFAULT_BEARING_LOADS:
                 if kind != 'calculatedParameter':
                     raise ValueError('Derived vehicle calibration lost its dependency: ' + name)
                 group = 'derived'
