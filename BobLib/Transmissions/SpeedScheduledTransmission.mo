@@ -10,6 +10,7 @@ model SpeedScheduledTransmission
   extends VehicleInterfaces.Icons.Transmission;
 
   extends BobLib.Transmissions.Interfaces.Base(
+    final ratioMultiplier = appliedRatio / pTransmission.gearRatio,
     includeMount = includeEngineBearing or includeDrivelineBearing or usingMultiBodyEngine or usingMultiBodyDriveline);
 
   parameter Modelica.Mechanics.MultiBody.Types.Axis shaftAxis = {0, 1, 0}

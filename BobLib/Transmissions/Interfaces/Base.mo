@@ -13,6 +13,9 @@ partial model Base "Basic interface definition for a transmission"
     "= true, if connecting to a MultiBody driveline"
     annotation(choices(checkBox = true), Dialog(tab = "Advanced", group = "Only for 1D transmission", enable = not includeDrivelineBearing));
 
+  output Real ratioMultiplier = 1
+    "Instantaneous ratio relative to the calibrated fixed reduction";
+
 protected
   parameter Boolean includeMount = false "Include the transmission mount connection";
   parameter Boolean includeDrivelineBearing = false "Include the driveline bearing";
