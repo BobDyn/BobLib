@@ -216,3 +216,33 @@ debugging, OpenModelica diagnostics, and Python regression tooling.
 The [vehicle implementation catalog](development/vehicle-catalog.md) describes the
 parallel assembled, independent-coordinate and experimental compact models, their
 shared interfaces and native/FMU build selections.
+
+### Native steering benchmark
+
+The benchmark runs an existing VehicleSim executable in a fresh process per
+maneuver. Each run records the binary and initialization hashes, input overrides,
+termination reason, state events, elapsed wall time and signal traces. The
+following example compares the default nonlinear solver with the hybrid solver
+at 15 m/s. Each output directory must be new.
+
+```sh
+vehicle=/path/to/BuildBobLib/VehicleSim
+for solver in default hybrid
+do
+  python Tests/benchmark_response_solvers.py --build-dir "$vehicle" \
+    --executable BobLib.Experiments.Standards.VehicleSim --nls "$solver" \
+    --cases ramp-15 step-15 sine-15-1 --output "Build/$solver"
+done
+python Tests/compare_response_solvers.py Build/default Build/hybrid
+```
+
+The comparison requires identical binary and initialization hashes, solver
+tolerance and execution settings. Only the nonlinear solver may differ.
+A state event can shorten the last interval. The comparison uses post-event
+values at shared times and reports the end-time difference separately. Ramp samples
+are 2.5 ms apart and transient samples are 1 ms apart. The report includes the
+absolute numerical tolerances in SI units, including 0.05 N·m for handwheel
+torque. A speedup requires matching inputs and termination reasons, end times
+within 10 ms and agreement on every monitored signal. Wall time includes startup
+and CSV output. Repeated runs with alternating solver order help distinguish
+timing variation from a consistent gain.
