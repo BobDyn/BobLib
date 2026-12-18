@@ -165,6 +165,13 @@ you want signal before the branch is ready for review. Running on both events
 for the same branch produced two runs per commit writing to the same commit SHA,
 which made required status checks resolve unpredictably.
 
+The component contract tests run as four parallel shards,
+`OpenModelica Component Contracts (1/4)` to `(4/4)`. Require the single
+`OpenModelica Component Contracts` check instead of the shards: it waits for
+all of them, always reports, and fails if `Python Checks` or any shard fails or
+is cancelled. A skipped matrix job reports only its unexpanded name, so a
+ruleset that names the shards would leave a PR that skips them waiting forever.
+
 The component job runs in four shards. `Tests/shard_plan.py` deals the heaviest
 test files out first, each to the shard with the least work, from the times in
 `Tests/shard_durations.json`, so the shards finish together instead of waiting
@@ -199,3 +206,7 @@ and BobSim as the workflow entry point. A practical adoption path is:
 BobLib can support advanced vehicle dynamics and controls teams, but deep
 customization assumes a modeling lead who is comfortable with Modelica package
 debugging, OpenModelica diagnostics, and Python regression tooling.
+
+The [vehicle implementation catalog](development/vehicle-catalog.md) describes the
+parallel assembled, independent-coordinate and experimental compact models, their
+shared interfaces and native/FMU build selections.
