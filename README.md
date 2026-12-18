@@ -227,7 +227,10 @@ done
 python Tests/compare_response_solvers.py Build/default Build/hybrid
 ```
 
-The comparison uses the post-event value at shared sample times. Ramp samples
+The comparison requires identical binary and initialization hashes, solver
+tolerance and execution settings. Only the nonlinear solver may differ.
+A state event can shorten the last interval. The comparison uses post-event
+values at shared times and reports the end-time difference separately. Ramp samples
 are 2.5 ms apart and transient samples are 1 ms apart. The report includes the
 absolute numerical tolerances in SI units, including 0.05 N·m for handwheel
 torque. A speedup requires matching inputs and termination reasons, end times
