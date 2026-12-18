@@ -2,3 +2,4 @@ BaseSlipModel
 NoSlip
 KinematicSlip
 TransientSlip
+relaxationLengths

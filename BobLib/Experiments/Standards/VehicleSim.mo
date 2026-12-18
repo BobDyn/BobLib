@@ -3,6 +3,8 @@ within BobLib.Experiments.Standards;
 model VehicleSim
 
   "VehicleInterfaces-aligned BobLib vehicle simulation entrypoint"
+  replaceable model ChassisModel = BobLib.Chassis.DoubleWishbone constrainedby BobLib.Chassis.Interfaces.DynamicBase
+    "Chassis formulation retaining the standard maneuver initialization bindings" annotation(choicesAllMatching = true);
   parameter Boolean useRuntimeDamperTables = false "Read named front and rear damper curves when the simulation starts"
     annotation(Evaluate = false, choices(checkBox = true), Dialog(group = "Damper Parameters"));
   parameter String damperTableFile = "damper_tables.txt" "File containing the runtime force-velocity tables"
@@ -10,7 +12,9 @@ model VehicleSim
 
   extends BaseClasses.PartialVehicleSim(
     rearBrakePlacement = BobLib.Brakes.Types.Placement.Inboard,
-    chassis(
+    redeclare replaceable ChassisModel chassis(
+      redeclare record ChassisRecord = VehicleRecord.ChassisRecord,
+      pChassis = pVehicle.chassis,
       useRuntimeDamperTable = useRuntimeDamperTables,
       runtimeDamperTableFile = damperTableFile,
       chassisReferencePosition = pInitialization.chassisReferencePosition,

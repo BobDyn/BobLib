@@ -4,7 +4,13 @@ model VehicleFMI
 
   "Driver-input-only BobLib vehicle entrypoint for FMI, DIL, and early SIL coupling"
 
-  extends BaseClasses.PartialVehicleFMI;
+  replaceable model ChassisModel = BobLib.Chassis.DoubleWishbone constrainedby BobLib.Chassis.Interfaces.DynamicBase
+    "Chassis formulation sharing the external driver boundary" annotation(choicesAllMatching = true);
+
+  extends BaseClasses.PartialVehicleFMI(
+    redeclare replaceable ChassisModel chassis(
+      redeclare record ChassisRecord = VehicleRecord.ChassisRecord,
+      pChassis = pVehicle.chassis));
   extends BobLib.Icons.SimulationIcon;
 
   annotation(

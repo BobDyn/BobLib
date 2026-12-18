@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = json.loads((ROOT / 'Tools/architectures.json').read_text())
 DEFAULTS = ARCHITECTURES['defaults']
+IMPLEMENTATIONS = ARCHITECTURES['implementations']
 AXLES = {key: (value['tag'], value['model']) for key, value in ARCHITECTURES['axles'].items()}
 CURVE_CAPACITY = ARCHITECTURES['table_capacities']['curve_points']
 AERO_CAPACITY = ARCHITECTURES['table_capacities']['aero_axis_points']
@@ -123,9 +124,23 @@ def calibration_modifiers() -> str:
     return ',\n      '.join(calibration)
 
 
+def compiler_flags(implementation: str) -> str:
+    """Select the validated compiler policy without changing module globals."""
+    if implementation not in IMPLEMENTATIONS:
+        raise ValueError(f'Unsupported vehicle implementation: {implementation}')
+    if implementation == 'assembled':
+        return FLAGS
+    return FLAGS.replace('--generateDynamicJacobian=none', '--generateDynamicJacobian=numeric').replace(
+        '-d=NLSanalyticJacobian,disableStartCalc',
+        '-d=-NLSanalyticJacobian,-LSanalyticJacobian,disableStartCalc') + ' --postOptModules+=cseBinary --numProcs=2'
+
+
 def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
                   differential: str = DEFAULTS['differential'], front_brakes: str = DEFAULTS['front_brakes'],
-                  rear_brakes: str = DEFAULTS['rear_brakes']) -> tuple[str, str]:
+                  rear_brakes: str = DEFAULTS['rear_brakes'], implementation: str = 'assembled',
+                  rigid_halfshafts: bool = False) -> tuple[str, str]:
+    if implementation not in IMPLEMENTATIONS:
+        raise ValueError(f'Unsupported vehicle implementation: {implementation}')
     for key, value in [('differentials', differential), ('front_brakes', front_brakes), ('rear_brakes', rear_brakes)]:
         if value not in ARCHITECTURES[key]:
             raise ValueError(f'Unsupported {key}: {value}')
@@ -135,6 +150,10 @@ def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
     fr, fr_model = AXLES[front]
     rr, rr_model = AXLES[rear]
     name = f'BobLibVehicle_{fr}_{rr}'
+    if implementation != 'assembled':
+        name += '_' + implementation.title()
+    if rigid_halfshafts:
+        name += '_RigidShafts'
     if rotor_effects:
         name += '_RotorEffects'
     if differential != 'ClutchLSD':
@@ -145,9 +164,18 @@ def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
         name += '_Rear' + rear_brakes
     record = f'BobLib.Records.VehicleDefn.EVBatInvMotDiff_{fr}_{rr}Record'
     calibration = calibration_modifiers()
+    selected = IMPLEMENTATIONS[implementation]
+    if implementation == 'compact':
+        actuation = {'direct': 'Direct', 'bellcrank': 'Bellcrank', 'stabar': 'Stabilizer'}
+        axle_models = (f"redeclare model FrActuationModel = BobLib.Chassis.Suspension.Components.FittedActuation.{actuation[front]},\n"
+                       f"      redeclare model RrActuationModel = BobLib.Chassis.Suspension.Components.FittedActuation.{actuation[rear]}")
+    else:
+        axle_models = (f"redeclare model FrAxleModel = BobLib.Chassis.Suspension.{fr_model},\n"
+                       f"      redeclare model RrAxleModel = BobLib.Chassis.Suspension.{rr_model}")
+    shaft = '    driveline(final rigidHalfshafts=true),\n' if rigid_halfshafts else ''
     return name, f'''model {name}
   constant {record} defaultVehicle;
-  extends BobLib.Experiments.Standards.VehicleFMI(
+  extends BobLib.Experiments.Standards.{selected["fmi"]}(
     final headless=true,
     final differentialArchitecture=BobLib.Drivelines.Types.DifferentialArchitecture.{differential},
     final includeRotorEffects={str(rotor_effects).lower()},
@@ -155,11 +183,10 @@ def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
     final rearBrakePlacement=BobLib.Brakes.Types.Placement.{rear_brakes},
     pVehicle({calibration}),
     redeclare record VehicleRecord = {record},
-    redeclare BobLib.Chassis.DoubleWishbone chassis(
+{shaft}    chassis(
       final flatRoadFastPath=true,
       redeclare record ChassisRecord = {record}.ChassisRecord,
-      redeclare model FrAxleModel = BobLib.Chassis.Suspension.{fr_model},
-      redeclare model RrAxleModel = BobLib.Chassis.Suspension.{rr_model},
+      {axle_models},
       headless=headless,
       initialLongitudinalVelocity=initialVel,
       pChassis = pVehicle.chassis));
@@ -408,13 +435,19 @@ def run(command: list[str], cwd: Path, log: Path) -> None:
 
 def build(front: str, rear: str, output: Path, jobs: int, *, rotor_effects: bool = False,
           differential: str = DEFAULTS['differential'], front_brakes: str = DEFAULTS['front_brakes'],
-          rear_brakes: str = DEFAULTS['rear_brakes']) -> Path:
+          rear_brakes: str = DEFAULTS['rear_brakes'], implementation: str = 'assembled',
+          rigid_halfshafts: bool = False, cmake_options: tuple[str, ...] = ()) -> Path:
     name, source = vehicle_model(front, rear, rotor_effects=rotor_effects, differential=differential,
-                                 front_brakes=front_brakes, rear_brakes=rear_brakes)
+                                 front_brakes=front_brakes, rear_brakes=rear_brakes, implementation=implementation,
+                                 rigid_halfshafts=rigid_halfshafts)
     return build_source(name, source, output, jobs,
                         {'front': front, 'rear': rear, 'rotor_effects': rotor_effects,
                          'differential': differential, 'front_brakes': front_brakes,
-                         'rear_brakes': rear_brakes, 'fixed_models': ARCHITECTURES['fixed_models']})
+                         'rear_brakes': rear_brakes, 'fixed_models': ARCHITECTURES['fixed_models'],
+                         'implementation': implementation, 'experimental': IMPLEMENTATIONS[implementation]['experimental'],
+                         'rigid_halfshafts': rigid_halfshafts, 'real_time_qualified': False},
+                        flags=compiler_flags(implementation), cmake_options=cmake_options,
+                        optimization='-Os' if implementation == 'assembled' else '-O2')
 
 
 def build_driver(output: Path, jobs: int) -> Path:
@@ -425,7 +458,8 @@ def build_driver(output: Path, jobs: int) -> Path:
 
 def build_source(name: str, source: str, output: Path, jobs: int,
                  configuration: dict, *, controller: bool = False,
-                 cmake_options: tuple[str, ...] = (), optimization: str = "-Os") -> Path:
+                 cmake_options: tuple[str, ...] = (), optimization: str = "-Os", flags: str | None = None) -> Path:
+    flags = FLAGS if flags is None else flags
     if optimization not in {"-Os", "-O2", "-O3"}:
         raise ValueError("Unsupported C optimization level")
     started = time.perf_counter()
@@ -443,7 +477,7 @@ def build_source(name: str, source: str, output: Path, jobs: int,
 loadModel(VehicleInterfaces, {{{json.dumps(ARCHITECTURES["libraries"]["VehicleInterfaces"])}}});
 loadFile({json.dumps(str(ROOT / 'BobLib/package.mo'))});
 loadFile({json.dumps(str(model))});
-setCommandLineOptions({json.dumps(FLAGS.replace("disableStartCalc", "disableStartCalc,execstat"))});
+setCommandLineOptions({json.dumps(flags.replace("disableStartCalc", "disableStartCalc,execstat"))});
 buildModelFMU({name},version="2.0",fmuType="me_cs",fileNamePrefix="{name}",platforms={{""}});
 getErrorString();
 ''')
@@ -494,7 +528,7 @@ getErrorString();
                          'source': source_identity,
                          'omc': subprocess.check_output(['omc', '--version'], text=True).strip(),
                          'host': platform.platform(), 'machine': platform.machine(),
-                         'compiler_flags': FLAGS,
+                         'compiler_flags': flags,
                          'cmake_options': list(cmake_options),
                          'c_optimization': {'physics': optimization, 'metadata': '-O0'},
                          'table_capacities': {} if controller else {'curve_points': CURVE_CAPACITY,
@@ -544,6 +578,9 @@ getErrorString();
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--implementation', choices=IMPLEMENTATIONS, default='assembled')
+    parser.add_argument('--rigid-halfshafts', action='store_true')
+    parser.add_argument('--cmake-option', action='append', default=[])
     parser.add_argument('--front', choices=AXLES, default=DEFAULTS['front'])
     parser.add_argument('--rear', choices=AXLES, default=DEFAULTS['rear'])
     kind = parser.add_mutually_exclusive_group()
@@ -560,15 +597,17 @@ def main() -> None:
     if args.jobs < 1:
         parser.error('--jobs must be positive')
     if args.driver:
-        if args.rotor_effects:
-            parser.error('--rotor-effects applies to the vehicle plant')
+        if args.rotor_effects or args.implementation != 'assembled' or args.rigid_halfshafts or args.cmake_option:
+            parser.error('Implementation, shaft, rotor and CMake options apply to the vehicle plant')
         print(build_driver(args.output.resolve(), args.jobs), flush=True)
         return
     pairs = [(f, r) for f in AXLES for r in AXLES] if args.all else [(args.front, args.rear)]
     for front, rear in pairs:
         print(build(front, rear, args.output.resolve(), args.jobs,
                     rotor_effects=args.rotor_effects, differential=args.differential,
-                    front_brakes=args.front_brakes, rear_brakes=args.rear_brakes), flush=True)
+                    front_brakes=args.front_brakes, rear_brakes=args.rear_brakes,
+                    implementation=args.implementation, rigid_halfshafts=args.rigid_halfshafts,
+                    cmake_options=tuple(args.cmake_option)), flush=True)
 
 
 if __name__ == '__main__':

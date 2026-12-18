@@ -51,11 +51,11 @@ def test_failed_extraction_never_certifies_an_artifact(tmp_path, monkeypatch):
     root = tmp_path / "repo"
     (root / "BobLib").mkdir(parents=True)
     (root / "BobLib/package.mo").write_text("package BobLib end BobLib;")
-    prototypes = root / "Tools/lite/models"
+    prototypes = root / "Tests/fixtures"
     prototypes.mkdir(parents=True)
-    for name in ("RealTimeActuation.mo", "RealTimeActuationReference.mo"):
+    for name in ("FittedActuationReference.mo",):
         (prototypes / name).write_text("within;")
-    (root / "Tests").mkdir()
+    (root / "Tests").mkdir(exist_ok=True)
     for name in ("compare_full_coordinate_vehicles.py", "benchmark_coordinate_runtime.py"):
         (root / "Tests" / name).write_text("")
     monkeypatch.setattr(convert, "ROOT", root)
@@ -91,7 +91,6 @@ def test_export_is_repeatable_and_responds_to_geometry(tmp_path):
         sources = output / "sources"
         sources.mkdir(parents=True)
         (sources / "BobLib").symlink_to(convert.ROOT / "BobLib", target_is_directory=True)
-        shutil.copy2(convert.ROOT / "Tools/lite/models/RealTimeActuation.mo", sources)
         config = convert.recipe(None)
         if name == "changed":
             config["pVehicle"] = {"chassis": {"frontAxle": {"actuation": {
