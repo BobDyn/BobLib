@@ -229,6 +229,34 @@ def test_linear_systems_solve_exactly_with_reused_factors(linear_probe_fmu: Path
     assert math.isclose(result["time"][-1], 2.0)
 
 
+# Each torn nonlinear system in the exported C code lists its iteration
+# variables in a getIterationVarsNLS function, one "/* name kind */" per line.
+_NLS_GETTER = re.compile(r"void getIterationVarsNLS\w*\(.*?\n\}", re.S)
+_NLS_VARIABLE = re.compile(r"/\* (\S+) [^*]*\*/")
+# Bellcrank and anti-roll bar loops are closed analytically (BobLib #91). A
+# numeric solve there can converge on the other assembly and park the car.
+_CLOSED_FORM_LOOP = re.compile(r"(?i)bellcrank|stabar")
+
+
+def _nonlinear_iteration_variables(fmu: Path) -> set[str]:
+    names: set[str] = set()
+    with zipfile.ZipFile(fmu) as archive:
+        for member in archive.namelist():
+            if re.fullmatch(r"sources/[^/]*_02nls\.c", member):
+                code = archive.read(member).decode()
+                for getter in _NLS_GETTER.findall(code):
+                    names.update(_NLS_VARIABLE.findall(getter))
+    return names
+
+
+def test_vehicle_fmu_solves_no_bellcrank_or_stabar_loop_numerically(vehicle_fmu: Path) -> None:
+    names = _nonlinear_iteration_variables(vehicle_fmu)
+    # The tie-rod loops are still torn systems; finding them proves the parse.
+    assert names, "No nonlinear systems found; the FMU source layout may have changed"
+    loops = sorted(name for name in names if _CLOSED_FORM_LOOP.search(name))
+    assert not loops, f"Bellcrank or anti-roll bar loop solved numerically: {loops}"
+
+
 def test_vehicle_fmu_exposes_driver_inputs(vehicle_fmu: Path) -> None:
     description = fmpy.read_model_description(str(vehicle_fmu))
 
