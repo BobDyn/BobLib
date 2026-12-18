@@ -1,2 +1,4 @@
 ConstantEfficiencyGear
 FixedRatioGear
+VariableRatioGear
+SpeedGearScheduler
