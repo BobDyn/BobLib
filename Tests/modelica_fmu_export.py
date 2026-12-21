@@ -134,8 +134,15 @@ static void boblibStartInputs(ModelInstance *comp, const fmi2Real *start, fmi2Re
 
 static void boblibStopInputs(ModelInstance *comp)
 {
-  if (comp->solverInfo->solverMethod == S_CVODE && comp->solverInfo->solverData)
-    ((CVODE_SOLVER *)comp->solverInfo->solverData)->boblibSetInputs = NULL;
+  CVODE_SOLVER *cvodeData;
+  if (comp->solverInfo->solverMethod != S_CVODE || !comp->solverInfo->solverData)
+    return;
+  cvodeData = (CVODE_SOLVER *)comp->solverInfo->solverData;
+  /* After an error, the last call may leave the inputs anywhere on the ramp.
+   * Set them at the FMU's time, as the runtime does after each CVODE call. */
+  if (cvodeData->boblibSetInputs)
+    cvodeData->boblibSetInputs(comp, comp->fmuData->localData[0]->timeValue);
+  cvodeData->boblibSetInputs = NULL;
 }
 #endif
 
@@ -382,6 +389,13 @@ def input_ramp_edits() -> tuple[SourceEdit, ...]:
             "NUMBER_OF_REAL_INPUTS, sizeof(fmi2Real));\n"
             "  comp->boblib_input_vr = (fmi2ValueReference*)functions->allocateMemory("
             "NUMBER_OF_REAL_INPUTS, sizeof(fmi2ValueReference));\n",
+        ),
+        SourceEdit(
+            interface,
+            "#else\n  comp->input_real_derivative = NULL;\n#endif\n",
+            "#else\n  comp->input_real_derivative = NULL;\n"
+            "  comp->boblib_input_start = NULL;\n"
+            "  comp->boblib_input_vr = NULL;\n#endif\n",
         ),
         SourceEdit(
             interface,

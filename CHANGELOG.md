@@ -79,10 +79,12 @@ connections in existing models.
   an importer sets with `fmi2SetRealInputDerivatives` inside each CVODE call.
   Before, CVODE held each input at its value from the start of the call. An
   importer that sets no derivatives gets the same results as before. An
-  importer that ramps its commands over each step can solve much faster. In
-  lhre's Orion FMU, a ramp of all three driver inputs takes 15.0 ms of CPU per
-  20 ms step instead of 33.8 ms. The ramp moves the commands later by half a
-  step on average, so it is a choice for the importer.
+  importer that ramps its commands over each step can solve much faster. On
+  lhre's 30 s slalom bench at 20 ms steps, the Orion FMU takes 15.5 ms of CPU
+  per step with all three driver inputs ramped, and 34.2 ms with them held.
+  An importer that ramps from the last command to the new one applies each
+  command half a step later on average, so the ramp is its choice.
+  `Tools/export_fmu.py` does not get this edit.
 
 ## 0.2.0 - 2026-08-09
 
