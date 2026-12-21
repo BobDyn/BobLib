@@ -1,5 +1,6 @@
 """Guard the OMC 1.27.1 runtime source edits: the nonlinear initial-guess
-correction, the linear solver's factor reuse and CVODE's Jacobian age."""
+correction, the linear solver's factor reuse, CVODE's Jacobian age and the
+input derivatives inside CVODE."""
 from pathlib import Path
 
 import pytest
@@ -85,3 +86,23 @@ def test_cvode_keeps_its_jacobian(tmp_path: Path) -> None:
     steps = fmu_export.CVODE_JACOBIAN_STEPS
     assert steps > 51
     assert f"CVodeSetJacEvalFrequency(cvodeData->cvode_mem, {steps});" in cvode
+
+
+def test_cvode_applies_input_derivatives(tmp_path: Path) -> None:
+    original_sources(tmp_path)
+    fmu_export.apply_source_edits(tmp_path, "Probe")
+    cvode = (tmp_path / "simulation/solver/cvode_solver.c").read_text()
+    # Both the right-hand side and the root function set the inputs.
+    assert cvode.count(fmu_export.INPUT_RAMP_HOOK) == 2
+    interface = (tmp_path / "fmi-export/fmu2_model_interface.c").read_text()
+    assert interface.index("static void boblibStartInputs(") < interface.index(
+        "fmi2Status fmi2DoStep("
+    )
+    assert "  boblibStartInputs(comp, realInputDerivatives, t);\n" in interface
+    assert "doStep_cleanup:\n#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0\n" in interface
+    assert "void (*boblibSetInputs)(void *instance, double time);" in (
+        tmp_path / "simulation/solver/cvode_solver.h"
+    ).read_text()
+    assert "fmi2ValueReference* boblib_input_vr;" in (
+        tmp_path / "fmi-export/fmu2_model_interface.h"
+    ).read_text()

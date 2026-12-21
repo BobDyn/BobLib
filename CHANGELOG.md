@@ -75,6 +75,14 @@ connections in existing models.
   only within the solver's error. In lhre's Orion FMU, a 20 ms step takes
   43.3 ms of CPU on x86 instead of 140.9 ms. `Tools/export_fmu.py` does not
   get these edits.
+- FMUs from `Tests/modelica_fmu_export.py` now use the input derivatives that
+  an importer sets with `fmi2SetRealInputDerivatives` inside each CVODE call.
+  Before, CVODE held each input at its value from the start of the call. An
+  importer that sets no derivatives gets the same results as before. An
+  importer that ramps its commands over each step can solve much faster. In
+  lhre's Orion FMU, a ramp of all three driver inputs takes 15.0 ms of CPU per
+  20 ms step instead of 33.8 ms. The ramp moves the commands later by half a
+  step on average, so it is a choice for the importer.
 
 ## 0.2.0 - 2026-08-09
 
