@@ -280,8 +280,10 @@ def test_vehicle_fmu_solves_no_bellcrank_or_stabar_loop_numerically(vehicle_fmu:
     assert not loops, f"Bellcrank or anti-roll bar loop solved numerically: {loops}"
 
 
-def _ramp_probe_step(fmu: Path, u: float, du: float) -> tuple[float, float]:
-    """One 1 s step of RampProbe from u with input derivative du: x and crossed."""
+def _ramp_probe_steps(
+    fmu: Path, steps: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
+    """1 s steps of RampProbe, each from u with input derivative du: x and crossed after each."""
     from fmpy import extract, read_model_description
     from fmpy.fmi2 import FMU2Slave
 
@@ -294,31 +296,52 @@ def _ramp_probe_step(fmu: Path, u: float, du: float) -> tuple[float, float]:
         instanceName="probe",
     )
     slave.instantiate()
+    results = []
     try:
         slave.setupExperiment(tolerance=1e-8, startTime=0.0)
         slave.enterInitializationMode()
         slave.exitInitializationMode()
-        slave.setReal([refs["u"]], [u])
-        slave.setRealInputDerivatives([refs["u"]], [1], [du])
-        slave.doStep(currentCommunicationPoint=0.0, communicationStepSize=1.0)
-        x, crossed = slave.getReal([refs["x"], refs["crossed"]])
+        for k, (u, du) in enumerate(steps):
+            slave.setReal([refs["u"]], [u])
+            slave.setRealInputDerivatives([refs["u"]], [1], [du])
+            slave.doStep(currentCommunicationPoint=float(k), communicationStepSize=1.0)
+            x, crossed = slave.getReal([refs["x"], refs["crossed"]])
+            results.append((x, crossed))
         slave.terminate()
     finally:
         slave.freeInstance()
-    return x, crossed
+    return results
 
 
 def test_input_derivatives_apply_inside_a_step(ramp_probe_fmu: Path) -> None:
     # u ramps from 0 to 1 over the step. The integral is 0.5 and u crosses 0.5
     # at 0.5 s. Before the INPUT_RAMP edit, CVODE held u at 0 for the whole
     # step: x stayed 0 and the crossing showed at the end of the step, 1 s.
-    x, crossed = _ramp_probe_step(ramp_probe_fmu, 0.0, 1.0)
+    [(x, crossed)] = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0)])
     assert math.isclose(x, 0.5, abs_tol=1e-6), x
     assert math.isclose(crossed, 0.5, abs_tol=1e-6), crossed
 
 
+def test_a_ramp_starts_at_the_time_of_its_step(ramp_probe_fmu: Path) -> None:
+    # u holds 0 for 1 s, then ramps from 0 to 1 over [1, 2]. A ramp timed from
+    # 0 s instead of from the start of its step would cross at 1 s.
+    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 0.0), (0.0, 1.0)])
+    x, crossed = steps[-1]
+    assert math.isclose(x, 0.5, abs_tol=1e-6), x
+    assert math.isclose(crossed, 1.5, abs_tol=1e-6), crossed
+
+
+def test_a_ramp_ends_with_its_step(ramp_probe_fmu: Path) -> None:
+    # A step with no derivative after a ramp holds its own input, so x gains 1.
+    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0), (1.0, 0.0)])
+    assert [x for x, _ in steps] == [
+        pytest.approx(0.5, abs=1e-6),
+        pytest.approx(1.5, abs=1e-6),
+    ]
+
+
 def test_inputs_without_derivatives_hold_over_a_step(ramp_probe_fmu: Path) -> None:
-    x, crossed = _ramp_probe_step(ramp_probe_fmu, 1.0, 0.0)
+    [(x, crossed)] = _ramp_probe_steps(ramp_probe_fmu, [(1.0, 0.0)])
     assert math.isclose(x, 1.0, abs_tol=1e-6), x
     assert crossed == 0.0, crossed
 
