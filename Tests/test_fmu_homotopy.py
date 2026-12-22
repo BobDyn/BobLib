@@ -25,9 +25,9 @@ def test_homotopy_early_success_preserves_solution(tmp_path, monkeypatch):
     # This compiler reproducer has neither a vehicle record nor driver ports.
     monkeypatch.setattr(exporter, 'parameter_manifest', lambda *args, **kwargs: {})
     source = (ROOT/'development/omc_repros/HomotopyEarlySuccess.mo').read_text()
-    patch = exporter.guard_homotopy_initial_guess
+    edits = exporter.fmu_runtime.homotopy_edits
     for corrected in (False, True):
-        monkeypatch.setattr(exporter, 'guard_homotopy_initial_guess', patch if corrected else lambda text: text)
+        monkeypatch.setattr(exporter.fmu_runtime, 'homotopy_edits', edits if corrected else tuple)
         artifact = exporter.build_source('HomotopyEarlySuccess', source,
             tmp_path/('corrected' if corrected else 'original'), 2,
             {'kind': 'compiler-regression', 'corrected': corrected,
@@ -50,14 +50,10 @@ def test_driver_export_without_nonlinear_solver(tmp_path):
         pytest.skip('OpenModelica, Clang and CMake are required')
     fmpy = pytest.importorskip('fmpy')
     np = pytest.importorskip('numpy')
-    import json
-
     spec = importlib.util.spec_from_file_location('driver_export', ROOT/'Tools/export_fmu.py')
     exporter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(exporter)
     artifact = exporter.build_driver(tmp_path, 2)
-    manifest = json.loads((artifact.parent/'manifest.json').read_text())
-    assert 'homotopy_initial_guess_return' not in manifest['workarounds']
     names = ['time', 'speed', 'ay'] + [f'loads[{i}]' for i in range(1, 5)]
     inputs = np.array([(0., 15., 0., 1000., 1000., 1000., 1000.),
                        (.1, 15., 0., 1000., 1000., 1000., 1000.)],

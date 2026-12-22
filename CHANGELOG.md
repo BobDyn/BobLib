@@ -94,8 +94,7 @@ connections in existing models.
   of two or more unknowns reuse their last LU factors with refinement, and
   CVODE keeps its Jacobian for up to 500 steps instead of 51. Results change
   only within the solver's error. In lhre's Orion FMU, a 20 ms step takes
-  43.3 ms of CPU on x86 instead of 140.9 ms. `Tools/export_fmu.py` does not
-  get these edits.
+  43.3 ms of CPU on x86 instead of 140.9 ms.
 - FMUs from `Tests/modelica_fmu_export.py` now use the input derivatives that
   an importer sets with `fmi2SetRealInputDerivatives` inside each CVODE call.
   Before, CVODE held each input at its value from the start of the call. An
@@ -105,7 +104,32 @@ connections in existing models.
   per step with all three driver inputs ramped, and 34.2 ms with them held.
   An importer that ramps from the last command to the new one applies each
   command half a step later on average, so the ramp is its choice.
-  `Tools/export_fmu.py` does not get this edit.
+- `Tests/modelica_fmu_export.py` and `Tools/export_fmu.py` now share one solver
+  runtime, `Tools/fmu_runtime.py`. The catalog FMUs get the two changes above.
+  The `VehicleFMI` export carries BobLib's C headers, so it rebuilds from its own
+  sources on another machine, and clang no longer optimizes its metadata
+  initializer, which took most of the build.
+  Relations in the catalog FMUs now switch back only after they pass their
+  threshold by the full tolerance, as in the `VehicleFMI` export. Before, the
+  band was 10,000 times narrower.
+- Every exported FMU starts CVODE again when a Real input jumps between
+  communication steps. Before, only the catalog FMUs did. CVODE also starts
+  again when an input triggers an event at the start of a step, or when an
+  event lands within rounding of its end. In those two cases a `reinit` could
+  get lost.
+- An FMU that gets no tolerance from its importer now uses nominal values that
+  depend on parameters. `fmi2Reset` clears the input derivatives.
+- `fmi2SetupExperiment` rejects a requested tolerance that is not positive and
+  finite in every exported FMU, not only in the catalog.
+- Several instances of one FMU in a process no longer disturb each other. An
+  error in a C function, such as a suspension corner that cannot close, now fails
+  the step with `fmi2Error`. The instance then refuses further steps until
+  `fmi2Reset`. Before, it ended the host process in Python, or with a second
+  instance in any host. To free one instance no longer breaks the others, and
+  each instance keeps its own event tolerance. This needs a build with POSIX
+  threads, which both exporters make. Call the instances from one thread at a
+  time, because they share OpenModelica's memory pool. For parallel runs, use
+  processes.
 
 ## 0.2.0 - 2026-08-09
 

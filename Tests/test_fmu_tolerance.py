@@ -22,10 +22,12 @@ def test_cs_setup_tolerance(tmp_path, monkeypatch):
     exporter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(exporter)
     monkeypatch.setattr(exporter, 'parameter_manifest', lambda *args, **kwargs: {})
-    patch = exporter.apply_cs_tolerance
+    edits = exporter.fmu_runtime.source_edits
     source = (ROOT/'development/omc_repros/CoSimulationTolerance.mo').read_text()
     for corrected in (False, True):
-        monkeypatch.setattr(exporter, 'apply_cs_tolerance', patch if corrected else lambda text: text)
+        # The other edits build on the tolerance edits, so compare with OpenModelica's own runtime.
+        monkeypatch.setattr(exporter.fmu_runtime, 'source_edits',
+                            edits if corrected else lambda *args: ())
         artifact = exporter.build_source('CoSimulationTolerance', source,
             tmp_path/str(corrected), 2, {'kind': 'compiler-regression'}, controller=True)
         errors = {}

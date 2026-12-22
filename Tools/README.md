@@ -51,7 +51,7 @@ capacity have no effect. Array dimensions cannot change without rebuilding.
 
 ## Runtime compatibility and validation
 
-The exporter applies guarded workarounds to the generated OpenModelica runtime
+The exporter applies the guarded edits in `Tools/fmu_runtime.py` to the generated OpenModelica runtime
 copies for metadata compilation, tiny integration intervals, input changes,
 homotopy initialization, FMI tolerance and state-event localization. It does
 not modify the installed compiler. Unknown compiler source patterns fail the
