@@ -138,6 +138,37 @@ INPUT_RAMP_HOOK = (
     "    cvodeData->boblibSetInputs(cvodeData->boblibInstance, time);\n"
 )
 
+# After each step CVODE asks whether an event threshold was crossed, and
+# OpenModelica answers by evaluating the whole model again. Newton's iteration
+# has just evaluated it at the same time, at a state that differs from the
+# accepted one only by the last correction. When that difference is at most
+# EVENT_REUSE_TOLERANCES times the integration tolerance in every state, test the
+# thresholds with the values already computed. If they show a crossing, evaluate
+# the model at the accepted state and decide with those values: in a stiff model
+# a small change in a state can move an algebraic variable over a threshold that
+# it has not reached. A crossing that the old values miss shows in the next
+# check. A step makes about 1.4 evaluations and one such check, so this saves a
+# third of all evaluations. The first check of a communication step always
+# evaluates the model, because the importer may have changed the inputs.
+EVENT_REUSE_TOLERANCES = 30
+EVENT_REUSE = r"""/* BobLib export: whether the model still holds its values for (time, y), see
+ * EVENT_REUSE_TOLERANCES in BobLib's Tools/fmu_runtime.py. */
+static int boblibNearLastPoint(CVODE_SOLVER *cvodeData, double time, N_Vector y)
+{
+  long int i;
+  if (!cvodeData->boblibHavePoint || time != cvodeData->boblibTime
+      || CVodeGetErrWeights(cvodeData->cvode_mem, cvodeData->boblibWeight) != CV_SUCCESS)
+    return 0;
+  for (i = 0; i < cvodeData->N; i++)
+    /* Also stops on NaN. */
+    if (!(fabs(NV_Ith_S(y, i) - NV_Ith_S(cvodeData->boblibPoint, i))
+          * NV_Ith_S(cvodeData->boblibWeight, i) <= REUSE_TOLERANCES))
+      return 0;
+  return 1;
+}
+
+"""
+
 # An importer that holds each command over a communication step makes the inputs
 # jump between steps. CVODE's history then describes another right-hand side.
 # CVODE finds out by failing its error test again and again, and what it accepts
@@ -545,6 +576,111 @@ def input_ramp_edits() -> tuple[SourceEdit, ...]:
     )
 
 
+def equation_numbers(sources: Path, name: str, function: str) -> set[str] | None:
+    """The equations that a generated function evaluates, by OpenModelica's index.
+
+    None when no such function exists, for example for a model without states.
+    """
+    pattern = re.compile(
+        rf"^(?:static )?\w+ {re.escape(function)}\(.*?\n\{{\n(.*?)^\}}", re.MULTILINE | re.DOTALL
+    )
+    bodies = [
+        match.group(1)
+        for path in sorted(sources.glob(f"{name}*.c"))
+        for match in pattern.finditer(path.read_text(encoding="utf-8"))
+    ]
+    if len(bodies) > 1:
+        raise RuntimeError(f"Expected one {function} in {sources}, found {len(bodies)}")
+    if not bodies:
+        return None
+    return set(re.findall(rf"\b{re.escape(name)}_eqFunction_(\d+)\b", bodies[0]))
+
+
+def event_reuse_edits() -> tuple[SourceEdit, ...]:
+    """Edits that reuse a model evaluation in the event check, see EVENT_REUSE_TOLERANCES."""
+    cvode = "simulation/solver/cvode_solver.c"
+    rhs = "int cvodeRightHandSideODEFunction(realtype time, N_Vector y, N_Vector ydot, void *userData)\n{"
+    enter = '  infoStreamPrint(OMC_LOG_SOLVER_V, 1, "### eval cvodeRightHandSideODEFunction ###");\n'
+    roots = '  infoStreamPrint(OMC_LOG_SOLVER_V, 1, "### eval rootsFunctionCVODE ###");\n'
+    evaluate = (
+        "  {\n"
+        "    long int i;\n"
+        "    for (i = 0; i < cvodeData->N; i++)\n"
+        "    {\n"
+        "      data->localData[0]->realVars[i] = NV_Ith_S(y, i);\n"
+        "    }\n"
+        "  }\n"
+        "  /* eval needed equations (exclude from timer) */\n"
+        "  data->callback->function_ZeroCrossingsEquations(data, threadData);\n"
+    )
+    crossings = "  data->callback->function_ZeroCrossings(data, threadData, gout);\n"
+    start = "  N_VSetArrayPointer(states, cvodeData->y);\n"
+    return (
+        SourceEdit(
+            "simulation/solver/cvode_solver.h",
+            "  CVODE_USERDATA *simData;\n",
+            "  CVODE_USERDATA *simData;\n"
+            "  N_Vector boblibPoint;   /* states of the last right-hand side */\n"
+            "  N_Vector boblibWeight;  /* CVODE's error weights */\n"
+            "  double boblibTime;      /* time of the last right-hand side */\n"
+            "  int boblibHavePoint;    /* the model still holds its values */\n"
+            "  double *boblibSigns;    /* the last result of the event check */\n",
+        ),
+        SourceEdit(cvode, rhs, EVENT_REUSE.replace("REUSE_TOLERANCES))", f"{EVENT_REUSE_TOLERANCES}))") + rhs),
+        SourceEdit(
+            cvode,
+            "  int saveJumpState;\n\n" + roots,
+            "  int saveJumpState, reuse;\n"
+            "  const size_t signs = data->modelData->nZeroCrossings * sizeof(double);\n\n" + roots,
+        ),
+        SourceEdit(cvode, enter, "  cvodeData->boblibHavePoint = 0;\n" + enter),
+        SourceEdit(
+            cvode,
+            "  /* TODO: Scale result */\n\n  success = 1;\n",
+            "  /* TODO: Scale result */\n\n"
+            "  N_VScale(1.0, y, cvodeData->boblibPoint);\n"
+            "  cvodeData->boblibTime = time;\n"
+            "  cvodeData->boblibHavePoint = 1;\n"
+            "  success = 1;\n",
+        ),
+        SourceEdit(
+            cvode,
+            "  /* Allocate CVODE memory block */\n",
+            "  cvodeData->boblibPoint = N_VNew_Serial(cvodeData->N);\n"
+            "  cvodeData->boblibWeight = N_VNew_Serial(cvodeData->N);\n"
+            "  cvodeData->boblibHavePoint = 0;\n"
+            "  assertStreamPrint(threadData, cvodeData->boblibPoint && cvodeData->boblibWeight,\n"
+            '                    "SUNDIALS_ERROR: N_VNew_Serial failed - returned NULL pointer.");\n'
+            "  cvodeData->boblibSigns = (double *)calloc(data->modelData->nZeroCrossings + 1, sizeof(double));\n"
+            "  assertStreamPrint(threadData, NULL != cvodeData->boblibSigns,\n"
+            '                    "Could not allocate the event check.");\n\n'
+            "  /* Allocate CVODE memory block */\n",
+        ),
+        SourceEdit(
+            cvode,
+            "  /* Free work arrays */\n",
+            "  /* Free work arrays */\n"
+            "  N_VDestroy_Serial(cvodeData->boblibPoint);\n"
+            "  N_VDestroy_Serial(cvodeData->boblibWeight);\n"
+            "  free(cvodeData->boblibSigns);\n",
+        ),
+        SourceEdit(
+            cvode,
+            evaluate + crossings,
+            "  reuse = boblibNearLastPoint(cvodeData, time, y);\n"
+            "  if (reuse)\n"
+            "    data->callback->function_ZeroCrossings(data, threadData, gout);\n"
+            "  if (!reuse || memcmp(gout, cvodeData->boblibSigns, signs) != 0)\n"
+            "  {\n"
+            "    cvodeData->boblibHavePoint = 0;\n"
+            + "".join(f"  {line}\n" for line in (evaluate + crossings).splitlines())
+            + "  }\n"
+            "  memcpy(cvodeData->boblibSigns, gout, signs);\n",
+        ),
+        SourceEdit(cvode, start, "  cvodeData->boblibHavePoint = 0;\n" + start),
+    )
+
+
 LAPACK = "simulation/solver/linearSolverLapack.c"
 LAPACK_H = "simulation/solver/linearSolverLapack.h"
 
@@ -734,9 +870,14 @@ def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
     return hashes
 
 
-def source_edits(sources: Path) -> tuple[SourceEdit, ...]:
-    """Every edit that applies to the FMU sources in ``sources``."""
+def source_edits(sources: Path, name: str) -> tuple[SourceEdit, ...]:
+    """Every edit that applies to the sources of FMU ``name`` in ``sources``."""
     edits = solver_edits() + tolerance_edits() + event_edits() + input_ramp_edits()
+    # The right-hand side must evaluate all that the event check needs.
+    events = equation_numbers(sources, name, f"{name}_function_ZeroCrossingsEquations")
+    rates = equation_numbers(sources, name, "functionODE_system0")
+    if events is not None and rates is not None and events <= rates:
+        edits += event_reuse_edits()
     if (sources / HOMOTOPY).is_file():
         edits += homotopy_edits()
     if (sources / LAPACK).is_file():
@@ -771,7 +912,7 @@ def prepare_sources(sources: Path, name: str, package_root: Path) -> dict[str, s
     hashes = embed_native_headers(package_root, sources)
     initializer = sources / f"{name}_init_fmu.c"
     initializer.write_text(split_initializer(initializer.read_text(encoding="utf-8"), name), encoding="utf-8")
-    apply_edits(sources, source_edits(sources))
+    apply_edits(sources, source_edits(sources, name))
     # Optimizing hundreds of thousands of assignments that run once takes
     # clang many minutes and gains nothing.
     with (sources / "CMakeLists.txt").open("a", encoding="utf-8") as stream:
