@@ -29,6 +29,12 @@ change to user models.
   vehicle record (`tire.wheel.vertical`). Before, `DoubleWishbone` and `Compact`
   used 100,000 N/m and 750 N s/m for every car and ignored the record. The shipped
   vehicles have 98,947 N/m and 115.844 N s/m.
+- `make build-lite` builds the Lite FMU with the shared exporter. It used to run
+  a separate conversion of the default vehicle to fitted axles, with its own
+  model, compiler flags and comparison. `LITE_DIRECT_FMU=1` still builds
+  LiteDirect for BobDIL, and `LITE_CONFIG` now needs it. For another calibration
+  of the Lite FMU, extend `VehicleFMICompact`. A second build into the same folder
+  replaces the FMU.
 - `VehicleFMICompact` starts from its own calibration, as `VehicleFMI` does. It
   used the settled pose of the default vehicle, which is wrong for any other car.
   CI now exports it as the Lite FMU and compares it with `VehicleFMI`.

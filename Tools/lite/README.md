@@ -10,14 +10,15 @@ There are two compact vehicle FMUs. Use the first one unless you need BobDIL.
 | Inputs, outputs, units | The same as `VehicleFMI` | Its own list for BobDIL |
 | Solver | CVODE with the shared runtime of `Tools/fmu_runtime.py` | A separate CVODE driver in an x86-64 worker process |
 | Platforms | Every platform that can compile the exported sources, arm64 included | Linux x86-64 |
-| Build | `Tools/export_fmu.py --implementation compact` | `make build-lite LITE_DIRECT_FMU=1` |
+| Build | `make build-lite`, or `Tools/export_fmu.py --implementation compact` for another layout | `make build-lite LITE_DIRECT_FMU=1` |
 | Check | `test_lite_fmu_reproduces_the_assembled_vehicle` in CI | The checks in this folder |
 
 The Lite FMU has the same bodies, tires, driveline and controls as the
 assembled `VehicleFMI`. Only the formulation differs, so the two must agree to
 solver error. `Tests/test_modelica_fmu_export.py` checks that on a launch, a
 turn, a stop and a relaunch, for the shipped car and layout. The assembled vehicle
-stays the reference.
+stays the reference. The test builds both with `Tests/modelica_fmu_export.py`.
+`Tools/export_fmu.py` uses the same model and runtime with other compiler flags.
 
 ## Components
 
@@ -25,14 +26,16 @@ The mechanics under `BobLib.Chassis.Internal.Lite` assemble shared geometry and
 body inertia. They expose mechanical ports for the surrounding Modelica plant.
 They are internal components, not a replacement vehicle default.
 
-`Tools/build_lite.py` supports only the shipped `VehicleSim` architecture with
-front and rear bellcrank/stabilizer actuation. Its optional JSON recipe accepts
-schema_version=1, vehicle, pVehicle and pInitialization. Calibration stays in
-nested records. Unknown architecture fields, other vehicle names, executable
-expressions and nonfinite values fail explicitly. The generator fits the existing
-massless actuation model, checks components and five full-vehicle maneuvers, and
-benchmarks the generated artifact. This does not implement a general Modelica
-converter or qualify a compact generalized vehicle.
+`Tools/build_lite.py` builds the Lite FMU of the default layout with the shared
+exporter. `--direct-fmu` builds LiteDirect instead. Its optional JSON recipe
+accepts schema_version=1, vehicle, pVehicle and pInitialization. Calibration
+stays in nested records. Unknown architecture fields, other vehicle names,
+executable expressions and nonfinite values fail explicitly. The Lite FMU needs
+no recipe: its `pVehicle` calibration values are FMU parameters, and a vehicle
+record of your own selects another car. `make build-lite` checks that every
+calibration value stays a parameter. `Tests/modelica_fmu_export.py` does not:
+OpenModelica can turn a value into a `calculatedParameter` there, and a new
+start value then has no effect. Change the vehicle record instead.
 
 The fitted-actuation components live in
 `BobLib.Chassis.Suspension.Components.FittedActuation`. Its coordinate range
@@ -72,7 +75,6 @@ Python dependencies in `Tests/requirements-dev.txt`. Use new artifact directorie
 ```sh
 omc msl_setup.mos
 python -m pytest Tests/test_build_lite.py Tests/test_fitted_actuation_prototype.py Tests/test_lite_geometry_cache.py Tests/test_lite_dynamics.py Tests/test_fmu_export.py
-python Tools/build_lite.py --output /path/to/new-conversion --repetitions 1
 python Tools/export_fmu.py --implementation compact --output /path/to/new-fmu --jobs 2
 ```
 
@@ -82,10 +84,7 @@ exported CMake search path. Supply explicit overrides when needed, for example
 `--cmake-option=-DSUNDIALS_NVECSERIAL_LIBRARY=/path/to/libsundials_nvecserial.a`.
 Paths are recorded in the artifact manifest, not embedded in repository source.
 
-Generated sources, binaries, FMUs and traces belong outside source PRs. Conversion
-failures retain a failed manifest and logs. Successful conversion is labeled
-validated_experimental and never real_time_qualified. Existing generated-code
-solver patches are not applied by these tools.
+Generated sources, binaries, FMUs and traces belong outside source PRs.
 
 The integration check `python Tests/check_compact_fmu.py artifact.fmu report.json`
 verifies embedded header hashes and binary dependencies, reads actual FMI
