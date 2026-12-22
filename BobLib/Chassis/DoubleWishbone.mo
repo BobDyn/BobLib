@@ -104,6 +104,10 @@ model DoubleWishbone
 
   extends BobLib.Chassis.BaseClasses.PartialChassis(
     chassisReferencePosition = pInitializationCG,
+    frontTireStiffness = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+    rearTireStiffness = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+    frontTireDamping = pChassis.frontAxle.tire.wheel.vertical.wheelD,
+    rearTireDamping = pChassis.rearAxle.tire.wheel.vertical.wheelD,
     final frontWheelRadius = pChassis.frontAxle.tire.wheel.geometry.R0,
     final rearWheelRadius = pChassis.rearAxle.tire.wheel.geometry.R0,
     final contactPatchPosition_1 =
