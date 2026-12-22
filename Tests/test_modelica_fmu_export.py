@@ -47,10 +47,15 @@ equation
 end ResetProbe;"""
 
 # x = exp(-t), so the error at the end shows the tolerance CVODE used.
+# y sets the step size, unless its large nominal value reaches the solver. That
+# value depends on a parameter, so it is not known at fmi2Instantiate.
 DECAY_PROBE = """model DecayProbe
+  parameter Real scale = 1e4;
   Real x(start = 1, fixed = true);
+  Real y(start = 0, fixed = true, nominal = max(scale, 1));
 equation
   der(x) = -x;
+  der(y) = 20 * cos(20 * time) - y;
 end DecayProbe;"""
 
 
@@ -83,6 +88,55 @@ equation
     crossed = time;
   end when;
 end RampProbe;"""
+
+
+# f follows a stiff state. A change in x of one solver tolerance moves f by a
+# large part of the threshold, so an event check on a state that is only near the
+# accepted one sees crossings that do not exist. f is about -cos(time), so it
+# passes 0.5 in size 7 times in 10 s, and the events count each rise.
+STIFF_PROBE = """model StiffProbe
+  Real x(start = 0, fixed = true);
+  Real f;
+  Integer crossings(start = 0, fixed = true);
+equation
+  f = -1e4 * (x - sin(time));
+  der(x) = f;
+  when abs(f) > 0.5 then
+    crossings = pre(crossings) + 1;
+  end when;
+end StiffProbe;"""
+
+
+# u is a gain. A Jacobian kept from a large gain is wrong for a small one, and
+# CVODE cannot tell. x follows r at the rate u. on resets x between steps.
+GAIN_PROBE = """model GainProbe
+  input Real u(start = 1);
+  input Real r(start = 0);
+  input Boolean on(start = false);
+  Real x(start = 0, fixed = true);
+  Real y(start = 0, fixed = true);
+  Integer resets(start = 0, fixed = true);
+equation
+  der(x) = -u * (x - r);
+  der(y) = 1;
+  when on then
+    reinit(y, 10);
+    resets = pre(resets) + 1;
+  end when;
+end GainProbe;"""
+
+
+# The reset lands 4e-16 s before the end of a 0.1 s step.
+SAW_PROBE = """model SawProbe
+  Real x(start = 0, fixed = true);
+  Integer resets(start = 0, fixed = true);
+equation
+  der(x) = 1;
+  when sample(0.09999999999999960, 10) then
+    reinit(x, 0);
+    resets = pre(resets) + 1;
+  end when;
+end SawProbe;"""
 
 
 def _linear_probe_solution(time: float, x: float) -> np.ndarray:
@@ -165,6 +219,114 @@ def ramp_probe_fmu(
     return _export(pytestconfig, tmp_path_factory, name="RampProbe", model=RAMP_PROBE)
 
 
+@pytest.fixture(scope="module")
+def restart_probe_fmus(
+    pytestconfig: pytest.Config,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[str, Path]:
+    probes = {"StiffProbe": STIFF_PROBE, "GainProbe": GAIN_PROBE, "SawProbe": SAW_PROBE}
+    return {
+        name: _export(pytestconfig, tmp_path_factory, name=name, model=model)
+        for name, model in probes.items()
+    }
+
+
+class _Probe:
+    """An FMU instance that takes held inputs step by step."""
+
+    def __init__(self, fmu: Path, tolerance: float) -> None:
+        from fmpy import extract, read_model_description
+        from fmpy.fmi2 import FMU2Slave
+
+        description = read_model_description(str(fmu))
+        self.refs = {v.name: v.valueReference for v in description.modelVariables}
+        self.slave = FMU2Slave(
+            guid=description.guid,
+            unzipDirectory=extract(str(fmu)),
+            modelIdentifier=description.coSimulation.modelIdentifier,
+            instanceName="probe",
+        )
+        self.slave.instantiate()
+        self.start(tolerance)
+
+    def start(self, tolerance: float) -> None:
+        self.slave.setupExperiment(tolerance=tolerance, startTime=0.0)
+        self.slave.enterInitializationMode()
+        self.slave.exitInitializationMode()
+        self.time = 0.0
+
+    def __enter__(self) -> _Probe:
+        return self
+
+    def __exit__(self, *error: object) -> None:
+        self.slave.freeInstance()
+
+    def step(self, end: float, **inputs: float | bool) -> None:
+        for name, value in inputs.items():
+            if isinstance(value, bool):
+                self.slave.setBoolean([self.refs[name]], [value])
+            else:
+                self.slave.setReal([self.refs[name]], [value])
+        self.slave.doStep(
+            currentCommunicationPoint=self.time, communicationStepSize=end - self.time
+        )
+        self.time = end
+
+    def real(self, name: str) -> float:
+        return self.slave.getReal([self.refs[name]])[0]
+
+    def integer(self, name: str) -> int:
+        return self.slave.getInteger([self.refs[name]])[0]
+
+
+@pytest.mark.parametrize("tolerance", [1e-4, 1e-6])
+def test_a_stiff_model_has_no_events_that_do_not_exist(
+    restart_probe_fmus: dict[str, Path], tolerance: float
+) -> None:
+    with _Probe(restart_probe_fmus["StiffProbe"], tolerance) as probe:
+        for k in range(1, 1001):
+            probe.step(0.01 * k)
+        # abs(cos(t)) rises over 0.5 at the start and once in each half turn.
+        assert probe.integer("crossings") == 1 + sum(
+            math.pi * n - math.pi / 3 < 10.0 for n in range(1, 5)
+        )
+
+
+@pytest.mark.parametrize("tolerance", [1e-4, 1e-6])
+def test_a_gain_that_an_input_switches_keeps_the_accuracy(
+    restart_probe_fmus: dict[str, Path], tolerance: float
+) -> None:
+    with _Probe(restart_probe_fmus["GainProbe"], tolerance) as probe:
+        exact = worst = 0.0
+        for k in range(1, 401):
+            gain = 1.0 if (k // 10) % 2 else 1e4
+            target = math.sin(0.7 * k)
+            probe.step(0.01 * k, u=gain, r=target)
+            exact = target + (exact - target) * math.exp(-0.01 * gain)
+            worst = max(worst, abs(probe.real("x") - exact))
+    # When CVODE does not start again at each jump, the error is over 100
+    # tolerances.
+    assert worst < 50 * tolerance, worst
+
+
+def test_a_boolean_input_can_reset_a_state(restart_probe_fmus: dict[str, Path]) -> None:
+    with _Probe(restart_probe_fmus["GainProbe"], 1e-8) as probe:
+        probe.step(1.0, on=False)
+        probe.step(2.0, on=True)
+        assert probe.integer("resets") == 1
+        assert math.isclose(probe.real("y"), 11.0, abs_tol=1e-6), probe.real("y")
+
+
+def test_a_reset_within_rounding_of_a_step_end_is_kept(
+    restart_probe_fmus: dict[str, Path],
+) -> None:
+    with _Probe(restart_probe_fmus["SawProbe"], 1e-8) as probe:
+        probe.step(0.1)
+        probe.step(0.15)
+        assert probe.integer("resets") == 1
+        assert math.isclose(probe.real("x"), 0.05, abs_tol=1e-6), probe.real("x")
+
+
 def test_state_events_are_found_inside_a_step(reset_probe_fmu: Path) -> None:
     result = fmpy.simulate_fmu(
         str(reset_probe_fmu),
@@ -183,7 +345,7 @@ def test_chattering_guard_fails_the_step(reset_probe_fmu: Path) -> None:
 
     # 125 resets fall in a 125 s step, more than CHATTERING_STATE_EVENTS, so the
     # step fails rather than skip any. In 0.3 s steps all 250 happen.
-    assert fmu_export.CHATTERING_STATE_EVENTS < 125
+    assert fmu_export.fmu_runtime.CHATTERING_STATE_EVENTS < 125
     with pytest.raises(FMICallException) as error:
         fmpy.simulate_fmu(
             str(reset_probe_fmu),
@@ -221,6 +383,22 @@ def test_requested_tolerance_reaches_cvode(decay_probe_fmu: Path) -> None:
     # Before the tolerance edit both runs used the default 1e-6 and erred by 7.8e-7.
     assert errors[1e-9] < 1e-7, errors
     assert errors[1e-2] > 100 * errors[1e-9], errors
+
+
+def test_the_default_tolerance_uses_the_nominal_values(decay_probe_fmu: Path) -> None:
+    runs = [
+        fmpy.simulate_fmu(
+            str(decay_probe_fmu),
+            fmi_type="CoSimulation",
+            stop_time=5.0,
+            output_interval=1.0,
+            relative_tolerance=tolerance,
+            output=["x", "y"],
+        )
+        for tolerance in (None, 1e-6)
+    ]
+    # 1e-6 is the default, so asking for it must change nothing.
+    assert np.array_equal(runs[0]["y"], runs[1]["y"]), runs
 
 
 def test_linear_systems_solve_exactly_with_reused_factors(linear_probe_fmu: Path) -> None:
@@ -344,6 +522,17 @@ def test_inputs_without_derivatives_hold_over_a_step(ramp_probe_fmu: Path) -> No
     [(x, crossed)] = _ramp_probe_steps(ramp_probe_fmu, [(1.0, 0.0)])
     assert math.isclose(x, 1.0, abs_tol=1e-6), x
     assert crossed == 0.0, crossed
+
+
+def test_a_reset_forgets_the_input_derivatives(ramp_probe_fmu: Path) -> None:
+    with _Probe(ramp_probe_fmu, 1e-6) as probe:
+        probe.slave.setRealInputDerivatives([probe.refs["u"]], [1], [1.0])
+        probe.step(1.0, u=0.0)
+        assert math.isclose(probe.real("x"), 0.5, abs_tol=1e-5)
+        probe.slave.reset()
+        probe.start(1e-6)
+        probe.step(1.0, u=0.0)
+        assert math.isclose(probe.real("x"), 0.0, abs_tol=1e-6), probe.real("x")
 
 
 def test_vehicle_fmu_exposes_driver_inputs(vehicle_fmu: Path) -> None:

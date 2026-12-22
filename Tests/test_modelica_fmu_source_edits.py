@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-import modelica_fmu_export as fmu_export
+import modelica_fmu_export
+
+runtime = modelica_fmu_export.fmu_runtime
 
 HOMOTOPY = "simulation/solver/nonlinearSolverHomotopy.c"
 EARLY_SUCCESS = (
@@ -17,24 +19,29 @@ EARLY_SUCCESS = (
 
 
 def original_sources(root: Path) -> None:
-    for edit in fmu_export.source_edits("Probe"):
+    for edit in runtime.source_edits(root):
         path = root / edit.path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a") as stream:
-            stream.write(edit.old)
+        text = path.read_text() if path.exists() else ""
+        if edit.old not in text:
+            path.write_text(text + edit.old)
+
+
+def apply(root: Path) -> None:
+    runtime.apply_edits(root, runtime.source_edits(root))
 
 
 def test_accepted_initial_guess_is_returned(tmp_path: Path) -> None:
     original_sources(tmp_path)
     path = tmp_path / HOMOTOPY
     path.write_text(EARLY_SUCCESS)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
+    apply(tmp_path)
     assert path.read_text() == EARLY_SUCCESS.replace("homotopyData->x,", "homotopyData->x0,")
 
 
 def test_models_without_nonlinear_solver_still_export(tmp_path: Path) -> None:
     original_sources(tmp_path)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
+    apply(tmp_path)
     assert not (tmp_path / HOMOTOPY).exists()
 
 
@@ -42,11 +49,11 @@ def test_unknown_nonlinear_runtime_is_rejected(tmp_path: Path) -> None:
     original_sources(tmp_path)
     (tmp_path / HOMOTOPY).write_text("changed upstream runtime")
     with pytest.raises(RuntimeError, match="no longer matches"):
-        fmu_export.apply_source_edits(tmp_path, "Probe")
+        apply(tmp_path)
 
 
 def _original_linear_solver(root: Path) -> None:
-    for edit in fmu_export.linear_solver_edits():
+    for edit in runtime.linear_solver_edits():
         path = root / edit.path
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a") as stream:
@@ -56,49 +63,49 @@ def _original_linear_solver(root: Path) -> None:
 def test_linear_solver_reuses_factors(tmp_path: Path) -> None:
     original_sources(tmp_path)
     _original_linear_solver(tmp_path)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
-    solver = (tmp_path / fmu_export.LAPACK).read_text()
+    apply(tmp_path)
+    solver = (tmp_path / runtime.LAPACK).read_text()
     assert "static int boblibRefineLapack(" in solver
-    assert f"k < {fmu_export.LINEAR_REFINE_PASSES};" in solver
-    assert f"step <= {fmu_export.LINEAR_REFINE_TOLERANCE!r} * size" in solver
+    assert f"k < {runtime.LINEAR_REFINE_PASSES};" in solver
+    assert f"step <= {runtime.LINEAR_REFINE_TOLERANCE!r} * size" in solver
     assert "boblibRefineLapack(solverData, systemData, &resUserData, sysNumber)" in solver
-    assert "double *boblibLast;" in (tmp_path / fmu_export.LAPACK_H).read_text()
+    assert "double *boblibLast;" in (tmp_path / runtime.LAPACK_H).read_text()
 
 
 def test_models_without_linear_systems_still_export(tmp_path: Path) -> None:
     original_sources(tmp_path)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
-    assert not (tmp_path / fmu_export.LAPACK).exists()
+    apply(tmp_path)
+    assert not (tmp_path / runtime.LAPACK).exists()
 
 
 def test_unknown_linear_runtime_is_rejected(tmp_path: Path) -> None:
     original_sources(tmp_path)
     _original_linear_solver(tmp_path)
-    (tmp_path / fmu_export.LAPACK).write_text("changed upstream runtime")
+    (tmp_path / runtime.LAPACK).write_text("changed upstream runtime")
     with pytest.raises(RuntimeError, match="no longer matches"):
-        fmu_export.apply_source_edits(tmp_path, "Probe")
+        apply(tmp_path)
 
 
 def test_cvode_keeps_its_jacobian(tmp_path: Path) -> None:
     original_sources(tmp_path)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
+    apply(tmp_path)
     cvode = (tmp_path / "simulation/solver/cvode_solver.c").read_text()
-    steps = fmu_export.CVODE_JACOBIAN_STEPS
+    steps = runtime.CVODE_JACOBIAN_STEPS
     assert steps > 51
     assert f"CVodeSetJacEvalFrequency(cvodeData->cvode_mem, {steps});" in cvode
 
 
 def test_cvode_applies_input_derivatives(tmp_path: Path) -> None:
     original_sources(tmp_path)
-    fmu_export.apply_source_edits(tmp_path, "Probe")
+    apply(tmp_path)
     cvode = (tmp_path / "simulation/solver/cvode_solver.c").read_text()
     # Both the right-hand side and the root function set the inputs.
-    assert cvode.count(fmu_export.INPUT_RAMP_HOOK) == 2
+    assert cvode.count(runtime.INPUT_RAMP_HOOK) == 2
     interface = (tmp_path / "fmi-export/fmu2_model_interface.c").read_text()
     assert interface.index("static void boblibStartInputs(") < interface.index(
         "fmi2Status fmi2DoStep("
     )
-    assert "  boblibStartInputs(comp, realInputDerivatives, t);\n" in interface
+    assert "  boblibStartInputs(comp, realInputDerivatives, t, communicationStepSize);\n" in interface
     assert "doStep_cleanup:\n#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0\n" in interface
     assert "void (*boblibSetInputs)(void *instance, double time);" in (
         tmp_path / "simulation/solver/cvode_solver.h"
