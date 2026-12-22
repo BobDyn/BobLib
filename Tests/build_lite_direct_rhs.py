@@ -428,7 +428,8 @@ int bob_direct_clutch_margin(double t,const double*x,const double*seed,const dou
  if(capacity<0)capacity=bob_find("driveline.differential.clutch.tau0_max",0);
  if(torque<0)torque=bob_find("driveline.diffLockTorque",0);
  if(capacity<0||torque<0)return -111;
- *margin=bob_read(capacity,0)-fabs(bob_read(torque,0));
+ /* CLUTCH_BAND in lite_clutch.h. */
+ *margin=1.001*bob_read(capacity,0)-fabs(bob_read(torque,0));
  return isfinite(*margin)?0:-112;
 }
 """

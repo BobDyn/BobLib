@@ -12,6 +12,16 @@ See [docs/migration.md](docs/migration.md) for breaking class/record changes and
 Native/FMU export now includes editable independent calibration, dependency
 validation and build provenance. SS/GGV analysis remains excluded.
 
+### Fixed
+
+- The LiteDirect clutch no longer locks at zero slip when the torque to hold it
+  is above its static capacity. It slides on in the direction of that torque, as
+  the MSL `Clutch` does. The driver also chooses the clutch state at zero slip
+  anew at the start of each step. Before, a fast torque reversal could leave the
+  differential locked at any load until the torque fell back under the capacity.
+  A locked clutch holds up to 0.1% above its static capacity, so that it does not
+  chatter there.
+
 ### Changed
 
 These default vehicle behavior changes alter simulation results without any
