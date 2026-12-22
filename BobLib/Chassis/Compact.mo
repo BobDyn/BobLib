@@ -59,6 +59,8 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
     animation = false) annotation(Placement(transformation(origin = {-122, -60}, extent = {{-8, -8}, {8, 8}})));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground1(
+    c = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+    d = pChassis.frontAxle.tire.wheel.vertical.wheelD,
     r = contactReference1,
     flatRoadFastPath = flatRoadFastPath) annotation(Placement(transformation(origin = {-90, -80}, extent = {{-8, -8}, {8, 8}})));
 
@@ -88,6 +90,8 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
     animation = false) annotation(Placement(transformation(origin = {-122, 60}, extent = {{-8, -8}, {8, 8}})));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground2(
+    c = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+    d = pChassis.frontAxle.tire.wheel.vertical.wheelD,
     r = contactReference2,
     flatRoadFastPath = flatRoadFastPath) annotation(Placement(transformation(origin = {-90, 36}, extent = {{-8, -8}, {8, 8}})));
 
@@ -117,6 +121,8 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
     animation = false) annotation(Placement(transformation(origin = {58, -60}, extent = {{-8, -8}, {8, 8}})));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground3(
+    c = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+    d = pChassis.rearAxle.tire.wheel.vertical.wheelD,
     r = contactReference3,
     flatRoadFastPath = flatRoadFastPath) annotation(Placement(transformation(origin = {90, -80}, extent = {{-8, -8}, {8, 8}})));
 
@@ -146,6 +152,8 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
     animation = false) annotation(Placement(transformation(origin = {58, 60}, extent = {{-8, -8}, {8, 8}})));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground4(
+    c = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+    d = pChassis.rearAxle.tire.wheel.vertical.wheelD,
     r = contactReference4,
     flatRoadFastPath = flatRoadFastPath) annotation(Placement(transformation(origin = {90, 36}, extent = {{-8, -8}, {8, 8}})));
 
