@@ -243,3 +243,73 @@ getErrorString();
         "-override=pVehicle.motor.mountOffset[1]=0.25,pVehicle.driveline.mountOffset[1]=-0.4,pVehicle.transmission.efficiency=0.88",
         "-stopTime=0.02"], cwd=tmp_path, capture_output=True, text=True, timeout=60, check=True)
     assert "The simulation finished successfully" in rerun.stdout + rerun.stderr
+
+
+def test_start_pose_loads_the_tires_and_does_not_move_the_aero_reference(tmp_path):
+    if shutil.which("omc") is None:
+        pytest.skip("OpenModelica is not installed")
+    frames = ("chassis.chassisFrame", "aeroModel.aeroLoads.frame_b", "chassis.frAxleDW.axleFrame")
+    names = [f"{frame}.r_0[{i}]" for frame in frames for i in (1, 2, 3)]
+    names += [f"chassis.chassisFrame.R.T[{i},{j}]" for i in (1, 2, 3) for j in (1, 2, 3)]
+    for record, size in (("frame.mass.rCM", 3), ("frame.frontReference", 3)):
+        names += [f"pVehicle.chassis.{record}[{i}]" for i in range(1, size + 1)]
+    names += [f"pVehicle.aero.aeroRef[{i}]" for i in (1, 2, 3)]
+    names += ["chassis.pTotalMass", "Fz_FL", "Fz_FR", "Fz_RL", "Fz_RR"]
+    models = {
+        # Starting 3 m further on must not move the aero load on the car.
+        "ShiftedStart": """model ShiftedStart
+  extends BobLib.Experiments.Standards.VehicleSim(headless=true,
+    chassis(chassisReferencePosition=pInitialization.chassisReferencePosition+{3,0,0}));
+end ShiftedStart;""",
+        "RestingStart": """model RestingStart
+  extends BobLib.Experiments.Standards.VehicleFMI(headless=true, pVehicle(chassis(
+    frontAxle(tire(wheel(vertical(wheelC=200000)))), rearAxle(tire(wheel(vertical(wheelC=200000)))))));
+end RestingStart;""",
+    }
+    script = [f'''loadModel(Modelica, {{"4.1.0"}});
+loadModel(VehicleInterfaces, {{"2.0.2"}});
+loadFile("{ROOT}/BobLib/package.mo");
+setCommandLineOptions("--numProcs=4");''']
+    for name, text in models.items():
+        fixture = tmp_path / f"{name}.mo"
+        fixture.write_text(text)
+        script.append(f'''loadFile("{fixture}");
+simulate({name}, stopTime=0.005, tolerance=1e-6, simflags="-emit_protected"); getErrorString();
+values := readSimulationResult("{name}_res.mat", {{{", ".join(names)}}}, 0); getErrorString();
+writeFile("{name}.txt", String(size(values, 1)) + "\\n");
+for k in 1:size(values, 1) loop
+  writeFile("{name}.txt", String(values[k, 1], significantDigits=12) + "\\n", append=true);
+end for;''')
+    path = tmp_path / "check.mos"
+    path.write_text("\n".join(script))
+    result = subprocess.run(["omc", str(path)], cwd=tmp_path,
+                            capture_output=True, text=True, timeout=900, check=True)
+    output = result.stdout + result.stderr
+    assert "Error:" not in output, output
+
+    start = {}
+    for name in models:
+        count, *values = (tmp_path / f"{name}.txt").read_text().split()
+        assert int(count) == len(names)
+        start[name] = dict(zip(names, map(float, values), strict=True))
+
+    def vector(model, name):
+        return [start[model][f"{name}[{i}]"] for i in (1, 2, 3)]
+
+    for model in models:
+        # The front axle frame is a hardpoint whose place does not come from the CG.
+        # Its distance to the aero load, on the car, is the design distance.
+        apart = [a - b for a, b in zip(vector(model, "aeroModel.aeroLoads.frame_b.r_0"),
+                                       vector(model, "chassis.frAxleDW.axleFrame.r_0"), strict=True)]
+        on_car = [sum(start[model][f"chassis.chassisFrame.R.T[{i},{j}]"] * apart[j - 1] for j in (1, 2, 3))
+                  for i in (1, 2, 3)]
+        design = [a - b for a, b in zip(vector(model, "pVehicle.aero.aeroRef"),
+                                        vector(model, "pVehicle.chassis.frame.frontReference"), strict=True)]
+        assert on_car == pytest.approx(design, abs=1e-6), model
+
+    # Before, the car started 41 mm to one side on lhre's Orion.
+    resting = start["RestingStart"]
+    assert vector("RestingStart", "chassis.chassisFrame.r_0")[:2] == pytest.approx(
+        vector("RestingStart", "pVehicle.chassis.frame.mass.rCM")[:2], abs=1e-9)
+    load = sum(resting[f"Fz_{corner}"] for corner in ("FL", "FR", "RL", "RR"))
+    assert load == pytest.approx(9.80665 * resting["chassis.pTotalMass"], rel=0.02)
