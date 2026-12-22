@@ -72,10 +72,10 @@ command boundary as the FMU. For self-driven maneuvers, simulate the correspondi
 
 `Tools/export_compact_fmu.py` forwards to the common exporter for compatibility.
 Its artifact names now follow `BobLibVehicle_..._Compact`, instead of `LiteDIL_...`.
-`Tools/build_lite.py` remains a specialized offline fitting and validation workflow
-for the shipped stabilizer vehicle. It now references the library's fitted axle
-and contains no component equations. Frozen historical comparison mechanisms
-live in `Tests/fixtures`, outside the production library.
+`make build-lite` builds the default layout of the compact vehicle through the
+same exporter. With `LITE_DIRECT_FMU=1` it builds LiteDirect for BobDIL.
+Frozen historical comparison mechanisms live in `Tests/fixtures`, outside the
+production library.
 
 Native and FMI metadata define which calibration values are editable before
 initialization. Structural dimensions and architecture choices are not runtime
