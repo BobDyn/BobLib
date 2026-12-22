@@ -12,6 +12,14 @@ See [docs/migration.md](docs/migration.md) for breaking class/record changes and
 Native/FMU export now includes editable independent calibration, dependency
 validation and build provenance. SS/GGV analysis remains excluded.
 
+### Performance
+
+- The compact chassis evaluates each suspension corner once per pose. One
+  evaluation now gives the pose and all first and second partial derivatives in
+  the arm angle and the rack travel. Velocities, bias terms and Jacobian columns
+  are combinations of these. Before, each direction and each new rate needed its
+  own evaluation. A full set of corner kinematics takes a third of the time.
+
 ### Changed
 
 These default vehicle behavior changes alter simulation results without any

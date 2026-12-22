@@ -65,6 +65,12 @@ def build(
     output.mkdir(parents=True, exist_ok=False)
     source = output / "source"
     shutil.copytree(ROOT / "BobLib", source / "BobLib")
+    # The header rewrites below match the text of these frozen copies.
+    for header in ("BobLibCornerGeometry.h", "BobLibLiteKinematics.h"):
+        shutil.copy2(
+            ROOT / "development/prototypes/lite_direct_headers" / header,
+            source / "BobLib/Resources/Include" / header,
+        )
     specialize_alignment(source / "BobLib")
     if preserve_brake_band:
         for relative, description in (
