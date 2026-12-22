@@ -30,12 +30,19 @@ OMC_COMMAND_LINE_OPTIONS = (
 # at the communication step.
 FMI_COMMAND_LINE_OPTIONS = "--fmiFlags=s:cvode"
 FMU_NAME = "VehicleFMI"
-# VehicleFMI with headless = true, as for batch runs: no MultiBody animation geometry.
-EXPORT_MODEL = (
-    f"model {FMU_NAME} "
-    "extends BobLib.Experiments.Standards.VehicleFMI(headless = true); "
-    f"end {FMU_NAME};"
-)
+LITE_FMU_NAME = "VehicleFMICompact"
+
+
+def export_model(name: str) -> str:
+    """The standard FMI vehicle ``name`` for batch runs: no MultiBody animation geometry."""
+    return (
+        f"model {name} "
+        f"extends BobLib.Experiments.Standards.{name}(headless = true); "
+        f"end {name};"
+    )
+
+
+EXPORT_MODEL = export_model(FMU_NAME)
 DEFAULT_TIMEOUT_S = 3600
 def default_package_root() -> Path:
     cwd = Path.cwd()

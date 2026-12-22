@@ -29,6 +29,9 @@ change to user models.
   vehicle record (`tire.wheel.vertical`). Before, `DoubleWishbone` and `Compact`
   used 100,000 N/m and 750 N s/m for every car and ignored the record. The shipped
   vehicles have 98,947 N/m and 115.844 N s/m.
+- `VehicleFMICompact` starts from its own calibration, as `VehicleFMI` does. It
+  used the settled pose of the default vehicle, which is wrong for any other car.
+  CI now exports it as the Lite FMU and compares it with `VehicleFMI`.
 - The default differential is now `ClutchLSD`. It uses the MSL `Clutch`
   stick-slip friction model instead of the previous `tanh` lock-torque law.
 - Each halfshaft now has a real rotor inertia of 0.02 kg·m². Before, this value
