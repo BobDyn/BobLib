@@ -64,13 +64,13 @@ def test_initializer_preserves_assignments_and_rejects_control_flow():
     signature = 'void Vehicle_read_input_fmu(MODEL_DATA* modelData)'
     lines = [f'  modelData->x[{i}] = {i};\n' for i in range(2001)]
     source = '#include "simulation_data.h"\n' + signature + '\n{\n' + ''.join(lines) + '}\n'
-    result = fmu.split_initializer(source, 'Vehicle')
-    assert fmu.split_initializer(source.rstrip('\n'), 'Vehicle') == result
+    result = fmu.fmu_runtime.split_initializer(source, 'Vehicle')
+    assert fmu.fmu_runtime.split_initializer(source.rstrip('\n'), 'Vehicle') == result
     assert [line for line in result.splitlines(keepends=True)
             if line.lstrip().startswith('modelData->')] == lines
     assert 'metadata_chunk_1(modelData);' in result
     with pytest.raises(ValueError):
-        fmu.split_initializer(source.replace(lines[0], '  if (1) {\n'), 'Vehicle')
+        fmu.fmu_runtime.split_initializer(source.replace(lines[0], '  if (1) {\n'), 'Vehicle')
 
 
 def description(tmp_path, *, frozen=False):
@@ -107,24 +107,6 @@ def test_manifest_rejects_lost_derived_mass_dependency(tmp_path, causality):
     root.write(xml)
     with pytest.raises(ValueError, match='Derived vehicle calibration'):
         fmu.parameter_manifest(xml)
-
-def test_runtime_patch_fails_closed_on_unrecognized_compiler_source():
-    with pytest.raises(ValueError, match='Unsupported OMC CVODE source'):
-        fmu.guard_cvode_events('different runtime implementation')
-
-
-def test_homotopy_early_success_returns_the_evaluated_guess():
-    branch = '''        success = NLS_SOLVED;
-        /* take the solution */
-        vecCopy(homotopyData->n, homotopyData->x, nlsData->nlsx);
-        /* reset continous flag */'''
-    other = '\nvecCopy(homotopyData->n, homotopyData->x, nlsData->nlsx);\n'
-    patched = fmu.guard_homotopy_initial_guess(branch + other)
-    assert patched == branch.replace('homotopyData->x,', 'homotopyData->x0,') + other
-    for unsupported in ('different source', branch + branch, patched):
-        with pytest.raises(ValueError, match='Unsupported OMC homotopy source'):
-            fmu.guard_homotopy_initial_guess(unsupported)
-
 
 def test_active_counts_cannot_silently_become_structural(tmp_path):
     xml = description(tmp_path)
@@ -187,62 +169,6 @@ def test_compiler_phase_timings_do_not_double_count_cumulative_clocks():
     assert [result[k] for k in ('frontend_seconds', 'backend_seconds', 'simcode_seconds', 'templates_seconds')] == [2, 10, 3, 4]
     with pytest.raises(ValueError, match='Missing OMC'):
         fmu.compiler_timings('')
-
-
-def test_input_change_restarts_only_active_cs_cvode(tmp_path):
-    """Execute the patched setter: unchanged values and ME must retain history."""
-    import shutil
-    import subprocess
-
-    cc = shutil.which('cc')
-    if cc is None:
-        pytest.skip('C compiler is required')
-    source = '''
-#include <assert.h>
-#define NUMBER_OF_REAL_INPUTS 1
-#define model_state_cs_step_complete 4
-#define S_CVODE 8
-#define fmi2OK 0
-#define fmi2Error 3
-typedef int fmi2Status;
-typedef struct { int solverMethod; int didEventStep; } Solver;
-typedef struct { int state; Solver *solverInfo; double values[2]; } ModelInstance;
-int mapInputReference2InputNumber(int vr) { return vr == 0 ? 0 : -1; }
-double getReal(ModelInstance *comp, int vr) { return comp->values[vr]; }
-int setReal(ModelInstance *comp, int vr, double v) { comp->values[vr] = v; return 0; }
-fmi2Status fmi2SetReal(ModelInstance *comp, int vr[], double value[]) {
-  int i=0;
-    if (setReal(comp, vr[i], value[i]) != fmi2OK)
-      return fmi2Error;
-  return fmi2OK;
-}
-fmi2Status fmi2SetInteger(void) { return 0; }
-int main(void) {
-  Solver solver = {S_CVODE, 0};
-  ModelInstance comp = {model_state_cs_step_complete, &solver, {0, 0}};
-  int vr[] = {0}; double value[] = {0};
-  fmi2SetReal(&comp, vr, value); assert(!solver.didEventStep);
-  value[0]=1; fmi2SetReal(&comp, vr, value); assert(solver.didEventStep);
-  solver.didEventStep=0;
-  fmi2SetReal(&comp, vr, value); assert(!solver.didEventStep);
-  vr[0]=1; fmi2SetReal(&comp, vr, value); assert(!solver.didEventStep);
-  vr[0]=0; value[0]=2; comp.state=0;
-  fmi2SetReal(&comp, vr, value); assert(!solver.didEventStep);
-  comp.state=model_state_cs_step_complete; solver.solverMethod=0; value[0]=3;
-  fmi2SetReal(&comp, vr, value); assert(!solver.didEventStep);
-  return 0;
-}
-'''
-    patched = fmu.restart_cvode_on_input_change(source)
-    with pytest.raises(ValueError, match='Unsupported OMC FMI source'):
-        fmu.restart_cvode_on_input_change('unexpected source')
-    with pytest.raises(ValueError, match='Unsupported OMC FMI source'):
-        fmu.restart_cvode_on_input_change(patched)
-    path = tmp_path / 'setter.c'
-    path.write_text(patched)
-    binary = tmp_path / 'setter'
-    subprocess.run([cc, str(path), '-o', str(binary)], check=True, capture_output=True)
-    subprocess.run([str(binary)], check=True)
 
 
 def test_driver_manifest_requires_complete_scalar_contract(tmp_path):
@@ -310,15 +236,6 @@ end Plant;'''
         fmu.check_record_inventory('', manifest)
 
 
-def test_cs_tolerance_patch_rejects_changed_or_already_patched_source():
-    original = '  comp->toleranceDefined = toleranceDefined;\n  comp->tolerance = tolerance;'
-    patched = fmu.apply_cs_tolerance(original)
-    assert 'CVodeSVtolerances' in patched
-    for source in ('', original + original, patched):
-        with pytest.raises(ValueError, match='tolerance workaround'):
-            fmu.apply_cs_tolerance(source)
-
-
 @pytest.mark.parametrize('name', sorted(fmu.DERIVED_NAMES | fmu.DEFAULT_BEARING_LOADS))
 @pytest.mark.parametrize('causality', ['calculatedParameter', 'parameter', 'local'])
 def test_dependent_calibration_is_never_editable(tmp_path, name, causality):
@@ -358,13 +275,13 @@ def test_native_headers_are_embedded_and_cmake_is_relocatable(tmp_path):
     sources.mkdir(parents=True)
     cmake = sources / 'CMakeLists.txt'
     cmake.write_text(f'target_include_directories(model PRIVATE "{include}")\n')
-    hashes = fmu.embed_native_headers(root, sources)
+    hashes = fmu.fmu_runtime.embed_native_headers(root, sources)
     assert set(hashes) == {'boblib_include/A.h', 'boblib_include/B.h'}
     assert (sources / 'boblib_include/A.h').read_bytes() == (include / 'A.h').read_bytes()
     assert (sources / 'boblib_include/B.h').read_bytes() == (include / 'B.h').read_bytes()
     assert str(root) not in cmake.read_text()
     assert '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include' in cmake.read_text()
-    assert fmu.embed_native_headers(root, sources) == hashes
+    assert fmu.fmu_runtime.embed_native_headers(root, sources) == hashes
 
 
 @pytest.mark.parametrize('front,rear', [('unknown','stabar'), ('direct','unknown')])
@@ -394,7 +311,7 @@ OMC_CMAKE = ('target_include_directories(model PRIVATE ${FMI_INTERFACE_HEADER_FI
 
 def test_omc_include_path_is_rewritten(tmp_path):
     root, _, sources = _source_fmu(tmp_path, OMC_CMAKE)
-    assert set(fmu.embed_native_headers(root, sources)) == {'boblib_include/A.h'}
+    assert set(fmu.fmu_runtime.embed_native_headers(root, sources)) == {'boblib_include/A.h'}
     cmake = (sources / 'CMakeLists.txt').read_text()
     assert '"${CMAKE_CURRENT_SOURCE_DIR}/boblib_include")' in cmake
     assert 'Resources/Include' not in cmake
@@ -410,7 +327,7 @@ def test_unrewritten_include_path_fails_the_export(tmp_path, spelling):
         reference = str(include).replace('/', '\\')
     (sources / 'CMakeLists.txt').write_text(OMC_CMAKE.replace('@INCLUDE@', reference))
     with pytest.raises(RuntimeError, match='absolute BobLib include path') as error:
-        fmu.embed_native_headers(root, sources)
+        fmu.fmu_runtime.embed_native_headers(root, sources)
     assert reference in str(error.value)
     assert str(include) in str(error.value)
 
@@ -420,10 +337,10 @@ def test_missing_native_header_directory_fails_the_export(tmp_path):
     (include / 'A.h').unlink()
     include.rmdir()
     with pytest.raises(FileNotFoundError, match='native header directory'):
-        fmu.embed_native_headers(root, sources)
+        fmu.fmu_runtime.embed_native_headers(root, sources)
 
 
 def test_missing_cmake_project_fails_the_export(tmp_path):
     root, _, sources = _source_fmu(tmp_path, None)
     with pytest.raises(FileNotFoundError, match='CMakeLists.txt'):
-        fmu.embed_native_headers(root, sources)
+        fmu.fmu_runtime.embed_native_headers(root, sources)

@@ -10,11 +10,17 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+
+# BobSim loads this file by its path, so make its neighbors importable.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import fmu_runtime  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = json.loads((ROOT / 'Tools/architectures.json').read_text())
@@ -81,48 +87,6 @@ def source_fingerprint(root: Path) -> dict:
               for p in paths}
     return {'sha256': hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(),
             'files': hashes}
-
-
-# Any spelling of a BobLib include directory, for example through a symlinked
-# root or with Windows separators. Quotes, spaces and parentheses end a path.
-ABSOLUTE_INCLUDE = re.compile(r'[^\s"\'()]*BobLib[\\/]+Resources[\\/]+Include\b', re.IGNORECASE)
-RELOCATABLE_INCLUDE = '${CMAKE_CURRENT_SOURCE_DIR}/boblib_include'
-
-
-def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
-    """Keep BobLib's external C include closure inside the source FMU.
-
-    Fail if a CMake file still names an absolute BobLib include path after the
-    rewrite. Such an FMU does not rebuild from its sources on another machine.
-    """
-    include = root / 'BobLib/Resources/Include'
-    if not include.is_dir():
-        raise FileNotFoundError(f'BobLib native header directory {include} is missing. '
-                                'The source FMU cannot embed its headers.')
-    if not (sources / 'CMakeLists.txt').is_file():
-        raise FileNotFoundError(f'{sources / "CMakeLists.txt"} is missing. '
-                                'The exporter cannot make the include path relative.')
-    destination = sources / 'boblib_include'
-    destination.mkdir(exist_ok=True)
-    hashes = {}
-    for path in sorted(include.rglob('*')):
-        if path.is_file():
-            target = destination / path.relative_to(include)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, target)
-            hashes[str(target.relative_to(sources))] = hashlib.sha256(target.read_bytes()).hexdigest()
-    for name in ('CMakeLists.txt', 'CMakeLists.txt.in'):
-        path = sources / name
-        if path.is_file():
-            text = path.read_text().replace(str(include), RELOCATABLE_INCLUDE)
-            stale = sorted(set(ABSOLUTE_INCLUDE.findall(text)))
-            if stale:
-                raise RuntimeError(
-                    f'{path} still names an absolute BobLib include path: {", ".join(stale)}. '
-                    f'The exporter expected {include}. The source FMU would not rebuild on '
-                    'another machine. Load BobLib from the expected path.')
-            path.write_text(text)
-    return hashes
 
 
 def calibration_modifiers() -> str:
@@ -220,137 +184,6 @@ def vehicle_model(front: str, rear: str, *, rotor_effects: bool = False,
       pChassis = pVehicle.chassis));
 end {name};
 '''
-
-
-def split_initializer(source: str, name: str) -> str:
-    """Bound Clang's work per function without altering metadata assignments."""
-    signature = f'void {name}_read_input_fmu(MODEL_DATA* modelData)'
-    head, tail = source.split(signature, 1)
-    if tail.endswith('}'):
-        tail += '\n'
-    if not tail.startswith('\n{\n') or not tail.endswith('}\n'):
-        raise ValueError('Unsupported OMC FMI initializer layout')
-    body = tail[3:-2].splitlines(keepends=True)
-    if not all(line.rstrip().endswith(';') and line.lstrip().startswith(
-            ('modelData->', 'put_real_element(')) for line in body):
-        raise ValueError('Initializer contains more than metadata assignments')
-    chunks = [body[i:i+2000] for i in range(0, len(body), 2000)]
-    result = head
-    for i, chunk in enumerate(chunks):
-        result += (f'static void metadata_chunk_{i}(MODEL_DATA* modelData) {{\n'
-                   + ''.join(chunk) + '}\n')
-    result += signature + ' {\n' + ''.join(
-        f'  metadata_chunk_{i}(modelData);\n' for i in range(len(chunks))) + '}\n'
-    restored = [line for line in result.splitlines(keepends=True)
-                if line.lstrip().startswith(('modelData->', 'put_real_element('))]
-    if restored != body:
-        raise ValueError('Initializer rewrite changed assignment order')
-    return result
-
-
-def guard_cvode_events(source: str) -> str:
-    """Work around OMC 1.27.1 passing roundoff-sized intervals to CVODE."""
-    needle = ('  solverInfo->currentTime = data->localData[0]->timeValue;\n\n'
-              '  N_VSetArrayPointer(states, cvodeData->y);')
-    if source.count(needle) != 1:
-        raise ValueError('Unsupported OMC CVODE source; review the event workaround')
-    replacement = ('  solverInfo->currentTime = data->localData[0]->timeValue;\n\n'
-                   '  /* Do not integrate a roundoff-sized FMI event interval. */\n'
-                   '  if (fabs(tNext - solverInfo->currentTime) <= '
-                   '16 * DBL_EPSILON * fmax(1.0, fabs(tNext))) return 0;\n\n'
-                   '  N_VSetArrayPointer(states, cvodeData->y);')
-    return '#include <float.h>\n' + source.replace(needle, replacement)
-
-
-def localize_cs_events(cvode: str, interface: str) -> tuple[str, str]:
-    """Locate hybrid state events inside an OMC 1.27.1 CS communication step."""
-    cvode_changes = {
-        'omc_flag[FLAG_NO_ROOTFINDING] || isFMI': 'omc_flag[FLAG_NO_ROOTFINDING]',
-        '  /* TODO: re-scale cvodeData->y to evaluate the equations */':
-            '  /* Root searches evaluate interpolated states, not the last RHS states. */\n'
-            '  for (long int i = 0; i < cvodeData->N; ++i)\n'
-            '    data->localData[0]->realVars[i] = NV_Ith_S(y, i);',
-        '  /* Error handling */\n  if ((flag == CV_SUCCESS || flag == CV_TSTOP_RETURN)':
-            '  if (flag == CV_ROOT_RETURN) return 1;\n'
-            '  /* Error handling */\n  if ((flag == CV_SUCCESS || flag == CV_TSTOP_RETURN)',
-    }
-    interface_changes = {
-        '    /* adjust for time events */':
-            '    zc_event = 0;\n    time_event = 0;\n    /* adjust for time events */',
-        '        flag = cvode_solver_fmi_step(comp, tNext, states);':
-            '        flag = cvode_solver_fmi_step(comp, tNext, states);\n'
-            '        if (flag == 1) {\n'
-            '          tNext = comp->solverInfo->currentTime;\n'
-            '          zc_event = 1;\n'
-            '          time_event = 0;\n'
-            '        }',
-    }
-    for source, changes in ((cvode, cvode_changes), (interface, interface_changes)):
-        if any(source.count(old) != 1 or (new not in old and new in source) for old, new in changes.items()):
-            raise ValueError('Unsupported OMC CS source; review the event-localization workaround')
-    for old, new in cvode_changes.items():
-        cvode = cvode.replace(old, new)
-    for old, new in interface_changes.items():
-        interface = interface.replace(old, new)
-    return cvode, interface
-
-
-def restart_cvode_on_input_change(source: str) -> str:
-    """Invalidate OMC 1.27.1's CS integrator history after an input jump."""
-    start = source.find('fmi2Status fmi2SetReal(')
-    end = source.find('fmi2Status fmi2SetInteger(', start)
-    needle = '    if (setReal(comp, vr[i], value[i]) != fmi2OK)'
-    section = source[start:end]
-    if (start < 0 or end < 0 or section.count(needle) != 1 or
-            'A discontinuous input invalidates' in section):
-        raise ValueError('Unsupported OMC FMI source; review the input-history workaround')
-    replacement = '''#if NUMBER_OF_REAL_INPUTS > 0
-    /* A discontinuous input invalidates CVODE's multistep history. */
-    if (comp->state == model_state_cs_step_complete &&
-        comp->solverInfo->solverMethod == S_CVODE &&
-        mapInputReference2InputNumber(vr[i]) >= 0 && getReal(comp, vr[i]) != value[i])
-      comp->solverInfo->didEventStep = 1;
-#endif
-''' + needle
-    return source[:start] + section.replace(needle, replacement) + source[end:]
-
-
-def apply_cs_tolerance(source: str) -> str:
-    """Apply FMI SetupExperiment tolerance to OMC 1.27.1's existing CVODE solver."""
-    old = '  comp->toleranceDefined = toleranceDefined;\n  comp->tolerance = tolerance;'
-    if source.count(old) != 1:
-        raise ValueError('Unsupported OMC FMI source; review the tolerance workaround')
-    new = '''  if (toleranceDefined && (!(tolerance > 0) || !isfinite(tolerance)))
-    return fmi2Error;
-  comp->toleranceDefined = toleranceDefined;
-  comp->tolerance = toleranceDefined ? tolerance : comp->fmuData->simulationInfo->tolerance;
-  if (toleranceDefined) {
-    comp->fmuData->simulationInfo->tolerance = tolerance;
-#ifdef WITH_SUNDIALS
-    if (isCoSimulation(comp) && comp->solverInfo->solverMethod == S_CVODE) {
-      CVODE_SOLVER *cvodeData = (CVODE_SOLVER*) comp->solverInfo->solverData;
-      for (int i = 0; i < cvodeData->N; ++i) {
-        const modelica_real nominal = getNominalFromScalarIdx(comp->fmuData->simulationInfo,
-          comp->fmuData->modelData, VAR_KIND_STATE, i);
-        NV_Ith_S(cvodeData->absoluteTolerance, i) = fmax(fabs(nominal), 1e-32) * tolerance;
-      }
-      if (CVodeSVtolerances(cvodeData->cvode_mem, tolerance, cvodeData->absoluteTolerance) != CV_SUCCESS)
-        return fmi2Error;
-    }
-#endif
-  }'''
-    return source.replace(old,new)
-
-
-def guard_homotopy_initial_guess(source: str) -> str:
-    """Return the evaluated guess when OMC 1.27.1's nonlinear solve exits early."""
-    old = '''        success = NLS_SOLVED;
-        /* take the solution */
-        vecCopy(homotopyData->n, homotopyData->x, nlsData->nlsx);
-        /* reset continous flag */'''
-    if source.count(old) != 1:
-        raise ValueError('Unsupported OMC homotopy source; review the initial-guess workaround')
-    return source.replace(old, old.replace('homotopyData->x,', 'homotopyData->x0,'))
 
 
 def parameter_manifest(xml: Path, *, controller: bool = False) -> dict:
@@ -529,23 +362,7 @@ getErrorString();
                 raise RuntimeError(f'OMC produced no FMU; see {destination / "translation.log"}')
             shutil.move(candidates[0], unpacked)
         sources = unpacked / 'sources'
-        native_headers = embed_native_headers(ROOT, sources)
-        init = sources / f'{name}_init_fmu.c'
-        init.write_text(split_initializer(init.read_text(), name))
-        cvode = sources / 'simulation/solver/cvode_solver.c'
-        cvode.write_text(guard_cvode_events(cvode.read_text()))
-        interface = sources / 'fmi-export/fmu2_model_interface.c'
-        interface.write_text(apply_cs_tolerance(restart_cvode_on_input_change(interface.read_text())))
-        cvode_source, interface_source = localize_cs_events(cvode.read_text(), interface.read_text())
-        cvode.write_text(cvode_source)
-        interface.write_text(interface_source)
-        homotopy = sources / 'simulation/solver/nonlinearSolverHomotopy.c'
-        if homotopy.is_file():
-            homotopy.write_text(guard_homotopy_initial_guess(homotopy.read_text()))
-        cmake_source = sources / 'CMakeLists.txt'
-        with cmake_source.open('a') as stream:
-            stream.write(f'\nset_source_files_properties({name}_init_fmu.c '
-                         'PROPERTIES COMPILE_OPTIONS "-O0")\n')
+        native_headers = fmu_runtime.prepare_sources(sources, name, ROOT)
         manifest = parameter_manifest(unpacked / 'modelDescription.xml', controller=controller)
         if not controller:
             phases['calibration_inventory_seconds'] = validate_record_inventory(
@@ -561,9 +378,7 @@ getErrorString();
                          'c_optimization': {'physics': optimization, 'metadata': '-O0'},
                          'table_capacities': {} if controller else {'curve_points': CURVE_CAPACITY,
                                               'aero_points_per_axis': AERO_CAPACITY},
-                         'workarounds': ['split_metadata_initializer', 'cvode_event_roundoff_guard',
-                                         'cvode_input_history_reset', 'cs_setup_tolerance', 'cs_event_localization'] +
-                                        (['homotopy_initial_guess_return'] if homotopy.is_file() else []),
+                         'runtime_sha256': hashlib.sha256(Path(fmu_runtime.__file__).read_bytes()).hexdigest(),
                          'parameter_lifecycle': 'Set before initialization; array dimensions are fixed.'})
         phases['source_preparation_seconds'] = (time.perf_counter() - before
                                                  - phases.get('calibration_inventory_seconds', 0))
