@@ -13,7 +13,10 @@ protected
     exact = exactSteering,
     f_crit = steeringFilterFrequency,
     phi(stateSelect = if exactSteering then StateSelect.default else StateSelect.always),
-    w(start = 0, stateSelect = if exactSteering then StateSelect.default else StateSelect.always)) annotation(
+    w(
+      start = 0,
+      nominal = 10,
+      stateSelect = if exactSteering then StateSelect.default else StateSelect.always)) annotation(
     Placement(transformation(origin = {-100, -30}, extent = {{-10, -10}, {10, 10}}, rotation = 0)));
 
   BobLib.DriverEnvironments.Interfaces.DriverBus driverBus

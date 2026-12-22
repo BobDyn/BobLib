@@ -112,6 +112,9 @@ connections in existing models.
   Relations in the catalog FMUs now switch back only after they pass their
   threshold by the full tolerance, as in the `VehicleFMI` export. Before, the
   band was 10,000 times narrower.
+- The motor torque and steering speed states carry nominal values, so CVODE no
+  longer solves them to 1e-6 N m and 1e-6 rad/s. They set the step size in most
+  steps of a drive before.
 - Exported FMUs solve a step with fewer model evaluations. The check for state
   events after each solver step reuses the values that Newton's iteration just
   computed, and evaluates the model only when they show an event.
