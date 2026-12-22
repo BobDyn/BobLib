@@ -159,6 +159,38 @@ equation
 end LimitProbe;"""
 
 
+# calls counts the evaluations of the model, which the event check needs too.
+COUNT_PROBE = """model CountProbe
+  function counted
+    input Real x;
+    output Real y;
+    output Real calls;
+    external "C" bob_counted(x, y, calls) annotation(Include = "
+#ifndef BOB_COUNTED
+#define BOB_COUNTED
+static void bob_counted(double x, double *y, double *calls) {
+  static double total;
+  *y = x;
+  *calls = ++total;
+}
+#endif
+");
+  end counted;
+  Real x(start = 1, fixed = true);
+  Real v(start = 0, fixed = true);
+  Real force;
+  Real calls;
+  Integer crossings(start = 0, fixed = true);
+equation
+  (force, calls) = counted(-x);
+  der(x) = v;
+  der(v) = force;
+  when force > 0.5 then
+    crossings = pre(crossings) + 1;
+  end when;
+end CountProbe;"""
+
+
 def _linear_probe_solution(time: float, x: float) -> np.ndarray:
     matrix = np.array(
         [
@@ -341,6 +373,28 @@ def test_a_gain_that_an_input_switches_keeps_the_accuracy(
     # When CVODE does not start again at each jump, the error is over 100
     # tolerances.
     assert worst < 50 * tolerance, worst
+
+
+def test_event_checks_reuse_model_evaluations(
+    pytestconfig: pytest.Config,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def drive() -> tuple[float, int, float]:
+        fmu = _export(pytestconfig, tmp_path_factory, name="CountProbe", model=COUNT_PROBE)
+        with _Probe(fmu, 1e-6) as probe:
+            before = probe.real("calls")
+            probe.step(20.0)
+            return probe.real("calls") - before, probe.integer("crossings"), probe.real("x")
+
+    calls, crossings, x = drive()
+    monkeypatch.setattr(fmu_export.fmu_runtime, "event_reuse_edits", lambda: ())
+    all_calls, all_crossings, all_x = drive()
+    # -cos(t) rises over 0.5 three times in 20 s.
+    assert crossings == all_crossings == 3
+    assert math.isclose(x, math.cos(20.0), abs_tol=1e-3)
+    assert math.isclose(all_x, math.cos(20.0), abs_tol=1e-3)
+    assert calls < 0.8 * all_calls, (calls, all_calls)
 
 
 def test_a_boolean_input_can_reset_a_state(restart_probe_fmus: dict[str, Path]) -> None:
