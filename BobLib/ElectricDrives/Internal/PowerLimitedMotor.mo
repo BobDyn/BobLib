@@ -63,7 +63,7 @@ protected
 
   Real P_allow;
   Real P_mech_limited;
-  SI.Torque tau_act(start = 0, fixed = true)
+  SI.Torque tau_act(start = 0, fixed = true, nominal = max(0.5*pMotor.T_peak, 1))
     "Actuated shaft torque";
   discrete Real shaftDirection(start = 1, fixed = true)
     "Latched shaft direction (+1 forward, -1 reverse)";
