@@ -586,6 +586,8 @@ def run(
         ]
     )
     (output / source.name).write_bytes(source.read_bytes())
+    if solver == "cvode":
+        (output / "lite_clutch.h").write_bytes(source.with_name("lite_clutch.h").read_bytes())
     if exponential_motor:
         (output / "motor_lag_quadrature.h").write_bytes(
             (ROOT / "development/prototypes/motor_lag_quadrature.h").read_bytes()
