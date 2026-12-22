@@ -49,3 +49,31 @@ getErrorString();"""
         stiffness, damping = (81000, 101) if corner < 3 else (123000, 202)
         assert value(f"chassis.{ground}{corner}.c") == stiffness
         assert value(f"chassis.{ground}{corner}.d") == damping
+
+
+def test_start_position_needs_tires_that_carry_the_car(tmp_path: Path) -> None:
+    if shutil.which("omc") is None:
+        pytest.skip("OpenModelica is not installed")
+    (tmp_path / "Start.mo").write_text(
+        """model Start
+  parameter Real rear = 1e5;
+  parameter Real r[3] = BobLib.Chassis.Internal.startPosition({0.8, 0, 0.3}, 200, 12, 13, 1e5, rear);
+end Start;"""
+    )
+    (tmp_path / "check.mos").write_text(
+        f"""loadModel(Modelica, {{"4.1.0"}});
+loadModel(VehicleInterfaces, {{"2.0.2"}});
+loadFile("{ROOT}/BobLib/package.mo");
+loadFile("{tmp_path}/Start.mo");
+buildModel(Start);
+getErrorString();"""
+    )
+    subprocess.run(["omc", "check.mos"], cwd=tmp_path, capture_output=True, timeout=600, check=True)
+
+    def start(*flags: str) -> str:
+        result = subprocess.run(["./Start", "-output=r[3]", *flags], cwd=tmp_path, capture_output=True, text=True)
+        return result.stdout + result.stderr
+
+    height = float(re.search(r"r\[3\]=([-+.\de]+)", start()).group(1))
+    assert height == pytest.approx(0.3 - 9.80665 * 250 / 4e5, abs=1e-6)
+    assert "radial stiffness above zero" in start("-override=rear=0")

@@ -32,6 +32,15 @@ change to user models.
 - The closed-loop steady-state hold is now 1.0 s (previously 0.1 s), requiring
   sustained convergence rather than a brief passage through the tolerances.
   Set `steadyStateHoldDuration=0.1` explicitly for a legacy-duration comparison.
+- The aero reference is now placed from the sprung center of mass, where the
+  chassis frame sits. Before, the offset came from the start position, so it
+  moved with the start pose and was off by the distance between the two (41 mm
+  on lhre's Orion).
+- A `DoubleWishbone` chassis with no solved start pose now starts with its
+  sprung center of mass at the design position, lowered by the static deflection
+  of its tires so that they carry the car. Before, it started at a center of
+  mass that counted each unsprung corner mass once per axle instead of twice.
+  The unused `pInitializationMass` and `pInitializationCG` are removed.
 - Maneuver settling timeouts, tire-load limits and sideslip limits terminate
   normally and retain results. `terminationStatus` distinguishes those outcomes
   from accepted steady state; callers must inspect it rather than treating a
