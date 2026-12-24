@@ -46,7 +46,7 @@ array sizes require a new build. Do not infer arbitrary runtime tunability.
 ## Reproduction
 
 Use Modelica 4.1.0, VehicleInterfaces 2.0.2, OpenModelica, Clang, CMake and the
-Python dependencies in `Tests/requirements-dev.txt`. Use new artifact directories.
+Python dependencies from `uv sync`. Use new artifact directories.
 
 ```sh
 omc msl_setup.mos
