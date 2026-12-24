@@ -84,6 +84,7 @@ connections in existing models.
   per step with all three driver inputs ramped, and 34.2 ms with them held.
   An importer that ramps from the last command to the new one applies each
   command half a step later on average, so the ramp is its choice.
+  A derivative lasts for one step. To ramp on, set it again before the next one.
   `Tools/export_fmu.py` does not get this edit.
 
 ## 0.2.0 - 2026-08-09
