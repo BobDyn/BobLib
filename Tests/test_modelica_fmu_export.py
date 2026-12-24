@@ -281,9 +281,12 @@ def test_vehicle_fmu_solves_no_bellcrank_or_stabar_loop_numerically(vehicle_fmu:
 
 
 def _ramp_probe_steps(
-    fmu: Path, steps: list[tuple[float, float]]
+    fmu: Path, steps: list[tuple[float, float | None]]
 ) -> list[tuple[float, float]]:
-    """1 s steps of RampProbe, each from u with input derivative du: x and crossed after each."""
+    """1 s steps of RampProbe, each from u with input derivative du: x and crossed after each.
+
+    With du None, the importer does not call fmi2SetRealInputDerivatives.
+    """
     from fmpy import extract, read_model_description
     from fmpy.fmi2 import FMU2Slave
 
@@ -303,7 +306,8 @@ def _ramp_probe_steps(
         slave.exitInitializationMode()
         for k, (u, du) in enumerate(steps):
             slave.setReal([refs["u"]], [u])
-            slave.setRealInputDerivatives([refs["u"]], [1], [du])
+            if du is not None:
+                slave.setRealInputDerivatives([refs["u"]], [1], [du])
             slave.doStep(currentCommunicationPoint=float(k), communicationStepSize=1.0)
             x, crossed = slave.getReal([refs["x"], refs["crossed"]])
             results.append((x, crossed))
@@ -331,9 +335,10 @@ def test_a_ramp_starts_at_the_time_of_its_step(ramp_probe_fmu: Path) -> None:
     assert math.isclose(crossed, 1.5, abs_tol=1e-6), crossed
 
 
-def test_a_ramp_ends_with_its_step(ramp_probe_fmu: Path) -> None:
+@pytest.mark.parametrize("hold", [0.0, None], ids=["zero derivative", "no derivative"])
+def test_a_ramp_ends_with_its_step(ramp_probe_fmu: Path, hold: float | None) -> None:
     # A step with no derivative after a ramp holds its own input, so x gains 1.
-    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0), (1.0, 0.0)])
+    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0), (1.0, hold)])
     assert [x for x, _ in steps] == [
         pytest.approx(0.5, abs=1e-6),
         pytest.approx(1.5, abs=1e-6),
