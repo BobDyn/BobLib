@@ -82,6 +82,8 @@ static int boblibRefineLapack(DATA_LAPACK* solverData, LINEAR_SYSTEM_DATA* syste
 # in each right-hand side and root function call, as FMI 2.0 requires. The hook
 # is set only for a communication step with a nonzero input derivative, so an
 # importer that sets no derivatives gets the same FMU as before.
+# A derivative lasts for one successful step. OpenModelica keeps it, so an
+# importer that ramps an input and then only holds it would see it ramp on.
 INPUT_RAMP = r"""
 #if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0
 /* BobLib export: inputs follow their derivatives inside a CVODE call (see
@@ -675,6 +677,10 @@ def input_ramp_edits() -> tuple[SourceEdit, ...]:
             "doStep_cleanup:\n"
             "#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0\n"
             "  boblibStopInputs(comp);\n"
+            "#endif\n"
+            "#if NUMBER_OF_REAL_INPUTS > 0\n"
+            "  if (done && status == fmi2OK)\n"
+            "    memset(comp->input_real_derivative, 0, NUMBER_OF_REAL_INPUTS * sizeof(fmi2Real));\n"
             "#endif\n",
         ),
         SourceEdit(
