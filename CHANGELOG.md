@@ -113,9 +113,6 @@ connections in existing models.
   Relations in the catalog FMUs now switch back only after they pass their
   threshold by the full tolerance, as in the `VehicleFMI` export. Before, the
   band was 10,000 times narrower.
-- Exported FMUs solve a step with fewer model evaluations. The check for state
-  events after each solver step reuses the values that Newton's iteration just
-  computed, and evaluates the model only when they show an event.
 - Every exported FMU starts CVODE again when a Real input jumps between
   communication steps. Before, only the catalog FMUs did. CVODE also starts
   again when an input triggers an event at the start of a step, or when an
