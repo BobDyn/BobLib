@@ -1,0 +1,29 @@
+# Python tooling for the BobLib test harness. BobLib itself is Modelica; this
+# file only drives Tests/ and Tools/. uv.lock pins every package, transitive
+# ones included. Change a pin with `uv add` or by editing this file, then run
+# `uv lock` and commit both files. CI fails on a stale lock.
+#
+# Pinned deliberately. An upstream release once turned CI red with no change to
+# this repository, when ruff widened its default rule selection. Bump these
+# intentionally (dependabot can raise the PR) rather than drifting.
+[project]
+name = "boblib-tests"
+version = "0.0.0"
+# OMC containers use Python 3.10, the Python job uses 3.11.
+requires-python = ">=3.10"
+dependencies = [
+    # fmpy drives the FMUs in make modelica-fmu. It installs CMake, which then
+    # comes first on PATH, so the FMU export builds with the cmake pinned here.
+    "cmake==4.5.1",
+    "fmpy==0.3.32",
+    "pytest==9.2.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.7",
+    # Offline diagnostics.
+    "scipy==1.15.3; python_version < '3.11'",
+    "scipy==1.16.3; python_version >= '3.11'",
+]
+
+[tool.uv]
+# Not an installable package: uv only builds the environment.
+package = false

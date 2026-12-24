@@ -7,7 +7,7 @@ driveline calibration. Architecture selections and array capacities are fixed
 at compilation. This is run-to-run calibration, not moving hardpoints during a run.
 
 Requires OpenModelica 1.27.1, Modelica 4.1.0, VehicleInterfaces 2.0.2, Clang and
-CMake. Install the Python test dependencies from `Tests/requirements-dev.txt`.
+CMake. Install the Python test dependencies with `uv sync` (pinned in `uv.lock`).
 Binaries target the build host; build separately for each operating system and
 CPU architecture.
 
@@ -108,7 +108,7 @@ parallel maneuver entry points and experimental limits.
 
 ## Driver-controlled Lite FMU
 
-The Linux x86-64 build uses OpenModelica, the C toolchain, Clang, the OpenModelica solver libraries and the test environment in `Tests/requirements-dev.txt`. The tested local compiler was OpenModelica 1.27.0. Generated equation checks stop the build if the compiler layout differs.
+The Linux x86-64 build uses OpenModelica, the C toolchain, Clang, the OpenModelica solver libraries and the test environment in `uv.lock`. The tested local compiler was OpenModelica 1.27.0. Generated equation checks stop the build if the compiler layout differs.
 
 ```sh
 make build-lite LITE_DIRECT_FMU=1 LITE_LOW_SPEED=1 LITE_OUTPUT_DIR=build/driving
