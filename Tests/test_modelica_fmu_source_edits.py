@@ -18,36 +18,17 @@ EARLY_SUCCESS = (
 )
 
 
-def write_model(root: Path, rates: tuple[int, ...] = (1, 2, 3), events: tuple[int, ...] = (1, 3)) -> None:
-    """The two generated functions that decide whether an event check may reuse values."""
-    calls = ["".join(f"    Probe_eqFunction_{i},\n" for i in numbers) for numbers in (rates, events)]
-    (root / "Probe.c").write_text(
-        "static void functionODE_system0(DATA *data, threadData_t *threadData)\n"
-        f"{{\n  static void (*const eqFunctions[])(DATA*, threadData_t*) = {{\n{calls[0]}  }};\n}}\n"
-        "int Probe_function_ZeroCrossingsEquations(DATA *data, threadData_t *threadData)\n"
-        f"{{\n  static void (*const eqFunctions[])(DATA*, threadData_t*) = {{\n{calls[1]}  }};\n}}\n"
-    )
-
-
 def original_sources(root: Path) -> None:
-    """The least source that every edit matches, one after another."""
-    write_model(root)
-    original: dict[str, str] = {}
-    edited: dict[str, str] = {}
-    for edit in runtime.source_edits(root, "Probe"):
-        # A later edit may match what an earlier one wrote.
-        if edit.old not in edited.get(edit.path, ""):
-            original[edit.path] = original.get(edit.path, "") + edit.old
-            edited[edit.path] = edited.get(edit.path, "") + edit.old
-        edited[edit.path] = edited[edit.path].replace(edit.old, edit.new)
-    for name, text in original.items():
-        path = root / name
+    for edit in runtime.source_edits(root):
+        path = root / edit.path
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        text = path.read_text() if path.exists() else ""
+        if edit.old not in text:
+            path.write_text(text + edit.old)
 
 
 def apply(root: Path) -> None:
-    runtime.apply_edits(root, runtime.source_edits(root, "Probe"))
+    runtime.apply_edits(root, runtime.source_edits(root))
 
 
 def test_accepted_initial_guess_is_returned(tmp_path: Path) -> None:
@@ -132,34 +113,3 @@ def test_cvode_applies_input_derivatives(tmp_path: Path) -> None:
     assert "fmi2ValueReference* boblib_input_vr;" in (
         tmp_path / "fmi-export/fmu2_model_interface.h"
     ).read_text()
-
-
-def test_event_check_reuses_the_last_evaluation(tmp_path: Path) -> None:
-    original_sources(tmp_path)
-    apply(tmp_path)
-    cvode = (tmp_path / "simulation/solver/cvode_solver.c").read_text()
-    assert f"<= {runtime.EVENT_REUSE_TOLERANCES}))" in cvode
-    assert "  reuse = boblibNearLastPoint(cvodeData, time, y);\n" in cvode
-    # A crossing in the reused values is confirmed at the accepted state.
-    assert "  if (!reuse || memcmp(gout, cvodeData->boblibSigns, signs) != 0)\n" in cvode
-    # A new communication step may bring new inputs, so its first check evaluates.
-    assert (
-        "  cvodeData->boblibHavePoint = 0;\n  N_VSetArrayPointer(states, cvodeData->y);\n" in cvode
-    )
-
-
-@pytest.mark.parametrize(
-    ("rates", "events", "reuse"),
-    [((1, 2, 3), (1, 3), True), ((1, 2), (1, 2), True), ((1, 2), (2, 7), False), ((), (), False)],
-)
-def test_event_check_reuses_only_what_the_right_hand_side_evaluates(
-    tmp_path: Path, rates: tuple[int, ...], events: tuple[int, ...], reuse: bool
-) -> None:
-    write_model(tmp_path, rates, events)
-    edits = runtime.source_edits(tmp_path, "Probe")
-    assert (runtime.event_reuse_edits()[0] in edits) is reuse
-
-
-def test_event_check_does_not_reuse_in_unknown_code(tmp_path: Path) -> None:
-    (tmp_path / "Probe.c").write_text("void somethingElse(void)\n{\n}\n")
-    assert runtime.event_reuse_edits()[0] not in runtime.source_edits(tmp_path, "Probe")
