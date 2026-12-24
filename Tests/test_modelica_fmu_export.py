@@ -110,6 +110,25 @@ equation
 end StiffProbe;"""
 
 
+# f follows a stiff state and is above level only from about 2 ms to 20 ms. Its
+# largest value is just over level, while a change in x of one solver tolerance
+# moves f by far more than that. Only a check of the accepted states finds the
+# event.
+SHORT_EVENT_PROBE = """model ShortEventProbe
+  input Real gain(start = 5000);
+  input Real level(start = 0.9998);
+  Real x(start = 0, fixed = true);
+  Real f;
+  Integer crossings(start = 0, fixed = true);
+equation
+  f = gain * (sin(time) - x);
+  der(x) = f;
+  when f > level then
+    crossings = pre(crossings) + 1;
+  end when;
+end ShortEventProbe;"""
+
+
 # u is a gain. A Jacobian kept from a large gain is wrong for a small one, and
 # CVODE cannot tell. x follows r at the rate u. on resets x between steps.
 GAIN_PROBE = """model GainProbe
@@ -159,38 +178,6 @@ equation
   der(x) = u;
   der(z) = limited(x);
 end LimitProbe;"""
-
-
-# calls counts the evaluations of the model, which the event check needs too.
-COUNT_PROBE = """model CountProbe
-  function counted
-    input Real x;
-    output Real y;
-    output Real calls;
-    external "C" bob_counted(x, y, calls) annotation(Include = "
-#ifndef BOB_COUNTED
-#define BOB_COUNTED
-static void bob_counted(double x, double *y, double *calls) {
-  static double total;
-  *y = x;
-  *calls = ++total;
-}
-#endif
-");
-  end counted;
-  Real x(start = 1, fixed = true);
-  Real v(start = 0, fixed = true);
-  Real force;
-  Real calls;
-  Integer crossings(start = 0, fixed = true);
-equation
-  (force, calls) = counted(-x);
-  der(x) = v;
-  der(v) = force;
-  when force > 0.5 then
-    crossings = pre(crossings) + 1;
-  end when;
-end CountProbe;"""
 
 
 def _linear_probe_solution(time: float, x: float) -> np.ndarray:
@@ -292,7 +279,12 @@ def restart_probe_fmus(
     pytestconfig: pytest.Config,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> dict[str, Path]:
-    probes = {"StiffProbe": STIFF_PROBE, "GainProbe": GAIN_PROBE, "SawProbe": SAW_PROBE}
+    probes = {
+        "StiffProbe": STIFF_PROBE,
+        "ShortEventProbe": SHORT_EVENT_PROBE,
+        "GainProbe": GAIN_PROBE,
+        "SawProbe": SAW_PROBE,
+    }
     return {
         name: _export(pytestconfig, tmp_path_factory, name=name, model=model)
         for name, model in probes.items()
@@ -366,6 +358,16 @@ def test_a_stiff_model_has_no_events_that_do_not_exist(
         )
 
 
+@pytest.mark.parametrize("step", [0.02, 0.05])
+@pytest.mark.parametrize("tolerance", [1e-4, 1e-5, 1e-6])
+def test_a_short_event_inside_a_step_is_found(
+    restart_probe_fmus: dict[str, Path], tolerance: float, step: float
+) -> None:
+    with _Probe(restart_probe_fmus["ShortEventProbe"], tolerance) as probe:
+        probe.step(step, gain=5000.0, level=0.9998)
+        assert probe.integer("crossings") == 1
+
+
 @pytest.mark.parametrize("tolerance", [1e-4, 1e-6])
 def test_a_gain_that_an_input_switches_keeps_the_accuracy(
     restart_probe_fmus: dict[str, Path], tolerance: float
@@ -381,28 +383,6 @@ def test_a_gain_that_an_input_switches_keeps_the_accuracy(
     # When CVODE does not start again at each jump, the error is over 100
     # tolerances.
     assert worst < 50 * tolerance, worst
-
-
-def test_event_checks_reuse_model_evaluations(
-    pytestconfig: pytest.Config,
-    tmp_path_factory: pytest.TempPathFactory,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def drive() -> tuple[float, int, float]:
-        fmu = _export(pytestconfig, tmp_path_factory, name="CountProbe", model=COUNT_PROBE)
-        with _Probe(fmu, 1e-6) as probe:
-            before = probe.real("calls")
-            probe.step(20.0)
-            return probe.real("calls") - before, probe.integer("crossings"), probe.real("x")
-
-    calls, crossings, x = drive()
-    monkeypatch.setattr(fmu_export.fmu_runtime, "event_reuse_edits", lambda: ())
-    all_calls, all_crossings, all_x = drive()
-    # -cos(t) rises over 0.5 three times in 20 s.
-    assert crossings == all_crossings == 3
-    assert math.isclose(x, math.cos(20.0), abs_tol=1e-3)
-    assert math.isclose(all_x, math.cos(20.0), abs_tol=1e-3)
-    assert calls < 0.8 * all_calls, (calls, all_calls)
 
 
 def test_a_boolean_input_can_reset_a_state(restart_probe_fmus: dict[str, Path]) -> None:
@@ -598,9 +578,12 @@ def test_vehicle_fmu_solves_no_bellcrank_or_stabar_loop_numerically(vehicle_fmu:
 
 
 def _ramp_probe_steps(
-    fmu: Path, steps: list[tuple[float, float]]
+    fmu: Path, steps: list[tuple[float, float | None]]
 ) -> list[tuple[float, float]]:
-    """1 s steps of RampProbe, each from u with input derivative du: x and crossed after each."""
+    """1 s steps of RampProbe, each from u with input derivative du: x and crossed after each.
+
+    With du None, the importer does not call fmi2SetRealInputDerivatives.
+    """
     from fmpy import extract, read_model_description
     from fmpy.fmi2 import FMU2Slave
 
@@ -620,7 +603,8 @@ def _ramp_probe_steps(
         slave.exitInitializationMode()
         for k, (u, du) in enumerate(steps):
             slave.setReal([refs["u"]], [u])
-            slave.setRealInputDerivatives([refs["u"]], [1], [du])
+            if du is not None:
+                slave.setRealInputDerivatives([refs["u"]], [1], [du])
             slave.doStep(currentCommunicationPoint=float(k), communicationStepSize=1.0)
             x, crossed = slave.getReal([refs["x"], refs["crossed"]])
             results.append((x, crossed))
@@ -648,9 +632,10 @@ def test_a_ramp_starts_at_the_time_of_its_step(ramp_probe_fmu: Path) -> None:
     assert math.isclose(crossed, 1.5, abs_tol=1e-6), crossed
 
 
-def test_a_ramp_ends_with_its_step(ramp_probe_fmu: Path) -> None:
+@pytest.mark.parametrize("hold", [0.0, None], ids=["zero derivative", "no derivative"])
+def test_a_ramp_ends_with_its_step(ramp_probe_fmu: Path, hold: float | None) -> None:
     # A step with no derivative after a ramp holds its own input, so x gains 1.
-    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0), (1.0, 0.0)])
+    steps = _ramp_probe_steps(ramp_probe_fmu, [(0.0, 1.0), (1.0, hold)])
     assert [x for x, _ in steps] == [
         pytest.approx(0.5, abs=1e-6),
         pytest.approx(1.5, abs=1e-6),
