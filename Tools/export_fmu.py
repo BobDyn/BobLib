@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import importlib.util
 import json
 import platform
 import re
@@ -17,10 +18,24 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-# BobSim loads this file by its path, so make its neighbors importable.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import fmu_runtime  # noqa: E402
+def _load_runtime():
+    """Load fmu_runtime from this checkout.
+
+    BobSim and lhre load this file by its path, and one process can load the
+    exporters of several checkouts. A plain import would give all of them the
+    runtime of the first one.
+    """
+    path = Path(__file__).resolve().with_name("fmu_runtime.py")
+    name = "boblib_fmu_runtime_" + hashlib.sha256(str(path).encode()).hexdigest()[:16]
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # dataclasses look their module up here
+    spec.loader.exec_module(module)
+    return module
+
+
+fmu_runtime = _load_runtime()
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = json.loads((ROOT / 'Tools/architectures.json').read_text())

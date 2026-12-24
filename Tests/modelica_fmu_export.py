@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -13,9 +15,24 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Tools"))
 
-import fmu_runtime  # noqa: E402
+def _load_runtime():
+    """Load fmu_runtime from this checkout.
+
+    BobSim and lhre load this file by its path, and one process can load the
+    exporters of several checkouts. A plain import would give all of them the
+    runtime of the first one.
+    """
+    path = Path(__file__).resolve().parents[1] / "Tools/fmu_runtime.py"
+    name = "boblib_fmu_runtime_" + hashlib.sha256(str(path).encode()).hexdigest()[:16]
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module  # dataclasses look their module up here
+    spec.loader.exec_module(module)
+    return module
+
+
+fmu_runtime = _load_runtime()
 
 MODELICA_VERSION = "4.1.0"
 VEHICLE_INTERFACES_VERSION = "2.0.2"
