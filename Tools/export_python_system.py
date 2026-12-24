@@ -14,11 +14,11 @@ import zipfile
 from pathlib import Path
 
 try:
-    from . import export_fmu, fmu_runtime
+    from . import export_fmu
 except ImportError:
     import export_fmu
-    import fmu_runtime
 
+fmu_runtime = export_fmu.fmu_runtime
 ROOT = Path(__file__).resolve().parents[1]
 
 

@@ -104,6 +104,7 @@ connections in existing models.
   per step with all three driver inputs ramped, and 34.2 ms with them held.
   An importer that ramps from the last command to the new one applies each
   command half a step later on average, so the ramp is its choice.
+  A derivative lasts for one step. To ramp on, set it again before the next one.
 - `Tests/modelica_fmu_export.py` and `Tools/export_fmu.py` now share one solver
   runtime, `Tools/fmu_runtime.py`. The catalog FMUs get the two changes above.
   The `VehicleFMI` export carries BobLib's C headers, so it rebuilds from its own

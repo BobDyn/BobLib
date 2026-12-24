@@ -1,5 +1,7 @@
 """Export boundary and safeguards for reusable vehicle FMUs."""
 import importlib.util
+import shutil
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -9,6 +11,36 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('export_fmu', ROOT / 'Tools/export_fmu.py')
 fmu = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(fmu)
+
+
+@pytest.mark.parametrize('exporter', ['Tools/export_fmu.py', 'Tests/modelica_fmu_export.py'])
+def test_each_checkout_loads_its_own_runtime(tmp_path, exporter):
+    def load(root):
+        # As BobSim and lhre do.
+        spec = importlib.util.spec_from_file_location('boblib_export', root / exporter)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.fmu_runtime
+
+    for name in ('old', 'new'):
+        (tmp_path / name / 'Tests').mkdir(parents=True)
+        shutil.copytree(ROOT / 'Tools', tmp_path / name / 'Tools')
+        shutil.copy(ROOT / 'Tests/modelica_fmu_export.py', tmp_path / name / 'Tests')
+        with (tmp_path / name / 'Tools/fmu_runtime.py').open('a') as stream:
+            stream.write(f'\nCHECKOUT = {name!r}\n')
+    path = list(sys.path)
+    old, new = load(tmp_path / 'old'), load(tmp_path / 'new')
+    for name, runtime in (('old', old), ('new', new)):
+        assert Path(runtime.__file__) == tmp_path / name / 'Tools/fmu_runtime.py'
+        assert name == runtime.CHECKOUT
+        assert runtime.solver_edits()
+    # The same checkout again, after its files changed.
+    source = tmp_path / 'old/Tools/fmu_runtime.py'
+    source.write_text(source.read_text() + 'CHECKOUT = "changed"\n')
+    modules = set(sys.modules)
+    assert load(tmp_path / 'old').CHECKOUT == 'changed'
+    assert old.CHECKOUT == 'old'
+    assert sys.path == path and set(sys.modules) == modules
 
 
 def test_source_identity_includes_uncommitted_models_and_exporter(tmp_path):
