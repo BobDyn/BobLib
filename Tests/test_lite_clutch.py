@@ -206,14 +206,28 @@ def test_driver_slides_on_through_zero_slip(driver):
         ([held(10)] * 4, 1),
         ([held(40), ((40, 40), (80, 40)), held(80)], 0),
         ([((0, 40), (40, 40)), ((40, 40), (80, 40)), held(80)], 0),
-        ([held(0, 0), ((0, 0), (50, 0)), held(50, 0)], 0),
     ],
     ids=["command jump", "first step", "discrete change", "exactly at capacity",
-         "ramp to capacity", "no capacity"],
+         "ramp to capacity"],
 )
 def test_driver_releases_a_clutch_above_its_capacity(driver, commands, flip):
     slips, states = driver(commands, flip=flip)
     assert states[-1] == 1 and slips[-1] > 0.1, (slips, states)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("before", [[], [held(0, 0)]], ids=["first step", "at rest"])
+def test_driver_releases_a_clutch_without_capacity_inside_the_ramp(driver, before, sign):
+    # 2/(kg m2) * 25 N m on average for one step, then 2/(kg m2) * 50 N m.
+    torque = sign * 50
+    slips, states = driver([*before, ((0, 0), (torque, 0)), held(torque, 0)])
+    assert states[-2:] == [sign, sign]
+    assert slips[-2:] == pytest.approx([sign * 50 / 120, sign * 150 / 120], rel=1e-6)
+
+
+def test_driver_keeps_a_clutch_without_capacity_or_torque_at_rest(driver):
+    slips, states = driver([held(0, 0)] * 3)
+    assert states == [0, 0, 0] and slips == [0, 0, 0]
 
 
 @pytest.mark.parametrize("before", [held(90), held(-90), ((0, 40), (41, 40))])

@@ -19,8 +19,9 @@ validation and build provenance. SS/GGV analysis remains excluded.
   the MSL `Clutch` does. The driver also chooses the clutch state at zero slip
   anew at the start of each step. Before, a fast torque reversal could leave the
   differential locked at any load until the torque fell back under the capacity.
-  A locked clutch holds up to 0.1% above its static capacity, so that it does not
-  chatter there.
+  A locked clutch holds up to 0.1% and 1e-6 N m above its static capacity, so
+  that it does not chatter there and a clutch without capacity lets go inside
+  the step in which the torque starts.
 
 ### Changed
 
