@@ -18,6 +18,7 @@ try:
 except ImportError:
     import export_fmu
 
+fmu_runtime = export_fmu.fmu_runtime
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -77,12 +78,11 @@ def compile_model_exchange(archive: Path, work: Path, jobs: int, timeout: float)
         shutil.move(candidates[0], unpacked)
     sources = unpacked / 'sources'
     initializer = sources / 'model_init_fmu.c'
-    initializer.write_text(export_fmu.split_initializer(initializer.read_text(), 'model'))
+    initializer.write_text(fmu_runtime.split_initializer(initializer.read_text(), 'model'))
     with (sources / 'CMakeLists.txt').open('a') as stream:
         stream.write('\nset_source_files_properties(model_init_fmu.c PROPERTIES COMPILE_OPTIONS "-O0")\n')
-    homotopy = sources / 'simulation/solver/nonlinearSolverHomotopy.c'
-    if homotopy.is_file():
-        homotopy.write_text(export_fmu.guard_homotopy_initial_guess(homotopy.read_text()))
+    if (sources / fmu_runtime.HOMOTOPY).is_file():
+        fmu_runtime.apply_edits(sources, fmu_runtime.homotopy_edits())
     interface = unpacked / 'sources/fmi-export/fmu2_model_interface.c'
     interface.write_text(patch_model_exchange(interface.read_text()))
     for name, command in [('configure', ['cmake', '-S', str(unpacked / 'sources'), '-B', str(work / 'cmake'),
