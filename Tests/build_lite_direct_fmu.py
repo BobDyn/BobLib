@@ -61,21 +61,17 @@ def inactive_parameters(variables):
             inactive["pVehicle.driveline.differential." + side + "TorqueBiasRatio"] = (
                 "The clutch LSD uses drive and coast locking fractions"
             )
-    # The fixed-radius wheels use RoadGround for normal contact. Their separate
-    # radial spring belongs to the vertical wheel variants. Rim dimensions only
-    # affect the MultiBody visualizer. Neither is a driver FMU calibration.
+    # Rim dimensions only affect the MultiBody visualizer. They are not a driver FMU
+    # calibration.
     for axle, corners in [("frontAxle", (1, 2)), ("rearAxle", (3, 4))]:
         prefix = "pVehicle.chassis." + axle + ".tire.wheel."
         rigid = all(
             variables[f"chassis.tire{i}.useWheelCompliance"].find("Boolean").get("start") == "false"
             for i in corners
         )
-        fixed = all(f"chassis.tire{i}.wheelModel.fixedRadius.L" in variables for i in corners)
         for name in variables:
             if rigid and name.startswith(prefix + "compliance."):
                 inactive[name] = "Wheel-stack compliance is disabled"
-            if fixed and name.startswith(prefix + "vertical."):
-                inactive[name] = "Fixed-radius wheels use the RoadGround normal contact law"
             if name in (prefix + "geometry.rimWidth", prefix + "geometry.rimR0"):
                 inactive[name] = "Rim dimensions only affect the wheel visualizer"
     rear = "pVehicle.chassis.rearAxle.steering.cFactor"
