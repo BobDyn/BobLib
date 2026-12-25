@@ -50,15 +50,13 @@ def test_structural_exclusions():
                 prefix + "geometry.rimWidth",
                 prefix + "geometry.staticAlpha",
                 "pVehicle.chassis.rearAxle.steering.cFactor",
-                "chassis.tire1.wheelModel.fixedRadius.L",
             ]
         )
     )
+    # The road contact uses the radial stiffness of the tire.
     assert prefix + "vertical.wheelC" not in inactive_parameters(clutch)
-    clutch["chassis.tire2.wheelModel.fixedRadius.L"] = None
     disabled = inactive_parameters(clutch)
     assert set(disabled) - set(missing) == {
-        prefix + "vertical.wheelC",
         prefix + "compliance.referenceMass",
         prefix + "geometry.rimWidth",
         "pVehicle.chassis.rearAxle.steering.cFactor",

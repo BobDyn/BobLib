@@ -28,7 +28,8 @@ discards the instance afterward. It does not resume CVODE after perturbing state
 Resume rejects a different FMU binary.
 
 ```sh
-python -m pip install -r Tests/requirements-dev.txt
+uv sync --locked
+source .venv/bin/activate
 python -m pytest Tests/test_lite_buffer_metrics.py Tests/test_lite_bandwidth_metrics.py Tests/test_lite_dil_comparison.py
 python Tests/summarize_lite_dil.py --help
 python Tests/analyze_lite_dynamics.py /path/to/extracted-fmu /path/to/new-audit

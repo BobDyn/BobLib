@@ -14,7 +14,7 @@ partial model DynamicBase "Vehicle-facing chassis requirements independent of me
   parameter SI.Velocity initialLongitudinalVelocity = 0
     "Initial world-x velocity, also used to initialize tire spin" annotation(Dialog(group = "Initialization"));
   parameter SI.Position chassisReferencePosition[3] = {0, 0, 0}
-    "Initial world position of the chassis reference frame" annotation(Dialog(group = "Initialization"));
+    "Initial world position of the chassis reference frame, which sits at the sprung center of mass" annotation(Dialog(group = "Initialization"));
   parameter SI.Angle chassisReferenceAngles[3] = {0, 0, 0}
     "Initial chassis orientation from successive rotations about axes 1, 2 and 3" annotation(Dialog(group = "Initialization"));
   inner parameter Boolean headless = false
