@@ -1,5 +1,26 @@
 # Compact vehicle tooling
 
+## Which Lite FMU to use
+
+There are two compact vehicle FMUs. Use the first one unless you need BobDIL.
+
+| | Lite FMU | LiteDirect |
+| --- | --- | --- |
+| Model | `VehicleFMICompact`, any catalog layout. Extend it to use a vehicle record of your own | One fixed layout, generated C matched to `VehicleFMI` |
+| Inputs, outputs, units | The same as `VehicleFMI` | Its own list for BobDIL |
+| Solver | CVODE with the shared runtime of `Tools/fmu_runtime.py` | A separate CVODE driver in an x86-64 worker process |
+| Platforms | Every platform that can compile the exported sources, arm64 included | Linux x86-64 |
+| Build | `Tools/export_fmu.py --implementation compact` | `make build-lite LITE_DIRECT_FMU=1` |
+| Check | `test_lite_fmu_reproduces_the_assembled_vehicle` in CI | The checks in this folder |
+
+The Lite FMU has the same bodies, tires, driveline and controls as the
+assembled `VehicleFMI`. Only the formulation differs, so the two must agree to
+solver error. `Tests/test_modelica_fmu_export.py` checks that on a launch, a
+turn, a stop and a relaunch, for the shipped car and layout. The assembled vehicle
+stays the reference.
+
+## Components
+
 The mechanics under `BobLib.Chassis.Internal.Lite` assemble shared geometry and
 body inertia. They expose mechanical ports for the surrounding Modelica plant.
 They are internal components, not a replacement vehicle default.
@@ -26,9 +47,9 @@ vehicle with driver inputs. It accepts direct, bellcrank or stabilizer actuation
 per axle, four existing differential choices, front outboard/inboard brakes and
 rear outboard/inboard/differential-input brakes. Rotor effects and rigid shafts
 are explicit switches. Enumeration is not validation of every combination.
-Unsupported names fail in the CLI. The wrapper uses a shared prototype initial
-pose. Per-calibration equilibrium initialization and broad configuration coverage
-remain incomplete, so this artifact is explicitly experimental.
+Unsupported names fail in the CLI. The vehicle starts from its own
+calibration, at design suspension height on loaded tires. CI compares only the default layout
+with the assembled vehicle.
 
 `Tools/export_fmu.py` and `Tools/build_native.py` select assembled, independent
 or compact mechanics through `--implementation`. Assembled remains the default.
