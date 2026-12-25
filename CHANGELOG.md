@@ -17,6 +17,10 @@ validation and build provenance. SS/GGV analysis remains excluded.
 These default vehicle behavior changes alter simulation results without any
 change to user models.
 
+- The road contact now uses the radial stiffness and damping of the tire from the
+  vehicle record (`tire.wheel.vertical`). Before, `DoubleWishbone` and `Compact`
+  used 100,000 N/m and 750 N s/m for every car and ignored the record. The shipped
+  vehicles have 98,947 N/m and 115.844 N s/m.
 - The default differential is now `ClutchLSD`. It uses the MSL `Clutch`
   stick-slip friction model instead of the previous `tanh` lock-torque law.
 - Each halfshaft now has a real rotor inertia of 0.02 kg·m². Before, this value
