@@ -108,6 +108,25 @@ equation
 end StiffProbe;"""
 
 
+# f follows a stiff state and is above level only from about 2 ms to 20 ms. Its
+# largest value is just over level, while a change in x of one solver tolerance
+# moves f by far more than that. Only a check of the accepted states finds the
+# event.
+SHORT_EVENT_PROBE = """model ShortEventProbe
+  input Real gain(start = 5000);
+  input Real level(start = 0.9998);
+  Real x(start = 0, fixed = true);
+  Real f;
+  Integer crossings(start = 0, fixed = true);
+equation
+  f = gain * (sin(time) - x);
+  der(x) = f;
+  when f > level then
+    crossings = pre(crossings) + 1;
+  end when;
+end ShortEventProbe;"""
+
+
 # u is a gain. A Jacobian kept from a large gain is wrong for a small one, and
 # CVODE cannot tell. x follows r at the rate u. on resets x between steps.
 GAIN_PROBE = """model GainProbe
@@ -252,7 +271,12 @@ def restart_probe_fmus(
     pytestconfig: pytest.Config,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> dict[str, Path]:
-    probes = {"StiffProbe": STIFF_PROBE, "GainProbe": GAIN_PROBE, "SawProbe": SAW_PROBE}
+    probes = {
+        "StiffProbe": STIFF_PROBE,
+        "ShortEventProbe": SHORT_EVENT_PROBE,
+        "GainProbe": GAIN_PROBE,
+        "SawProbe": SAW_PROBE,
+    }
     return {
         name: _export(pytestconfig, tmp_path_factory, name=name, model=model)
         for name, model in probes.items()
@@ -324,6 +348,16 @@ def test_a_stiff_model_has_no_events_that_do_not_exist(
         assert probe.integer("crossings") == 1 + sum(
             math.pi * n - math.pi / 3 < 10.0 for n in range(1, 5)
         )
+
+
+@pytest.mark.parametrize("step", [0.02, 0.05])
+@pytest.mark.parametrize("tolerance", [1e-4, 1e-5, 1e-6])
+def test_a_short_event_inside_a_step_is_found(
+    restart_probe_fmus: dict[str, Path], tolerance: float, step: float
+) -> None:
+    with _Probe(restart_probe_fmus["ShortEventProbe"], tolerance) as probe:
+        probe.step(step, gain=5000.0, level=0.9998)
+        assert probe.integer("crossings") == 1
 
 
 @pytest.mark.parametrize("tolerance", [1e-4, 1e-6])

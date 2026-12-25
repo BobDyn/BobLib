@@ -423,6 +423,8 @@ def event_edits() -> tuple[SourceEdit, ...]:
         # so events such as a reset happened late. Let CVODE find them inside
         # the step (it already does outside FMUs). Its root function must read
         # the states CVODE passes, as the right-hand side function does.
+        # Do not test the values of Newton's last iterate instead: in a stiff
+        # model they can miss an event, however close that iterate is.
         SourceEdit(
             cvode,
             "  if(omc_flag[FLAG_NO_ROOTFINDING] || isFMI)\n",
