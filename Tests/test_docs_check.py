@@ -88,7 +88,6 @@ class DocsCheckTest(unittest.TestCase):
         self.assertEqual(found, [("docs/index.md", "link to `missing.md`: no such file")])
 
     def test_renamed_top_level_folder(self):
-        # The case that left bobdyn.com describing a removed layout for two months.
         found = self.problems("Edit `_3_StandardSim/build_vehicle_sim.mos`.")
         self.assertEqual(found, [(1, "`_3_StandardSim/build_vehicle_sim.mos`: no such file or folder")])
 
