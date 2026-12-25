@@ -137,7 +137,7 @@ protected
 
   BobLib.Aero.CFDAeroMap aeroModel(
     pAero = pVehicle.aero,
-    mountOffset = pVehicle.aero.aeroRef - chassis.chassisReferencePosition,
+    mountOffset = pVehicle.aero.aeroRef - pVehicle.chassis.frame.mass.rCM,
     headless = headless) annotation(
     Placement(transformation(origin = {-90, -100}, extent = {{32, -20}, {-32, 20}})));
 
