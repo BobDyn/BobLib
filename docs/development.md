@@ -26,9 +26,12 @@ The FMU export/test support already merged in #30 is retained: use
 to run its checks. See Tools/fmu_runtime.py for the corrections both FMU exporters
 make to OpenModelica's solver runtime.
 
-Python tooling versions are pinned in `Tests/requirements-dev.txt` and the ruff
-rule selection is pinned in `ruff.toml`, so a new ruff or pytest release cannot
-turn CI red without a deliberate bump.
+Python tooling versions are pinned in `pyproject.toml`, and `uv.lock` pins
+every package they pull in. Install them with `uv sync`. CI runs
+`uv sync --locked`, which fails when the lock is stale, so after a pin change
+run `uv lock` and commit both files. The ruff rule selection is pinned in
+`ruff.toml`, so a new ruff or pytest release cannot turn CI red without a
+deliberate bump.
 
 For narrower checks:
 
