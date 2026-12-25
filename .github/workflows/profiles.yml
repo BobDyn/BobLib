@@ -1,0 +1,61 @@
+name: Profiles
+
+# Component profiles run after a merge, not on pull requests. They live in
+# their own workflow for the same reason as the Release Gate: a job in a
+# workflow that a pull request triggers reports a skipped check there even
+# when its `if` skips it.
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  # Same rule as BobLib CI: the newest merge to main cancels the run before it,
+  # and tag runs are never cancelled.
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
+
+jobs:
+  modelica-profile:
+    name: OpenModelica Profiles
+    runs-on: ubuntu-latest
+    container: openmodelica/openmodelica:v1.27.1-ompython
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          activate-environment: true
+
+      - name: Install Python test dependencies
+        # The container's own Python 3.10, as before.
+        run: uv sync --locked --python python3
+
+      - name: Cache Modelica libraries
+        uses: actions/cache@v6
+        with:
+          path: ~/.openmodelica
+          key: om-libs-${{ hashFiles('msl_setup.mos') }}
+
+      - name: Install Modelica libraries
+        run: make modelica-deps
+
+      - name: Simulate mirrored model coverage and collect profiles
+        run: make modelica-profile PROFILE_DIR=/tmp/boblib-profile
+
+      - name: Retain component profiles and compiler logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boblib-component-profiles
+          path: /tmp/boblib-profile
+          if-no-files-found: ignore

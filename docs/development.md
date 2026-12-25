@@ -9,8 +9,10 @@ and native entry points, parallel workers and shard scheduling.
 
 GitHub CI intentionally uses a lighter default gate for pushes and pull
 requests: Python lint/tests, Modelica formatting, smoke translation,
-initialization baselines, and mirrored fixture simulations/profiles.
-Version tags use that same gate and also start the separate `Release Gate`
+initialization baselines, component contracts and FMU export. The separate
+`Profiles` workflow simulates the mirrored fixtures and collects their timings
+after each merge to `main`, so it never shows on a pull request.
+Version tags use both and also start the separate `Release Gate`
 workflow. The full OpenModelica gate is a release activity: run it locally with
 `make test`/`make ci`, or on a runner through that workflow (Actions -> Release
 Gate -> Run workflow).
