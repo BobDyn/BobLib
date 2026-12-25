@@ -23,7 +23,8 @@ rendered diagram sign-off. Use [export tools](../Tools/README.md) to build reusa
 with editable independent calibration. SS/GGV analysis remains excluded.
 The FMU export/test support already merged in #30 is retained: use
 `make modelica-fmu-export` to export VehicleFMI and `make modelica-fmu`
-to run its checks. See Tests/modelica_fmu_export.py for runtime limitations.
+to run its checks. See Tools/fmu_runtime.py for the corrections both FMU exporters
+make to OpenModelica's solver runtime.
 
 Python tooling versions are pinned in `pyproject.toml`, and `uv.lock` pins
 every package they pull in. Install them with `uv sync`. CI runs
