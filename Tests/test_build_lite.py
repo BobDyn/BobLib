@@ -1,11 +1,13 @@
-"""Conversion rejects unsupported recipes and preserves failed-build evidence."""
+"""The Lite build selects one exporter and rejects unsupported recipes."""
 
 import importlib.util
 import json
-import shutil
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Tools"))
 
 SPEC = importlib.util.spec_from_file_location(
     "build_lite", Path(__file__).resolve().parents[1] / "Tools/build_lite.py")
@@ -39,63 +41,24 @@ def test_nested_calibration_is_order_independent():
     assert "complianceEnabled=false" in convert.modifiers(a)
 
 
-def test_existing_artifacts_are_preserved(tmp_path):
-    marker = tmp_path / "manifest.json"
-    marker.write_text("previous run")
-    with pytest.raises(ValueError, match="empty"):
-        convert.convert(convert.recipe(None), tmp_path, 1)
-    assert marker.read_text() == "previous run"
+def test_default_build_is_the_shared_exporters_compact_vehicle(tmp_path, monkeypatch):
+    import export_fmu
+
+    calls = []
+    monkeypatch.setattr(export_fmu, "build", lambda *args, **options: calls.append((args, options)))
+    monkeypatch.setattr("sys.argv", ["build_lite.py", "--output", str(tmp_path), "--jobs", "2"])
+    convert.main()
+    layout = export_fmu.DEFAULTS
+    assert calls == [
+        ((layout["front"], layout["rear"], tmp_path, 2), {"implementation": "compact"})
+    ]
 
 
-def test_failed_extraction_never_certifies_an_artifact(tmp_path, monkeypatch):
-    root = tmp_path / "repo"
-    (root / "BobLib").mkdir(parents=True)
-    (root / "BobLib/package.mo").write_text("package BobLib end BobLib;")
-    prototypes = root / "Tests/fixtures"
-    prototypes.mkdir(parents=True)
-    for name in ("FittedActuationReference.mo",):
-        (prototypes / name).write_text("within;")
-    (root / "Tests").mkdir(exist_ok=True)
-    for name in ("compare_full_coordinate_vehicles.py", "benchmark_coordinate_runtime.py"):
-        (root / "Tests" / name).write_text("")
-    monkeypatch.setattr(convert, "ROOT", root)
-    monkeypatch.setattr(convert.subprocess, "check_output", lambda *a, **kw: "test compiler")
-
-    def fail(*args):
-        raise RuntimeError("infeasible geometry")
-
-    monkeypatch.setattr(convert, "extract", fail)
-    output = tmp_path / "artifact"
-    with pytest.raises(RuntimeError, match="infeasible"):
-        convert.convert(convert.recipe(None), output, 1)
-    manifest = json.loads((output / "manifest.json").read_text())
-    assert manifest["status"] == "failed"
-    assert manifest["stage"] == "extract_maps"
-    assert manifest["real_time_qualified"] is False
-    assert not (output / "BobLibLite.mo").exists()
-
-
-def test_snapshot_cannot_be_inside_source_package(tmp_path, monkeypatch):
-    monkeypatch.setattr(convert, "ROOT", tmp_path)
-    output = tmp_path / "BobLib/generated"
-    with pytest.raises(ValueError, match="outside"):
-        convert.convert(convert.recipe(None), output, 1)
-    assert not output.exists()
-
-
-@pytest.mark.skipif(shutil.which("omc") is None, reason="OpenModelica required")
-def test_export_is_repeatable_and_responds_to_geometry(tmp_path):
-    maps = []
-    for name in ("baseline", "repeat", "changed"):
-        output = tmp_path / name
-        sources = output / "sources"
-        sources.mkdir(parents=True)
-        (sources / "BobLib").symlink_to(convert.ROOT / "BobLib", target_is_directory=True)
-        config = convert.recipe(None)
-        if name == "changed":
-            config["pVehicle"] = {"chassis": {"frontAxle": {"actuation": {
-                "shockMount": [-0.020673469702, 0.247847085458, 0.562456926868]}}}}
-        maps.append(convert.extract(output, config))
-    assert maps[0] == maps[1]
-    assert maps[2]["rear"] == maps[0]["rear"]
-    assert abs(maps[2]["front"][32][0][0] - maps[0]["front"][32][0][0]) > 1e-4
+@pytest.mark.parametrize("option", [
+    ["--config", "recipe.json"], ["--low-speed-relaxation"], ["--dae-exporter", "tool.py"],
+])
+def test_direct_options_do_not_reach_the_shared_exporter(option, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["build_lite.py", *option])
+    with pytest.raises(SystemExit):
+        convert.main()
+    assert "requires --direct-fmu" in capsys.readouterr().err

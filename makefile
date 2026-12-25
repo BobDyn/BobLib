@@ -61,7 +61,7 @@ ADDITIONAL_TESTS := $(filter-out \
 help:
 	@printf '%s\n' \
 		'BobLib development targets:' \
-		'  make build-lite           Build fitted actuation or select LITE_DIRECT_FMU=1 for driving' \
+		'  make build-lite           Build the Lite FMU, or LiteDirect for BobDIL with LITE_DIRECT_FMU=1' \
 		'  make lint                 Run Python lint checks' \
 		'  make modelica-lint        Check Modelica formatting without rewriting files' \
 		'  make modelica-format      Rewrite Modelica formatting in MODELICA_LINT_PATHS' \
