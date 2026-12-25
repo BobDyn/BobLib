@@ -5,7 +5,7 @@ components, calibration records, and vehicle and suspension test rigs.
 [BobSim](https://github.com/BobDyn/BobSim) provides study orchestration,
 configuration, analysis, and reporting.
 
-[Documentation](https://bobdyn.com/boblib) · [Development](docs/development.md) ·
+[Documentation](https://bobdyn.org/boblib/) · [Development](docs/development.md) ·
 [Migration guide](docs/migration.md) · [Release status](docs/release-readiness.md)
 
 ## Get started

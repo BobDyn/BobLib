@@ -10,7 +10,7 @@ Mount, rack and output frame reactions remain part of the mechanical boundary.
 `Chassis.Interfaces.DynamicBase` defines the shared VehicleInterfaces boundary and
 experiment measurements without prescribing mechanical coordinates. The public
 rotor-effects setting is unchanged. Its internal assembly binding is now named
-`axleRotorEffects`. The AGENTS.md change documents this contract only.
+`axleRotorEffects`.
 
 The C headers under `BobLib/Resources/Include` ship with the Modelica source.
 Geometry contexts own a copy of their initialization calibration. Exact caches use

@@ -2,9 +2,11 @@
 # https://modelica.org/
 # Ignore temporary files, build results, simulation files
 
-## Vibecoding files
-*.claude/*
-!.claude/settings.json
+# Local tooling
+.claude/
+.gemini/
+/CLAUDE.md
+/GEMINI.md
 *dump.md
 
 ## Modelica-specific files
