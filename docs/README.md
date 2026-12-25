@@ -1,7 +1,7 @@
 # BobLib documentation
 
 The versioned model guide lives in `BobLib.UsersGuide` inside the Modelica package.
-The public web documentation is at [bobdyn.com/boblib](https://bobdyn.com/boblib).
+The public web documentation is at [bobdyn.org/boblib/](https://bobdyn.org/boblib/).
 
 | Document | Contents |
 |---|---|
