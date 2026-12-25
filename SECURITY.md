@@ -20,7 +20,7 @@ reporting flow if it is enabled for the repository. If that is not available,
 contact the maintainers through the BobDyn project channels listed in the
 official documentation:
 
-https://bobdyn.com/boblib
+https://bobdyn.org/boblib/
 
 Do not include secrets, proprietary vehicle data, or private test logs in a
 public issue.
