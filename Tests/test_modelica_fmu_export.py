@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import ctypes
 import functools
 import math
 import os
@@ -232,6 +234,12 @@ def limit_probe_fmu(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Path:
     return _export(pytestconfig, tmp_path_factory, name="LimitProbe", model=LIMIT_PROBE)
+
+
+@pytest.fixture(scope="module")
+def lite_fmu(pytestconfig: pytest.Config, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    name = fmu_export.LITE_FMU_NAME
+    return _export(pytestconfig, tmp_path_factory, name=name, model=fmu_export.export_model(name))
 
 
 @pytest.fixture(scope="module")
@@ -665,7 +673,11 @@ def test_vehicle_fmu_exposes_driver_inputs(vehicle_fmu: Path) -> None:
     assert inputs == set(DRIVER_INPUTS)
 
 
-def _drive(vehicle_fmu: Path, rows: list[tuple[float, float, float, float]]) -> np.ndarray:
+def _drive(
+    vehicle_fmu: Path,
+    rows: list[tuple[float, float, float, float]],
+    output: tuple[str, ...] = ("vehicleSpeed", "yawVel"),
+) -> np.ndarray:
     signals = np.array(
         rows,
         dtype=[("time", np.float64)] + [(name, np.float64) for name in DRIVER_INPUTS],
@@ -676,8 +688,69 @@ def _drive(vehicle_fmu: Path, rows: list[tuple[float, float, float, float]]) -> 
         stop_time=rows[-1][0],
         output_interval=0.01,
         input=signals,
-        output=["vehicleSpeed", "yawVel"],
+        output=list(output),
     )
+
+
+# The compact chassis keeps every link mass, so it must reproduce the assembled
+# vehicle, not only resemble it. Each limit is the largest difference allowed at
+# any 10 ms sample of the drive.
+LITE_LIMITS = {
+    "velX": 2e-3,  # m/s
+    "velY": 2e-3,  # m/s
+    "yawVel": 2e-3,  # rad/s
+    "roll": 2e-4,  # rad
+    "handwheelTorque": 0.05,  # N m
+    "Fz_FL": 5.0,  # N
+    "Fz_FR": 5.0,
+    "Fz_RL": 5.0,
+    "Fz_RR": 5.0,
+}
+
+
+def test_lite_fmu_has_the_standard_interface(vehicle_fmu: Path, lite_fmu: Path) -> None:
+    # One host can then load either FMU.
+    def interface(path: Path) -> set[tuple[str, str, str | None]]:
+        return {
+            (variable.name, variable.causality, variable.unit)
+            for variable in fmpy.read_model_description(str(path)).modelVariables
+            if variable.causality in ("input", "output")
+        }
+
+    assert interface(vehicle_fmu) <= interface(lite_fmu)
+
+
+def test_lite_fmu_reproduces_the_assembled_vehicle(vehicle_fmu: Path, lite_fmu: Path) -> None:
+    # Launch, steer, brake to a stop and pull away again.
+    rows = [
+        *DRIVE_OFF,
+        (6.5, 0.0, 0.0, 0.4),
+        (9.0, 0.0, 0.0, 0.4),
+        (9.5, 0.0, 0.5, 0.0),
+        (11.0, 0.0, 0.5, 0.0),
+    ]
+    assembled = _drive(vehicle_fmu, rows, tuple(LITE_LIMITS))
+    lite = _drive(lite_fmu, rows, tuple(LITE_LIMITS))
+    assert np.array_equal(assembled["time"], lite["time"])
+    worst = {name: float(np.abs(assembled[name] - lite[name]).max()) for name in LITE_LIMITS}
+    assert all(worst[name] <= limit for name, limit in LITE_LIMITS.items()), worst
+
+
+def test_lite_fmu_survives_a_corner_that_cannot_close(
+    lite_fmu: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    with _Probe(lite_fmu, 1e-6) as car:
+        # The corner's C function fails inside CVODE. A shorter step can pass the
+        # point, or the step fails, but the process must go on.
+        with contextlib.suppress(FMICallException):
+            for k in range(100):
+                car.step(0.02 * (k + 1), steeringAngleCommand=-3.0 if (k // 15) % 2 else 3.0)
+        ctypes.CDLL(None).fflush(None)
+        assert "Corner branch is unreachable" in "".join(capfd.readouterr())
+        car.slave.reset()
+        car.start(1e-6)
+        car.step(0.02, steeringAngleCommand=0.0)
+        assert abs(car.real("yawVel")) < 1e-3, car.real("yawVel")
 
 
 def test_vehicle_fmu_drives_from_standstill(vehicle_fmu: Path) -> None:

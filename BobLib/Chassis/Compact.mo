@@ -6,7 +6,17 @@ model Compact "Coupled independent-coordinate chassis with fitted massless actua
   import Modelica.Units.SI;
   import BobLib.Records.VehicleRecord.Chassis.Suspension.Templates.MassRecord;
 
-  extends BobLib.Chassis.Interfaces.DynamicBase(final includeWheelBearings = true);
+  extends BobLib.Chassis.Interfaces.DynamicBase(
+    final includeWheelBearings = true,
+    chassisReferencePosition = BobLib.Chassis.Internal.startPosition(
+      pChassis.frame.mass.rCM,
+      pChassis.frame.mass.m,
+      pChassis.frontAxle.masses.unsprungMass.m + pChassis.frontAxle.masses.ucaMass.m +
+        pChassis.frontAxle.masses.lcaMass.m + pChassis.frontAxle.masses.tieMass.m,
+      pChassis.rearAxle.masses.unsprungMass.m + pChassis.rearAxle.masses.ucaMass.m +
+        pChassis.rearAxle.masses.lcaMass.m + pChassis.rearAxle.masses.tieMass.m,
+      pChassis.frontAxle.tire.wheel.vertical.wheelC,
+      pChassis.rearAxle.tire.wheel.vertical.wheelC));
   extends VehicleInterfaces.Icons.Chassis;
   replaceable record ChassisRecord = BobLib.Records.VehicleDefn.EVBatInvMotDiff_DWBCStabar_DWBCStabarRecord.ChassisRecord constrainedby BobLib.Records.VehicleRecord.Chassis.ChassisRecord;
   parameter ChassisRecord pChassis "Source chassis calibration";

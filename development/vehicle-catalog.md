@@ -46,9 +46,9 @@ or brake selection. Changing structural selections requires rebuilding.
 The fitted geometry covers [-0.14, 0.18] rad using 64 quintic intervals and fails
 outside that range. Runtime damper files are unsupported by fitted components
 and fail explicitly when enabled. Embedded record curves remain supported.
-The compact model is experimental. Its FMI entry retains the previous prototype
-starting pose. The maneuver entry uses `pInitialization` like `VehicleSim`.
-Neither pose is an equilibrium solution for arbitrary edited calibration.
+`VehicleFMICompact` starts from its own calibration, as `VehicleFMI` does: at
+design suspension height, on tires that carry the car. The maneuver entry uses
+`pInitialization` like `VehicleSim`, so its pose must fit the calibration.
 These components do not establish support for arbitrary vehicle architectures,
 road disturbances or real-time operation.
 
