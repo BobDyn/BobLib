@@ -74,6 +74,7 @@ static int evaluate(double t,const double*x,double*rate) {
  cached_mode=mode;cached_time=t;memcpy(cached_x,x,sizeof(cached_x));memcpy(cached_u,u,sizeof(cached_u));memcpy(cached_rate,rate,sizeof(cached_rate));cache_valid=1;
  return 0;
 }
+#include "lite_clutch.h"
 static int rhs(sunrealtype t,N_Vector y,N_Vector yp,void*data) {
  evaluation_kind=0;return evaluate(t,N_VGetArrayPointer(y),N_VGetArrayPointer(yp));
 }
@@ -124,7 +125,7 @@ static int roots(sunrealtype t,N_Vector y,sunrealtype*g,void*data) {
 #endif
  if(!handled){
   double rate[NX];if(evaluate(t,N_VGetArrayPointer(y),rate))return -1;
-  g[0]=mode?mode*NV_Ith_S(y,CLUTCH_STATE):bob_read(STATIC_INDEX,0)-fabs(bob_read(TORQUE_INDEX,0));
+  g[0]=mode?mode*NV_Ith_S(y,CLUTCH_STATE):clutch_margin();
  }
 #if LOCALIZE_SHAFT
  g[1]=bob_read(MOTOR_DIRECTION,0)*NV_Ith_S(y,MOTOR_STATE)+bob_read(MOTOR_EPS,1);
@@ -168,6 +169,8 @@ int lite_prepare(double t,const double*x,const double*dx,const double*z,const do
 #endif
  memcpy(input_start,u,sizeof(input_start));memcpy(input_end,u,sizeof(input_end));start_time=end_time=t;
  mode=fabs(x[CLUTCH_STATE])>1e-9?(x[CLUTCH_STATE]>0?1:-1):0;
+ /* lite_step recognizes a stopped clutch by a slip of exactly zero. */
+ if(!mode)NV_Ith_S(values,CLUTCH_STATE)=0;
  memory=CVodeCreate(CV_BDF,context);
  if(!memory||CVodeInit(memory,rhs,t,values)<0)return -3;
  if(CVodeSVtolerances(memory,CVODE_TOLERANCE,absolute)<0)return -4;
@@ -223,6 +226,14 @@ int lite_step(double t,double h,double*x,double*dx,double*z,const double*u0,cons
  }
 #endif
  cache_valid=0;start_time=t;end_time=t+h;memcpy(input_start,u0,sizeof(input_start));memcpy(input_end,u1,sizeof(input_end));
+ /* CVODE watches a stuck clutch only while its margin is positive, and a sliding
+    one only once it slips. Choose the state at zero slip anew in each step, for
+    the first step, a command jump and a discrete change at the last step's end. */
+ if(NV_Ith_S(values,CLUTCH_STATE)==0){
+  int before=mode;
+  if(settle_clutch(t,N_VGetArrayPointer(values)))return -24;
+  if(mode!=before)discontinuity=1;
+ }
  if(discontinuity){
   if(reinitialize(t)<0)return -15;
 #if CVODE_COMMAND_JACOBIAN
@@ -264,7 +275,10 @@ int lite_step(double t,double h,double*x,double*dx,double*z,const double*u0,cons
   if(status==CV_ROOT_RETURN) {
    double rate[NX];if(evaluate(reached,N_VGetArrayPointer(values),rate))return -3;
    int found[3]={0};if(CVodeGetRootInfo(memory,found)<0)return -10;
-   if(found[0]){cache_valid=0;mode=mode?0:(bob_read(TORQUE_INDEX,0)>=0?1:-1);NV_Ith_S(values,CLUTCH_STATE)=0;}
+   if(found[0]){
+    if(mode){if(settle_clutch(reached,N_VGetArrayPointer(values)))return -24;}
+    else{cache_valid=0;mode=bob_read(TORQUE_INDEX,0)>=0?1:-1;NV_Ith_S(values,CLUTCH_STATE)=0;}
+   }
 #if LOCALIZE_SHAFT
    if(found[1])NV_Ith_S(values,MOTOR_STATE)=(-bob_read(MOTOR_EPS,1)-1e-10)/bob_read(MOTOR_DIRECTION,0);
    else if(found[2])NV_Ith_S(values,MOTOR_STATE)=(-bob_read(VCU_EPS,1)-1e-10)/(bob_read(VCU_DIRECTION,0)*bob_read(VCU_SPEED_SIGN,1));
@@ -277,7 +291,8 @@ int lite_step(double t,double h,double*x,double*dx,double*z,const double*u0,cons
    counts[3]++;status=reinitialize(reached);
    if(event_count<2048){double*e=event_trace[event_count++];e[0]=reached;e[1]=(found[0]!=0)+2*(found[1]!=0)+4*(found[2]!=0);e[2]=mode;e[3]=NV_Ith_S(values,MOTOR_STATE);e[4]=status;}
    if(status<0)return status-200;
-   continue;
+   /* CVODE refuses an empty interval after an event at the end of the step. */
+   if(reached<end_time-1e-12)continue;
   }
   if(fabs(reached-end_time)>1e-9)return -4;
   double rate[NX],reset[NX];if(evaluate(reached,N_VGetArrayPointer(values),rate))return -5;
