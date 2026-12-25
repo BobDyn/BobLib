@@ -17,46 +17,13 @@ static void bl_spin(const double *r, const double *dr, double *w) {
   const int row[3]={2,0,1},col[3]={1,2,0}; int i,k;
   for(i=0;i<3;i++) { w[i]=0; for(k=0;k<3;k++) w[i]+=dr[3*row[i]+k]*r[3*col[i]+k]; }
 }
-/* A finite-difference perturbation usually changes only one corner. Keep the
-   other directional evaluations available, including their full calibration. */
-static void bl_cornerJet(const double *q,const double *geometry,const double *rack,
-    const double *centers,const double *axis,const double *rackJet,
-    double *position,double *rotation,double *wheel) {
-#ifndef BOBLIB_DISABLE_GEOMETRY_CACHE
-  typedef struct { double key[54],result[153]; int valid; } Entry;
-  static BOB_CORNER_TLS Entry entries[32];
-  static BOB_CORNER_TLS unsigned next;
-  double key[54];
-  memcpy(key,q,3*sizeof(double));
-  memcpy(key+3,geometry,24*sizeof(double));
-  memcpy(key+27,rack,3*sizeof(double));
-  memcpy(key+30,centers,12*sizeof(double));
-  memcpy(key+42,axis,3*sizeof(double));
-  memcpy(key+45,rackJet,9*sizeof(double));
-  for(int i=0;i<32;i++) if(entries[i].valid && !memcmp(key,entries[i].key,sizeof(key))) {
-    memcpy(position,entries[i].result,36*sizeof(double));
-    memcpy(rotation,entries[i].result+36,108*sizeof(double));
-    memcpy(wheel,entries[i].result+144,9*sizeof(double));
-    return;
-  }
-#endif
-  BobLib_cornerJet(q,geometry,rack,centers,axis,rackJet,position,rotation,wheel);
-#ifndef BOBLIB_DISABLE_GEOMETRY_CACHE
-  memcpy(entries[next].key,key,sizeof(key));
-  memcpy(entries[next].result,position,36*sizeof(double));
-  memcpy(entries[next].result+36,rotation,108*sizeof(double));
-  memcpy(entries[next].result+144,wheel,9*sizeof(double));
-  entries[next].valid=1;
-  next=(next+1)%32;
-#endif
-}
 static void BobLib_liteVehicleKinematicsUncached(const double *cg,const double *mid,
     const double *sourceMass,const double *sourceInertia,const double *geometry,
     const double *centers,const double *rack,const double *q,const double *qd,
     double *mass,double *inertia,double *position,double *rotation,
     double *jv,double *jw,double *velocity,double *omega,
     double *linearBias,double *angularBias,double *wheel) {
-  int c,a,b,i,j,k,l,body,source; double side;
+  int c,a,b,i,j,k,l,body,source;
   const double axis[3]={1,0,0};
   double rear[9]={1,0,0,0,cos(q[4]),-sin(q[4]),0,sin(q[4]),cos(q[4])};
   const double ident[9]={1,0,0,0,1,0,0,0,1};
@@ -67,22 +34,20 @@ static void BobLib_liteVehicleKinematicsUncached(const double *cg,const double *
   mass[0]=sourceMass[0]; memcpy(inertia,sourceInertia,9*sizeof(double));
   memcpy(rotation,ident,9*sizeof(double));
   for(c=0;c<4;c++) {
-    double g[24],cm[12],rk[3],mirror[3]={1,c%2?-1:1,1};
-    double p[3][36],r[3][108],wh[3][9],transform[9];
+    double key[42],mirror[3]={1,c%2?-1:1,1},transform[9];
+    double rate=qd[c],travel=c<2?q[5]:0,travelRate=c<2?qd[5]:0;
+    BobCornerPartials scratch; const BobCornerPartials *corner;
     double relativeOmega[3]={c<2?0:qd[4],0,0};
-    a=c/2; side=mirror[1]; (void)side;
-    for(i=0;i<24;i++) g[i]=geometry[24*a+i]*mirror[i%3];
-    for(i=0;i<12;i++) cm[i]=centers[12*a+i]*mirror[i%3];
-    for(i=0;i<3;i++) rk[i]=rack[3*a+i]*mirror[i];
-    for(b=0;b<3;b++) {
-      double seed[3]={q[c],b==0?qd[c]:(b==1?1:0),0};
-      double sr[9]={0,0,0,c<2?q[5]:0,b==0?(c<2?qd[5]:0):(b==2?1:0),0,0,0,0};
-      bl_cornerJet(seed,g,rk,cm,axis,sr,p[b],r[b],wh[b]);
-    }
+    a=c/2;
+    for(i=0;i<24;i++) key[i]=geometry[24*a+i]*mirror[i%3];
+    for(i=0;i<3;i++) key[24+i]=rack[3*a+i]*mirror[i];
+    for(i=0;i<12;i++) key[27+i]=centers[12*a+i]*mirror[i%3];
+    memcpy(key+39,axis,3*sizeof(double));
+    corner=BobLib_cornerLookup(key,q[c],travel,&scratch);
     memcpy(transform,c<2?ident:rear,9*sizeof(double));
     {
       double x[3],y[3];
-      for(i=0;i<3;i++) x[i]=wh[0][3*i]-mid[i];
+      for(i=0;i<3;i++) x[i]=corner->wheel[i][0]-mid[i];
       bl_rotate(transform,x,y);
       for(i=0;i<3;i++) wheel[3*c+i]=mid[i]-cg[i]+y[i];
     }
@@ -94,8 +59,10 @@ static void BobLib_liteVehicleKinematicsUncached(const double *cg,const double *
       for(i=0;i<3;i++) for(j=0;j<3;j++) {
         k=3*i+j;
         inertia[9*body+k]=sourceInertia[9*source+k]*mirror[i]*mirror[j];
-        R[k]=r[0][27*b+3*k]; Rd[k]=r[0][27*b+3*k+1]; Rdd[k]=r[0][27*b+3*k+2];
-        Rq[k]=r[1][27*b+3*k+1]; Rs[k]=r[2][27*b+3*k+1];
+        R[k]=corner->rotation[b][i][j][0];
+        Rq[k]=corner->rotation[b][i][j][1]; Rs[k]=corner->rotation[b][i][j][2];
+        Rd[k]=bp_time(corner->rotation[b][i][j],rate,travelRate,1);
+        Rdd[k]=bp_time(corner->rotation[b][i][j],rate,travelRate,2);
       }
       bl_spin(R,Rd,angular); bl_spin(R,Rq,angularQ); bl_spin(R,Rs,angularS);
       bl_spin(R,Rdd,ab);
@@ -105,7 +72,11 @@ static void BobLib_liteVehicleKinematicsUncached(const double *cg,const double *
         int row=(i+2)%3,col=(i+1)%3;
         for(k=0;k<3;k++) ab[i]+=Rd[3*row+k]*Rd[3*col+k];
       }
-      for(i=0;i<3;i++) { local[i]=p[0][9*b+3*i]-mid[i]; v[i]=p[0][9*b+3*i+1]; pb[i]=p[0][9*b+3*i+2]; }
+      for(i=0;i<3;i++) {
+        const double *point=corner->position[b][i];
+        local[i]=point[0]-mid[i];
+        v[i]=bp_time(point,rate,travelRate,1); pb[i]=bp_time(point,rate,travelRate,2);
+      }
       bl_rotate(transform,local,offset);
       for(i=0;i<3;i++) position[3*body+i]=mid[i]-cg[i]+offset[i];
       for(i=0;i<3;i++) for(j=0;j<3;j++) {
@@ -115,7 +86,7 @@ static void BobLib_liteVehicleKinematicsUncached(const double *cg,const double *
       for(k=0;k<2;k++) {
         int column=k==0?c:5;
         if(k==1 && c>=2) continue;
-        for(i=0;i<3;i++) dp[i]=p[k+1][9*b+3*i+1];
+        for(i=0;i<3;i++) dp[i]=corner->position[b][i][k+1];
         bl_rotate(transform,dp,mapped);
         for(i=0;i<3;i++) jv[(3*body+i)*6+column]=mapped[i];
         bl_rotate(transform,k==0?angularQ:angularS,mapped);
