@@ -410,6 +410,7 @@ def build(
                 Path(build_lite_direct_worker.__file__),
                 SRC / "lite_direct_worker.c",
                 SRC / "lite_direct_cvode.c",
+                SRC / "lite_clutch.h",
                 SRC / "lite_worker_client.c",
                 SRC / "lite_direct_fmi.c",
                 screen / "stepper_config.h",
