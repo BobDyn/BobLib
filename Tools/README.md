@@ -114,7 +114,7 @@ The Linux x86-64 build uses OpenModelica, the C toolchain, Clang, the OpenModeli
 make build-lite LITE_DIRECT_FMU=1 LITE_LOW_SPEED=1 LITE_OUTPUT_DIR=build/driving
 ```
 
-The result is `build/driving/LiteDirect.fmu`. A sibling directory ending in `.native` keeps the translation, generated kernels and a two-second launch check. Each run uses new output paths. Omitting `LITE_LOW_SPEED` retains the reference slip transient. Without `LITE_DIRECT_FMU`, the existing fitted actuation workflow remains the default.
+The result is `build/driving/LiteDirect.fmu`. A sibling directory ending in `.native` keeps the translation, generated kernels and a two-second launch check. Each run uses new output paths. Omitting `LITE_LOW_SPEED` retains the reference slip transient. Without `LITE_DIRECT_FMU`, `make build-lite` builds the Lite FMU, see [which Lite FMU to use](lite/README.md#which-lite-fmu-to-use).
 
 The experimental export uses the flat-road EV with bellcranks and stabilizer bars on both axles, outboard brakes, scalar rotor inertias and a clutch LSD. The source in `development/prototypes/PortVehicle.mo` fixes the translation layout used by the code generator. The FMU holds 49 states. A successful build verifies the layout and a launch on the build host. Accuracy and deadline margins depend on the vehicle, maneuver and machine.
 
