@@ -57,6 +57,15 @@ homotopy initialization, FMI tolerance and state-event localization. It does
 not modify the installed compiler. Unknown compiler source patterns fail the
 build. Review these workarounds when upgrading OpenModelica.
 
+The exporter also shortens the event check. OpenModelica evaluates all equations
+of the model after each solver step. The exporter reads the generated C and keeps
+only the equations that the event functions depend on. If it finds C that it does
+not know, it keeps all equations and prints the reason, because a missing equation
+could hide an event. `make modelica-fmu` proves the result for `VehicleFMI` and the
+Lite FMU: the FMU makes each skipped value invalid and compares every event check
+with a check of all equations. The same tests hold the Lite FMU to a budget of
+solver evaluations, so a change that slows it down fails on any machine.
+
 ```sh
 BOBLIB_TEST_FMU_RUNTIME=1 python3 -m pytest Tests/test_fmu_events.py Tests/test_fmu_homotopy.py Tests/test_fmu_tolerance.py
 ```
