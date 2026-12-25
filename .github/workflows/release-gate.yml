@@ -32,8 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Python test dependency
-        run: python3 -m pip install --upgrade pip -r Tests/requirements-dev.txt
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          activate-environment: true
+
+      - name: Install Python test dependencies
+        # The container's own Python 3.10, as before.
+        run: uv sync --locked --python python3
 
       - name: Cache Modelica libraries
         uses: actions/cache@v6

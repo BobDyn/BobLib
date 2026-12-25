@@ -44,6 +44,14 @@ protected
   parameter SI.Length rearWheelRadius(min = 1e-6) = 1
     "Rear loaded wheel radius used for initial tire spin";
 
+  parameter SI.TranslationalSpringConstant frontTireStiffness(min = Modelica.Constants.small) = 100000
+    "Radial stiffness of each front tire against the road, in series with any vertical compliance of the wheel model" annotation(Dialog(group = "Calibration"));
+  parameter SI.TranslationalSpringConstant rearTireStiffness(min = Modelica.Constants.small) = 100000
+    "Radial stiffness of each rear tire against the road, in series with any vertical compliance of the wheel model" annotation(Dialog(group = "Calibration"));
+  parameter SI.TranslationalDampingConstant frontTireDamping(min = 0) = 750
+    "Radial damping of each front tire against the road" annotation(Dialog(group = "Calibration"));
+  parameter SI.TranslationalDampingConstant rearTireDamping(min = 0) = 750
+    "Radial damping of each rear tire against the road" annotation(Dialog(group = "Calibration"));
   parameter SI.Position contactPatchPosition_1[3] = {0, 0, 0}
     "Initial front-left contact patch position in world frame";
   parameter SI.Position contactPatchPosition_2[3] = {0, 0, 0}
@@ -84,21 +92,29 @@ protected
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground_1(
     final flatRoadFastPath = flatRoadFastPath,
+    c = frontTireStiffness,
+    d = frontTireDamping,
     r = contactPatchPosition_1) annotation(
     Placement(transformation(origin = {-35, -68}, extent = {{-8, -8}, {8, 8}}, rotation = 0)));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground_2(
     final flatRoadFastPath = flatRoadFastPath,
+    c = frontTireStiffness,
+    d = frontTireDamping,
     r = contactPatchPosition_2) annotation(
     Placement(transformation(origin = {-35, 52}, extent = {{-8, -8}, {8, 8}}, rotation = 180)));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground_3(
     final flatRoadFastPath = flatRoadFastPath,
+    c = rearTireStiffness,
+    d = rearTireDamping,
     r = contactPatchPosition_3) annotation(
     Placement(transformation(origin = {35, -68}, extent = {{-8, -8}, {8, 8}}, rotation = 0)));
 
   BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground_4(
     final flatRoadFastPath = flatRoadFastPath,
+    c = rearTireStiffness,
+    d = rearTireDamping,
     r = contactPatchPosition_4) annotation(
     Placement(transformation(origin = {35, 52}, extent = {{-8, -8}, {8, 8}}, rotation = 180)));
 

@@ -12,6 +12,14 @@ See [docs/migration.md](docs/migration.md) for breaking class/record changes and
 Native/FMU export now includes editable independent calibration, dependency
 validation and build provenance. SS/GGV analysis remains excluded.
 
+### Performance
+
+- The compact chassis evaluates each suspension corner once per pose. One
+  evaluation now gives the pose and all first and second partial derivatives in
+  the arm angle and the rack travel. Velocities, bias terms and Jacobian columns
+  are combinations of these. Before, each direction and each new rate needed its
+  own evaluation. A full set of corner kinematics takes a third of the time.
+
 ### Fixed
 
 - The LiteDirect clutch no longer locks at zero slip when the torque to hold it
@@ -28,6 +36,10 @@ validation and build provenance. SS/GGV analysis remains excluded.
 These default vehicle behavior changes alter simulation results without any
 change to user models.
 
+- The road contact now uses the radial stiffness and damping of the tire from the
+  vehicle record (`tire.wheel.vertical`). Before, `DoubleWishbone` and `Compact`
+  used 100,000 N/m and 750 N s/m for every car and ignored the record. The shipped
+  vehicles have 98,947 N/m and 115.844 N s/m.
 - The default differential is now `ClutchLSD`. It uses the MSL `Clutch`
   stick-slip friction model instead of the previous `tanh` lock-torque law.
 - Each halfshaft now has a real rotor inertia of 0.02 kg·m². Before, this value
@@ -39,6 +51,15 @@ change to user models.
 - The closed-loop steady-state hold is now 1.0 s (previously 0.1 s), requiring
   sustained convergence rather than a brief passage through the tolerances.
   Set `steadyStateHoldDuration=0.1` explicitly for a legacy-duration comparison.
+- The aero reference is now placed from the sprung center of mass, where the
+  chassis frame sits. Before, the offset came from the start position, so it
+  moved with the start pose and was off by the distance between the two (41 mm
+  on lhre's Orion).
+- A `DoubleWishbone` chassis with no solved start pose now starts with its
+  sprung center of mass at the design position, lowered by the static deflection
+  of its tires so that they carry the car. Before, it started at a center of
+  mass that counted each unsprung corner mass once per axle instead of twice.
+  The unused `pInitializationMass` and `pInitializationCG` are removed.
 - Maneuver settling timeouts, tire-load limits and sideslip limits terminate
   normally and retain results. `terminationStatus` distinguishes those outcomes
   from accepted steady state; callers must inspect it rather than treating a
@@ -86,6 +107,17 @@ connections in existing models.
   only within the solver's error. In lhre's Orion FMU, a 20 ms step takes
   43.3 ms of CPU on x86 instead of 140.9 ms. `Tools/export_fmu.py` does not
   get these edits.
+- FMUs from `Tests/modelica_fmu_export.py` now use the input derivatives that
+  an importer sets with `fmi2SetRealInputDerivatives` inside each CVODE call.
+  Before, CVODE held each input at its value from the start of the call. An
+  importer that sets no derivatives gets the same results as before. An
+  importer that ramps its commands over each step can solve much faster. On
+  lhre's 30 s slalom bench at 20 ms steps, the Orion FMU takes 15.5 ms of CPU
+  per step with all three driver inputs ramped, and 34.2 ms with them held.
+  An importer that ramps from the last command to the new one applies each
+  command half a step later on average, so the ramp is its choice.
+  A derivative lasts for one step. To ramp on, set it again before the next one.
+  `Tools/export_fmu.py` does not get this edit.
 
 ## 0.2.0 - 2026-08-09
 

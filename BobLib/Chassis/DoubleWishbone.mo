@@ -54,56 +54,20 @@ model DoubleWishbone
   final parameter SI.Position pVehicleCG[3] = pVehicleMass.rCM
     "Complete vehicle center of gravity";
 
-  final parameter SI.Mass pInitializationMass =
-    pChassis.frame.mass.m +
-    pChassis.frontAxle.masses.unsprungMass.m +
-    pChassis.frontAxle.masses.ucaMass.m +
-    pChassis.frontAxle.masses.lcaMass.m +
-    pChassis.frontAxle.masses.tieMass.m +
-    pChassis.rearAxle.masses.unsprungMass.m +
-    pChassis.rearAxle.masses.ucaMass.m +
-    pChassis.rearAxle.masses.lcaMass.m +
-    pChassis.rearAxle.masses.tieMass.m
-    "Mass used only by the legacy start-pose estimate";
-
-  final parameter SI.Position pInitializationCG[3] = {
-    (
-      pChassis.frame.mass.m*pChassis.frame.mass.rCM[1] +
-      pChassis.frontAxle.masses.unsprungMass.m*pChassis.frontAxle.masses.unsprungMass.rCM[1] +
-      pChassis.frontAxle.masses.ucaMass.m*pChassis.frontAxle.masses.ucaMass.rCM[1] +
-      pChassis.frontAxle.masses.lcaMass.m*pChassis.frontAxle.masses.lcaMass.rCM[1] +
-      pChassis.frontAxle.masses.tieMass.m*pChassis.frontAxle.masses.tieMass.rCM[1] +
-      pChassis.rearAxle.masses.unsprungMass.m*pChassis.rearAxle.masses.unsprungMass.rCM[1] +
-      pChassis.rearAxle.masses.ucaMass.m*pChassis.rearAxle.masses.ucaMass.rCM[1] +
-      pChassis.rearAxle.masses.lcaMass.m*pChassis.rearAxle.masses.lcaMass.rCM[1] +
-      pChassis.rearAxle.masses.tieMass.m*pChassis.rearAxle.masses.tieMass.rCM[1]
-    )/pInitializationMass,
-    (
-      pChassis.frame.mass.m*pChassis.frame.mass.rCM[2] +
-      pChassis.frontAxle.masses.unsprungMass.m*pChassis.frontAxle.masses.unsprungMass.rCM[2] +
-      pChassis.frontAxle.masses.ucaMass.m*pChassis.frontAxle.masses.ucaMass.rCM[2] +
-      pChassis.frontAxle.masses.lcaMass.m*pChassis.frontAxle.masses.lcaMass.rCM[2] +
-      pChassis.frontAxle.masses.tieMass.m*pChassis.frontAxle.masses.tieMass.rCM[2] +
-      pChassis.rearAxle.masses.unsprungMass.m*pChassis.rearAxle.masses.unsprungMass.rCM[2] +
-      pChassis.rearAxle.masses.ucaMass.m*pChassis.rearAxle.masses.ucaMass.rCM[2] +
-      pChassis.rearAxle.masses.lcaMass.m*pChassis.rearAxle.masses.lcaMass.rCM[2] +
-      pChassis.rearAxle.masses.tieMass.m*pChassis.rearAxle.masses.tieMass.rCM[2]
-    )/pInitializationMass,
-    (
-      pChassis.frame.mass.m*pChassis.frame.mass.rCM[3] +
-      pChassis.frontAxle.masses.unsprungMass.m*pChassis.frontAxle.masses.unsprungMass.rCM[3] +
-      pChassis.frontAxle.masses.ucaMass.m*pChassis.frontAxle.masses.ucaMass.rCM[3] +
-      pChassis.frontAxle.masses.lcaMass.m*pChassis.frontAxle.masses.lcaMass.rCM[3] +
-      pChassis.frontAxle.masses.tieMass.m*pChassis.frontAxle.masses.tieMass.rCM[3] +
-      pChassis.rearAxle.masses.unsprungMass.m*pChassis.rearAxle.masses.unsprungMass.rCM[3] +
-      pChassis.rearAxle.masses.ucaMass.m*pChassis.rearAxle.masses.ucaMass.rCM[3] +
-      pChassis.rearAxle.masses.lcaMass.m*pChassis.rearAxle.masses.lcaMass.rCM[3] +
-      pChassis.rearAxle.masses.tieMass.m*pChassis.rearAxle.masses.tieMass.rCM[3]
-    )/pInitializationMass
-  } "Default chassis start position when no QSS pose is supplied";
-
   extends BobLib.Chassis.BaseClasses.PartialChassis(
-    chassisReferencePosition = pInitializationCG,
+    frontTireStiffness = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+    rearTireStiffness = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+    frontTireDamping = pChassis.frontAxle.tire.wheel.vertical.wheelD,
+    rearTireDamping = pChassis.rearAxle.tire.wheel.vertical.wheelD,
+    chassisReferencePosition = BobLib.Chassis.Internal.startPosition(
+      pChassis.frame.mass.rCM,
+      pChassis.frame.mass.m,
+      pChassis.frontAxle.masses.unsprungMass.m + pChassis.frontAxle.masses.ucaMass.m +
+        pChassis.frontAxle.masses.lcaMass.m + pChassis.frontAxle.masses.tieMass.m,
+      pChassis.rearAxle.masses.unsprungMass.m + pChassis.rearAxle.masses.ucaMass.m +
+        pChassis.rearAxle.masses.lcaMass.m + pChassis.rearAxle.masses.tieMass.m,
+      frontTireStiffness,
+      rearTireStiffness),
     final frontWheelRadius = pChassis.frontAxle.tire.wheel.geometry.R0,
     final rearWheelRadius = pChassis.rearAxle.tire.wheel.geometry.R0,
     final contactPatchPosition_1 =

@@ -95,6 +95,66 @@ static int boblibRefineLapack(DATA_LAPACK* solverData, LINEAR_SYSTEM_DATA* syste
 """
 
 
+# A co-simulation FMU of OpenModelica 1.27.1 declares canInterpolateInputs and
+# stores the input derivatives that fmi2SetRealInputDerivatives gives, but sets
+# the extrapolated inputs only before and after each call to CVODE. Inside a
+# call, CVODE sees the inputs of the start of the call. Apply the derivatives
+# in each right-hand side and root function call, as FMI 2.0 requires. The hook
+# is set only for a communication step with a nonzero input derivative, so an
+# importer that sets no derivatives gets the same FMU as before.
+# A derivative lasts for one successful step. OpenModelica keeps it, so an
+# importer that ramps an input and then only holds it would see it ramp on.
+INPUT_RAMP = r"""
+#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0
+/* BobLib export: inputs follow their derivatives inside a CVODE call (see
+ * INPUT_RAMP in BobLib's modelica_fmu_export.py). */
+static void boblibSetInputs(void *instance, double time)
+{
+  ModelInstance *comp = (ModelInstance *)instance;
+  int k;
+  for (k = 0; k < NUMBER_OF_REAL_INPUTS; k++)
+    setReal(comp, comp->boblib_input_vr[k], comp->boblib_input_start[k]
+            + comp->input_real_derivative[k] * (time - comp->boblib_input_time));
+}
+
+static void boblibStartInputs(ModelInstance *comp, const fmi2Real *start, fmi2Real time)
+{
+  CVODE_SOLVER *cvodeData;
+  int k, ramp = 0;
+  if (comp->solverInfo->solverMethod != S_CVODE || !comp->solverInfo->solverData)
+    return;
+  for (k = 0; k < NUMBER_OF_REAL_INPUTS; k++)
+  {
+    comp->boblib_input_start[k] = start[k];
+    ramp |= comp->input_real_derivative[k] != 0;
+  }
+  comp->boblib_input_time = time;
+  cvodeData = (CVODE_SOLVER *)comp->solverInfo->solverData;
+  cvodeData->boblibInstance = comp;
+  cvodeData->boblibSetInputs = ramp ? boblibSetInputs : NULL;
+}
+
+static void boblibStopInputs(ModelInstance *comp)
+{
+  CVODE_SOLVER *cvodeData;
+  if (comp->solverInfo->solverMethod != S_CVODE || !comp->solverInfo->solverData)
+    return;
+  cvodeData = (CVODE_SOLVER *)comp->solverInfo->solverData;
+  /* After an error, the last call may leave the inputs anywhere on the ramp.
+   * Set them at the FMU's time, as the runtime does after each CVODE call. */
+  if (cvodeData->boblibSetInputs)
+    cvodeData->boblibSetInputs(comp, comp->fmuData->localData[0]->timeValue);
+  cvodeData->boblibSetInputs = NULL;
+}
+#endif
+
+"""
+INPUT_RAMP_HOOK = (
+    "  if (cvodeData->boblibSetInputs)\n"
+    "    cvodeData->boblibSetInputs(cvodeData->boblibInstance, time);\n"
+)
+
+
 @dataclass(frozen=True)
 class SourceEdit:
     path: str
@@ -294,6 +354,106 @@ def source_edits(name: str) -> tuple[SourceEdit, ...]:
             "          zc_event = 1;\n"
             "        }\n"
             "#else\n",
+        ),
+        *input_ramp_edits(),
+    )
+
+
+def input_ramp_edits() -> tuple[SourceEdit, ...]:
+    """Edits that apply input derivatives inside CVODE, see INPUT_RAMP."""
+    cvode = "simulation/solver/cvode_solver.c"
+    interface = "fmi-export/fmu2_model_interface.c"
+    return (
+        SourceEdit(
+            "simulation/solver/cvode_solver.h",
+            "  CVODE_USERDATA *simData;\n} CVODE_SOLVER;\n",
+            "  CVODE_USERDATA *simData;\n"
+            "  void (*boblibSetInputs)(void *instance, double time);\n"
+            "  void *boblibInstance;\n"
+            "} CVODE_SOLVER;\n",
+        ),
+        SourceEdit(
+            "fmi-export/fmu2_model_interface.h",
+            "  fmi2Real* input_real_derivative;\n} ModelInstance;\n",
+            "  fmi2Real* input_real_derivative;\n"
+            "  fmi2Real* boblib_input_start;\n"
+            "  fmi2ValueReference* boblib_input_vr;\n"
+            "  fmi2Real boblib_input_time;\n"
+            "} ModelInstance;\n",
+        ),
+        SourceEdit(
+            interface,
+            "  comp->input_real_derivative = (fmi2Real*)functions->allocateMemory("
+            "NUMBER_OF_REAL_INPUTS, sizeof(fmi2Real));\n",
+            "  comp->input_real_derivative = (fmi2Real*)functions->allocateMemory("
+            "NUMBER_OF_REAL_INPUTS, sizeof(fmi2Real));\n"
+            "  comp->boblib_input_start = (fmi2Real*)functions->allocateMemory("
+            "NUMBER_OF_REAL_INPUTS, sizeof(fmi2Real));\n"
+            "  comp->boblib_input_vr = (fmi2ValueReference*)functions->allocateMemory("
+            "NUMBER_OF_REAL_INPUTS, sizeof(fmi2ValueReference));\n",
+        ),
+        SourceEdit(
+            interface,
+            "#else\n  comp->input_real_derivative = NULL;\n#endif\n",
+            "#else\n  comp->input_real_derivative = NULL;\n"
+            "  comp->boblib_input_start = NULL;\n"
+            "  comp->boblib_input_vr = NULL;\n#endif\n",
+        ),
+        SourceEdit(
+            interface,
+            "  freeMemory(comp->input_real_derivative); comp->input_real_derivative = NULL;\n",
+            "  freeMemory(comp->input_real_derivative); comp->input_real_derivative = NULL;\n"
+            "  freeMemory(comp->boblib_input_start); comp->boblib_input_start = NULL;\n"
+            "  freeMemory(comp->boblib_input_vr); comp->boblib_input_vr = NULL;\n",
+        ),
+        SourceEdit(
+            interface,
+            "\nfmi2Status fmi2DoStep(fmi2Component c, fmi2Real currentCommunicationPoint,"
+            " fmi2Real communicationStepSize, fmi2Boolean noSetFMUStatePriorToCurrentPoint)\n",
+            INPUT_RAMP
+            + "fmi2Status fmi2DoStep(fmi2Component c, fmi2Real currentCommunicationPoint,"
+            " fmi2Real communicationStepSize, fmi2Boolean noSetFMUStatePriorToCurrentPoint)\n",
+        ),
+        SourceEdit(
+            interface,
+            "    if (mappedIndex != -1)\n"
+            "      realInputDerivatives[mappedIndex] = getReal(comp, i);\n"
+            "  }\n"
+            "#endif\n",
+            "    if (mappedIndex != -1)\n"
+            "    {\n"
+            "      realInputDerivatives[mappedIndex] = getReal(comp, i);\n"
+            "      comp->boblib_input_vr[mappedIndex] = i;\n"
+            "    }\n"
+            "  }\n"
+            "#endif\n"
+            "#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0\n"
+            "  boblibStartInputs(comp, realInputDerivatives, t);\n"
+            "#endif\n",
+        ),
+        SourceEdit(
+            interface,
+            "doStep_cleanup:\n",
+            "doStep_cleanup:\n"
+            "#if defined(WITH_SUNDIALS) && NUMBER_OF_REAL_INPUTS > 0\n"
+            "  boblibStopInputs(comp);\n"
+            "#endif\n"
+            "#if NUMBER_OF_REAL_INPUTS > 0\n"
+            "  if (done && status == fmi2OK)\n"
+            "    memset(comp->input_real_derivative, 0, NUMBER_OF_REAL_INPUTS * sizeof(fmi2Real));\n"
+            "#endif\n",
+        ),
+        SourceEdit(
+            cvode,
+            "  /* Set time */\n  data->localData[0]->timeValue = time;\n",
+            "  /* Set time */\n  data->localData[0]->timeValue = time;\n" + INPUT_RAMP_HOOK,
+        ),
+        SourceEdit(
+            cvode,
+            "  threadData->currentErrorStage = ERROR_EVENTSEARCH;\n\n"
+            "  data->localData[0]->timeValue = time;\n",
+            "  threadData->currentErrorStage = ERROR_EVENTSEARCH;\n\n"
+            "  data->localData[0]->timeValue = time;\n" + INPUT_RAMP_HOOK,
         ),
     )
 

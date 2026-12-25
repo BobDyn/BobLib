@@ -25,7 +25,8 @@ package PortVehicle "Full EV integration of compact mechanical ports"
       flatRoadFastPath = flatRoadFastPath,
       redeclare BobLib.Chassis.Suspension.Tires.Wheels.Wheel1DOF_Y wheelModel);
     Modelica.Mechanics.MultiBody.Parts.FixedTranslation toWheel1(r = wheelReference1-uprightCG1, animation = false);
-    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground1(r = contactReference1, flatRoadFastPath = flatRoadFastPath);
+    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground1(c = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+      d = pChassis.frontAxle.tire.wheel.vertical.wheelD, r = contactReference1, flatRoadFastPath = flatRoadFastPath);
     parameter BobLib.Records.VehicleRecord.Chassis.Suspension.TireRecord tireCalibration2(
       wheel(geometry(R0 = pChassis.frontAxle.tire.wheel.geometry.R0,
         rimR0 = pChassis.frontAxle.tire.wheel.geometry.rimR0, rimWidth = pChassis.frontAxle.tire.wheel.geometry.rimWidth,
@@ -43,7 +44,8 @@ package PortVehicle "Full EV integration of compact mechanical ports"
       flatRoadFastPath = flatRoadFastPath,
       redeclare BobLib.Chassis.Suspension.Tires.Wheels.Wheel1DOF_Y wheelModel);
     Modelica.Mechanics.MultiBody.Parts.FixedTranslation toWheel2(r = wheelReference2-uprightCG2, animation = false);
-    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground2(r = contactReference2, flatRoadFastPath = flatRoadFastPath);
+    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground2(c = pChassis.frontAxle.tire.wheel.vertical.wheelC,
+      d = pChassis.frontAxle.tire.wheel.vertical.wheelD, r = contactReference2, flatRoadFastPath = flatRoadFastPath);
     parameter BobLib.Records.VehicleRecord.Chassis.Suspension.TireRecord tireCalibration3(
       wheel(geometry(R0 = pChassis.rearAxle.tire.wheel.geometry.R0,
         rimR0 = pChassis.rearAxle.tire.wheel.geometry.rimR0, rimWidth = pChassis.rearAxle.tire.wheel.geometry.rimWidth,
@@ -61,7 +63,8 @@ package PortVehicle "Full EV integration of compact mechanical ports"
       flatRoadFastPath = flatRoadFastPath,
       redeclare BobLib.Chassis.Suspension.Tires.Wheels.Wheel1DOF_Y wheelModel);
     Modelica.Mechanics.MultiBody.Parts.FixedTranslation toWheel3(r = wheelReference3-uprightCG3, animation = false);
-    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground3(r = contactReference3, flatRoadFastPath = flatRoadFastPath);
+    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground3(c = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+      d = pChassis.rearAxle.tire.wheel.vertical.wheelD, r = contactReference3, flatRoadFastPath = flatRoadFastPath);
     parameter BobLib.Records.VehicleRecord.Chassis.Suspension.TireRecord tireCalibration4(
       wheel(geometry(R0 = pChassis.rearAxle.tire.wheel.geometry.R0,
         rimR0 = pChassis.rearAxle.tire.wheel.geometry.rimR0, rimWidth = pChassis.rearAxle.tire.wheel.geometry.rimWidth,
@@ -79,7 +82,8 @@ package PortVehicle "Full EV integration of compact mechanical ports"
       flatRoadFastPath = flatRoadFastPath,
       redeclare BobLib.Chassis.Suspension.Tires.Wheels.Wheel1DOF_Y wheelModel);
     Modelica.Mechanics.MultiBody.Parts.FixedTranslation toWheel4(r = wheelReference4-uprightCG4, animation = false);
-    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground4(r = contactReference4, flatRoadFastPath = flatRoadFastPath);
+    BobLib.Utilities.Mechanics.MultiBody.ContactMechanics.RoadGround ground4(c = pChassis.rearAxle.tire.wheel.vertical.wheelC,
+      d = pChassis.rearAxle.tire.wheel.vertical.wheelD, r = contactReference4, flatRoadFastPath = flatRoadFastPath);
     BobLib.Chassis.Internal.Lite.MechanicalPorts core(redeclare record ChassisRecord = ChassisRecord, pChassis = pChassis,
       initialPosition = chassisReferencePosition, initialAngles = chassisReferenceAngles,
       initialVelocity = {initialLongitudinalVelocity, 0, 0}, initialCoordinates = cat(1, initialCornerAngles, {0}));
