@@ -60,7 +60,7 @@ ADDITIONAL_TESTS := $(filter-out \
 	$(MODELICA_PHYSICS_TESTS) $(MODELICA_REGRESSION_TESTS) $(MODELICA_FMU_TESTS), \
 	$(wildcard Tests/test_*.py))
 
-.PHONY: help clean docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
+.PHONY: help clean docker-test lint modelica-lint modelica-format test test-python test-pytest test-additional test-modelica modelica-deps modelica-smoke modelica-translation modelica-initialization compare-initialization modelica-physics modelica-regression modelica-fmu modelica-fmu-export ci check
 
 help:
 	@printf '%s\n' \
@@ -81,6 +81,8 @@ help:
 		'  make modelica-translation Translate standards and all BobLibTest fixtures via pytest' \
 		'  make modelica-initialization Initialize calibrated fixtures and compare baselines' \
 		'      MODELICA_INIT_TIMEOUT_S=600 controls the per-model OMC timeout' \
+		'  make compare-initialization Compare fixture variables with a parent checkout' \
+		'      PARENT=build/init-parent MODELS="..." selects both, WRITE=1 updates their rows' \
 		'  make modelica-coverage    Check every model has a mirrored fixture' \
 		'  make modelica-profile     Run mirrored fixtures and collect package timings' \
 		'  make modelica-physics     Simulate physical validation baselines with scaled runtime budgets' \
@@ -122,6 +124,10 @@ modelica-translation: modelica-deps
 
 modelica-initialization: modelica-deps
 	$(PYTEST) $(PYTEST_FLAGS) $(MODELICA_INITIALIZATION_TESTS) --boblib-package-root $(PACKAGE_ROOT) --boblib-initialization-timeout-s $(MODELICA_INIT_TIMEOUT_S)
+
+# PARENT is a checkout of the commit before the change. WRITE=1 updates only these rows.
+compare-initialization: modelica-deps
+	$(PYTHON) Tests/compare_initialization.py "$(PARENT)" $(MODELS) --timeout-s $(MODELICA_INIT_TIMEOUT_S) $(if $(filter 1,$(WRITE)),--write)
 
 modelica-physics: modelica-deps
 	$(PYTEST) $(PYTEST_FLAGS) $(MODELICA_PHYSICS_TESTS) --boblib-package-root $(PACKAGE_ROOT)
