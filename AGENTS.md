@@ -96,8 +96,9 @@ and [Release readiness](development/release-readiness.md) for current scope.
 
 Mirror classes in `Tests/BobLibTest` as `Test<ClassName>` and register them in
 `Tests/model_coverage.json`. Use structural checks for partials and icons.
-Classify concrete tests as component or integration. Review initialization
-changes before refreshing baselines.
+Classify concrete tests as component or integration. Follow the
+[initialization baseline procedure](.agents/skills/initialization-baseline-refresh/SKILL.md)
+before changing `Tests/modelica_initialization_baseline.csv`.
 
 Run `make lint modelica-lint modelica-coverage test-python`. Update references
 in the same PR as renamed paths and targets. For model changes run the
