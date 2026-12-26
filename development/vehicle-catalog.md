@@ -46,9 +46,9 @@ or brake selection. Changing structural selections requires rebuilding.
 The fitted geometry covers [-0.14, 0.18] rad using 64 quintic intervals and fails
 outside that range. Runtime damper files are unsupported by fitted components
 and fail explicitly when enabled. Embedded record curves remain supported.
-The compact model is experimental. Its FMI entry retains the previous prototype
-starting pose. The maneuver entry uses `pInitialization` like `VehicleSim`.
-Neither pose is an equilibrium solution for arbitrary edited calibration.
+`VehicleFMICompact` starts from its own calibration, as `VehicleFMI` does: at
+design suspension height, on tires that carry the car. The maneuver entry uses
+`pInitialization` like `VehicleSim`, so its pose must fit the calibration.
 These components do not establish support for arbitrary vehicle architectures,
 road disturbances or real-time operation.
 
@@ -72,10 +72,10 @@ command boundary as the FMU. For self-driven maneuvers, simulate the correspondi
 
 `Tools/export_compact_fmu.py` forwards to the common exporter for compatibility.
 Its artifact names now follow `BobLibVehicle_..._Compact`, instead of `LiteDIL_...`.
-`Tools/build_lite.py` remains a specialized offline fitting and validation workflow
-for the shipped stabilizer vehicle. It now references the library's fitted axle
-and contains no component equations. Frozen historical comparison mechanisms
-live in `Tests/fixtures`, outside the production library.
+`make build-lite` builds the default layout of the compact vehicle through the
+same exporter. With `LITE_DIRECT_FMU=1` it builds LiteDirect for BobDIL.
+Frozen historical comparison mechanisms live in `Tests/fixtures`, outside the
+production library.
 
 Native and FMI metadata define which calibration values are editable before
 initialization. Structural dimensions and architecture choices are not runtime

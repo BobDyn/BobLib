@@ -6,11 +6,9 @@ model TestPowerLimitedMotor
 
   BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringForward(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {-100, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
-  BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringReverse(pMotor(enablePeakTimer = false,
-    useTorqueTable = true, torqueTable = [0, 40; 2000, 20])) annotation(Placement(transformation(origin = {-100, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor motoringReverse(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {-100, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
-  BobLib.ElectricDrives.Internal.PowerLimitedMotor regenForward(pMotor(enablePeakTimer = false,
-    useTorqueTable = true, torqueTable = [0, 40; 500, 20])) annotation(Placement(transformation(origin = {200, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor regenForward(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {200, 110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
   BobLib.ElectricDrives.Internal.PowerLimitedMotor regenReverse(pMotor(enablePeakTimer = false)) annotation(Placement(transformation(origin = {200, 0}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
@@ -20,6 +18,12 @@ model TestPowerLimitedMotor
     pMotor(
       enablePeakTimer = false,
       reverseLaunch = true)) annotation(Placement(transformation(origin = {200, -110}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor limitedReverse(pMotor(enablePeakTimer = false,
+    useTorqueTable = true, torqueTable = [0, 40; 2000, 20])) annotation(Placement(transformation(origin = {-100, -220}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
+
+  BobLib.ElectricDrives.Internal.PowerLimitedMotor limitedRegen(pMotor(enablePeakTimer = false,
+    useTorqueTable = true, torqueTable = [0, 40; 500, 20])) annotation(Placement(transformation(origin = {200, -220}, extent = {{-35, -35}, {35, 35}}, rotation = 0)));
 
   Modelica.Blocks.Sources.Constant positivePower(k = 10000) annotation(Placement(transformation(origin = {-160, 200}, extent = {{-15, -15}, {15, 15}}, rotation = 0)));
 
@@ -82,9 +86,14 @@ equation
   connect(standstill.flange, forwardLaunch.shaft) annotation(Line(points = {{-175, -110}, {-172, -110}, {-172, -149}, {-62, -149}, {-62, -110}, {-65, -110}}, color = {0, 0, 0}));
   connect(reverseStandstill.flange, reverseLaunch.shaft) annotation(Line(points = {{125, -110}, {128, -110}, {128, -149}, {238, -149}, {238, -110}, {235, -110}}, color = {0, 0, 0}));
 
-  assert(abs(motoringReverse.tau_lim - (40 - motoringReverse.rpm / 100)) < 1e-6,
+  connect(positivePower.y, limitedReverse.P_elec) annotation(Line(points = {{-143.5, 200}, {-152, 200}, {-152, -220}, {-142, -220}}, color = {0, 0, 127}));
+  connect(negativePower.y, limitedRegen.P_elec) annotation(Line(points = {{176.5, 200}, {150, 200}, {150, -220}, {158, -220}}, color = {0, 0, 127}));
+  connect(negativeSpeedMotoring.flange, limitedReverse.shaft) annotation(Line(points = {{-175, 0}, {-172, 0}, {-172, -39}, {-52, -39}, {-52, -220}, {-65, -220}}, color = {0, 0, 0}));
+  connect(positiveSpeedRegen.flange, limitedRegen.shaft) annotation(Line(points = {{125, 110}, {128, 110}, {128, 71}, {248, 71}, {248, -220}, {235, -220}}, color = {0, 0, 0}));
+
+  assert(abs(limitedReverse.tau_cmd + (40 - limitedReverse.rpm / 100)) < 1e-6,
     "Reverse torque must follow the interpolated cap at absolute speed");
-  assert(abs(regenForward.tau_lim - 20) < 1e-6,
+  assert(abs(limitedRegen.tau_cmd + 20) < 1e-6,
     "Regeneration above the last speed must hold the final torque cap");
   assert(forwardMotoringPower >= -1e-8 and reverseMotoringPower >= -1e-8,
     "Motoring must deliver mechanical power in either direction");
@@ -107,8 +116,9 @@ equation
 <p>
 Regression fixture for motor power/torque sign behavior at positive speed,
 negative speed, and standstill. It covers motoring, regeneration, and the
-configurable forward/reverse launch convention.
+configurable forward/reverse launch convention. Two additional motors share the
+prescribed shaft speeds and check torque table interpolation and endpoint clamping.
 </p>
 </html>"));
-  annotation(Diagram(coordinateSystem(extent = {{-360, -160}, {260, 240}}, preserveAspectRatio = true)));
+  annotation(Diagram(coordinateSystem(extent = {{-360, -280}, {260, 240}}, preserveAspectRatio = true)));
 end TestPowerLimitedMotor;

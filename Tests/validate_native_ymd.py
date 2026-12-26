@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 import time
 from pathlib import Path
 
 import numpy as np
-from benchmark_native_operating_points import GAUGES, NativeTrim, solve_with_modes
 from native_ggv_boundary import correct
+from native_trim import GAUGES, NativeTrim, solve_with_modes
 from native_ymd import SideslipTrim, YawMomentEquations, load, solve_point
 from validate_native_operating_point import transient
 

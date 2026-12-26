@@ -1,10 +1,13 @@
 """Re-evaluate a native quasi-steady operating point at fixed driver commands."""
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import numpy as np
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
 from benchmark_python_ggv import path_accelerations
 from native_ggv_boundary import correct
+from native_trim import NativeTrim, solve_with_modes
 from scipy.sparse import bmat, csc_matrix
 
 

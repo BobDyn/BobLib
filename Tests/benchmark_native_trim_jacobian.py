@@ -1,6 +1,9 @@
 """Compare trim Jacobian assembly strategies against the original columnwise method."""
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import hashlib
 import json
@@ -9,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from benchmark_native_ggv import load_system
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
+from native_trim import NativeTrim, solve_with_modes
 from scipy.sparse import csc_matrix, hstack, vstack
 
 
@@ -82,7 +85,7 @@ def benchmark(package, output, repetitions=12):
                          median_s={k:float(np.median(v)) for k,v in timings.items()},
                          timings_s=timings))
         print({k:v for k,v in rows[-1].items() if k!='timings_s'}, flush=True)
-    source = Path(__file__).with_name('benchmark_native_operating_points.py')
+    source = Path(__file__).resolve().parents[1] / 'Tools/native/native_trim.py'
     output.write_text(json.dumps(dict(cases=rows, package=str(package),
         source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
         scope='Single-process Jacobian microbenchmark, alternating order; no map timing claim.'), indent=2)+'\n')

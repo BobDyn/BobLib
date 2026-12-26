@@ -12,13 +12,7 @@ package CompactVehicleReference "Matched compact vehicle reference fixtures"
   model Reference
 
     extends BobLib.Experiments.Standards.VehicleFMI(headless = true, initialVel = 8,
-      chassis(chassisReferencePosition = {-0.810146083618726, 1.742472521734604e-6, 0.281770875605249},
-        chassisReferenceAngles = {0, 0.00104599750922714, 0},
-        fixInitialSuspensionAngles = true,
-        initialFrontLeftLowerArmAngle = 0.0125840337509824,
-        initialFrontRightLowerArmAngle = -0.0125840337509825,
-        initialRearLeftLowerArmAngle = 0.00868319343639186,
-        initialRearRightLowerArmAngle = -0.00868319343639172,
+      chassis(fixInitialSuspensionAngles = true,
         redeclare model FrameModel = BobLib.Chassis.Body.FrameCompX(torsionalRevolute(phi(start = 0, fixed = true)))));
   end Reference;
   model Comparison

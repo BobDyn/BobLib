@@ -16,12 +16,17 @@ MODELICA_FMU_TIMEOUT_S ?= 900
 
 PYTHON_TESTS := \
 	Tests/test_response_comparison.py \
+	Tests/test_lite_clutch.py \
 	Tests/test_lite_direct_recipe.py \
 	Tests/test_lite_driver_replay.py \
 	Tests/test_modelica_linter.py \
 	Tests/test_modelica_fmu_source_edits.py \
 	Tests/test_fmu_export.py \
 	Tests/test_native_artifact.py \
+	Tests/test_export_layout.py \
+	Tests/test_native_ggv_boundary.py \
+	Tests/test_native_trim_modes.py \
+	Tests/test_native_ymd.py \
 	Tests/test_modelica_fmu_export_timeout.py \
 	Tests/test_modelica_test_library.py \
 	Tests/test_shard_plan.py \
@@ -60,7 +65,7 @@ ADDITIONAL_TESTS := $(filter-out \
 help:
 	@printf '%s\n' \
 		'BobLib development targets:' \
-		'  make build-lite           Build fitted actuation or select LITE_DIRECT_FMU=1 for driving' \
+		'  make build-lite           Build the Lite FMU, or LiteDirect for BobDIL with LITE_DIRECT_FMU=1' \
 		'  make lint                 Run Python lint checks' \
 		'  make modelica-lint        Check Modelica formatting without rewriting files' \
 		'  make modelica-format      Rewrite Modelica formatting in MODELICA_LINT_PATHS' \
@@ -101,7 +106,7 @@ test-python:
 	$(PYTEST) $(PYTEST_FLAGS) $(PYTHON_TESTS)
 
 modelica-deps:
-	omc msl_setup.mos
+	omc Tools/msl_setup.mos
 
 modelica-smoke: modelica-deps
 	$(PYTHON) Tests/modelica_translation_checks.py --package-root $(PACKAGE_ROOT) $(MODELICA_SMOKE_FLAGS)

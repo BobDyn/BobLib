@@ -21,7 +21,7 @@ from lite_dae_clutch import ImplicitClutch
 from lite_dae_electrical import predictor_header
 from lite_dae_tableau import fifth_order
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(
@@ -580,15 +580,17 @@ def run(
     (output / "stepper_config.h").write_text(header)
     source = (
         ROOT
-        / "development/prototypes"
+        / "Tools/lite/runtime"
         / dict(ida="lite_dae_ida.c", cvode="lite_direct_cvode.c", sdirk="lite_dae_stepper.c")[
             solver
         ]
     )
     (output / source.name).write_bytes(source.read_bytes())
+    if solver == "cvode":
+        (output / "lite_clutch.h").write_bytes(source.with_name("lite_clutch.h").read_bytes())
     if exponential_motor:
         (output / "motor_lag_quadrature.h").write_bytes(
-            (ROOT / "development/prototypes/motor_lag_quadrature.h").read_bytes()
+            (ROOT / "Tools/lite/runtime/motor_lag_quadrature.h").read_bytes()
         )
     (output / Path(__file__).name).write_bytes(Path(__file__).read_bytes())
     (output / "lite_dae_clutch.py").write_bytes(
