@@ -93,8 +93,8 @@ full-vehicle artifact with separately translated calibration families, set
 Native runtime adapters have a dedicated home in [native/](native/README.md).
 Build/export commands remain here; model equations belong in `BobLib/`, and
 verification fixtures belong in `Tests/`. Generated artifacts stay under `build/`
-or an external output directory. See [development guidance](../docs/development.md)
-for checks and [release status](../docs/release-readiness.md) for validation scope.
+or an external output directory. See [development guidance](../development/README.md)
+for checks and [release status](../development/release-readiness.md) for validation scope.
 ## Parallel vehicle mechanics
 
 Both `build_native.py` and `export_fmu.py` accept `--implementation assembled|independent|compact`.

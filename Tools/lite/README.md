@@ -79,7 +79,7 @@ Use Modelica 4.1.0, VehicleInterfaces 2.0.2, OpenModelica, Clang, CMake and the
 Python dependencies from `uv sync`. Use new artifact directories.
 
 ```sh
-omc msl_setup.mos
+omc Tools/msl_setup.mos
 python -m pytest Tests/test_build_lite.py Tests/test_fitted_actuation_prototype.py Tests/test_lite_geometry_cache.py Tests/test_lite_dynamics.py Tests/test_fmu_export.py
 python Tools/export_fmu.py --implementation compact --output /path/to/new-fmu --jobs 2
 ```
