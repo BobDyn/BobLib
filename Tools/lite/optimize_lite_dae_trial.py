@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def optimize(
@@ -39,7 +39,7 @@ def optimize(
         "direct_motor_interpolation",
     ):
         path = scripts / (name + ".py")
-        shutil.copy2(ROOT / "development/prototypes" / path.name, path)
+        shutil.copy2(ROOT / "Tools/lite/runtime" / path.name, path)
         spec = importlib.util.spec_from_file_location(name, path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

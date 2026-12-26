@@ -1,5 +1,23 @@
 """The 48-channel compact-vehicle comparison boundary and absolute limits."""
 
+REACTIONS = [
+    "transmission.transmissionMount.t[2]",
+    "driveline.chassisFrame.t[2]",
+    "driveline.leftHalfshaft.mount.t[2]",
+    "driveline.rightHalfshaft.mount.t[2]",
+]
+DIL = (
+    [f"chassis.chassisFrame.r_0[{i}]" for i in range(1, 4)]
+    + [f"chassis.chassisFrame.R.T[{i},{j}]" for i in (1, 3) for j in range(1, 4)]
+    + [f"chassis.core.velocity[{i}]" for i in range(1, 4)]
+    + ["yawVel", "handwheelTorque"]
+    + [f"chassis.tire{i}.wheelModel.hubAxis.w" for i in range(1, 5)]
+    + [f"chassis.tire{i}.cpFrame.R.T[1,{j}]" for i in range(1, 5) for j in range(1, 4)]
+    + ["handwheelAngle", "motor.w"]
+    + [f"chassis.chassisReferencePosition[{i}]" for i in range(1, 4)]
+)
+
+
 SOURCES = {}
 LIMITS = {}
 for group, path, count, limit in (

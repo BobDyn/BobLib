@@ -116,7 +116,7 @@ make build-lite LITE_DIRECT_FMU=1 LITE_LOW_SPEED=1 LITE_OUTPUT_DIR=build/driving
 
 The result is `build/driving/LiteDirect.fmu`. A sibling directory ending in `.native` keeps the translation, generated kernels and a two-second launch check. Each run uses new output paths. Omitting `LITE_LOW_SPEED` retains the reference slip transient. Without `LITE_DIRECT_FMU`, `make build-lite` builds the Lite FMU, see [which Lite FMU to use](lite/README.md#which-lite-fmu-to-use).
 
-The experimental export uses the flat-road EV with bellcranks and stabilizer bars on both axles, outboard brakes, scalar rotor inertias and a clutch LSD. The source in `development/prototypes/PortVehicle.mo` fixes the translation layout used by the code generator. The FMU holds 49 states. A successful build verifies the layout and a launch on the build host. Accuracy and deadline margins depend on the vehicle, maneuver and machine.
+The experimental export uses the flat-road EV with bellcranks and stabilizer bars on both axles, outboard brakes, scalar rotor inertias and a clutch LSD. The source in `Tools/lite/runtime/PortVehicle.mo` fixes the translation layout used by the code generator. The FMU holds 49 states. A successful build verifies the layout and a launch on the build host. Accuracy and deadline margins depend on the vehicle, maneuver and machine.
 
 `LITE_CONFIG=recipe.json` supplies a nested `pVehicle` record with Real parameters and complete numeric arrays. The direct path rejects unsupported initialization records, inactive fields and structural switches. The archive stores excluded fields and their reasons in `resources/boblib-build.json`. A change of architecture requires its own translation.
 
@@ -165,8 +165,8 @@ lhre run the same script. Keep the copies the same.
 The compiled system interface provides residuals and Jacobians for solving steady operating points. The native GGV tools trace acceleration limits over speed and direction. The YMD fixture applies a world-vertical holding torque at the chassis and reports the opposite torque as yaw moment demand. Its four-input export is separate from the three-command driving FMU.
 
 ```sh
-python Tests/export_native_ymd.py --help
-python Tests/native_ymd.py --help
+python Tools/export_native_ymd.py --help
+python Tools/native/native_ymd.py --help
 python Tests/adaptive_native_ggv.py --help
 ```
 

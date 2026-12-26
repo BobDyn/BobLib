@@ -7,6 +7,9 @@ constant-command behavior, not cold-start reachability or long-term stability.
 """
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import hashlib
 import json
@@ -21,7 +24,7 @@ import benchmark_native_ggv as ggv
 import native_ggv_boundary as boundary
 import numpy as np
 import recover_native_ggv as recovery
-from benchmark_native_operating_points import solve_with_modes
+from native_trim import solve_with_modes
 from validate_native_operating_point import transient
 
 

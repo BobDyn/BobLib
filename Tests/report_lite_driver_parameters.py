@@ -1,5 +1,8 @@
 """List the strongest measured response or exclusion for each driver setting."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import csv
 import json

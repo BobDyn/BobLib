@@ -6,6 +6,9 @@ integrator, stability proof, or validation against measured vehicle behavior.
 
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import importlib.util
 import json
@@ -13,8 +16,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
 from benchmark_python_ggv import path_accelerations
+from native_trim import NativeTrim, solve_with_modes
 from scipy.sparse import diags
 from scipy.sparse.linalg import splu
 
