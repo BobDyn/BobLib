@@ -173,15 +173,14 @@ jobs:
           path: ~/.openmodelica
           key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
 
-      # Four runners, each running its shard across every logical CPU. A runner
-      # alone tops out near 2x (2 physical cores), so one xdist job took 48 min
-      # against 17 min for this split.
+      # Limit concurrent full-vehicle builds on the two physical cores.
+      # Four logical workers can starve a running steady-state sequence.
       - name: Run component, contract and Python tests
         env:
           EXTRA_TESTS: ${{ needs.changes.outputs.extra_tests }}
           COMPONENT_TESTS: ${{ needs.changes.outputs.component_tests }}
           SHARD: ${{ matrix.shard }}/${{ needs.changes.outputs.shard_count }}
-        run: make test-additional PYTEST_WORKERS=logical EXTRA_TESTS="$EXTRA_TESTS" ${COMPONENT_TESTS:+ADDITIONAL_TESTS="$COMPONENT_TESTS"} PYTEST_FLAGS="--boblib-impact-report=/tmp/components-selection.json --junitxml=/tmp/boblib-components.xml -ra --boblib-shard $SHARD"
+        run: make test-additional PYTEST_WORKERS=2 EXTRA_TESTS="$EXTRA_TESTS" ${COMPONENT_TESTS:+ADDITIONAL_TESTS="$COMPONENT_TESTS"} PYTEST_FLAGS="--boblib-impact-report=/tmp/components-selection.json --junitxml=/tmp/boblib-components.xml -ra --boblib-shard $SHARD"
 
       - name: Retain component test results
         if: always()
