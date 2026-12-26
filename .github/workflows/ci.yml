@@ -122,7 +122,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
 
       - name: Translate standard smoke models
         run: make modelica-smoke
@@ -171,7 +171,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
 
       # Four runners, each running its shard across every logical CPU. A runner
       # alone tops out near 2x (2 physical cores), so one xdist job took 48 min
@@ -250,7 +250,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
 
       - name: Install Modelica libraries
         run: make modelica-deps
@@ -296,7 +296,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.openmodelica
-          key: om-libs-${{ hashFiles('msl_setup.mos') }}
+          key: om-libs-${{ hashFiles('Tools/msl_setup.mos') }}
 
       - name: Export and drive the FMUs
         # Cold builds of the generated vehicle C can exceed 15 minutes on hosted runners.

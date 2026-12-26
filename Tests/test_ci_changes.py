@@ -15,8 +15,8 @@ def test_modelica_change_runs_everything():
 @pytest.mark.parametrize(
     "path",
     [
-        "msl_setup.mos",
-        "makefile",
+        "Tools/msl_setup.mos",
+        "Makefile",
         ".github/workflows/ci.yml",
         "Tests/conftest.py",
         "Tests/modelica_parameters.py",
@@ -119,7 +119,7 @@ def test_mixed_model_and_test_changes_preserve_changed_suite(monkeypatch, tmp_pa
 
 
 def test_full_fallback_also_runs_changed_suites_outside_components():
-    out = ci_changes.classify(["makefile", "Tests/test_modelica_regression.py"])
+    out = ci_changes.classify(["Makefile", "Tests/test_modelica_regression.py"])
     assert out["full"] == "true"
     assert out["extra_tests"] == "Tests/test_modelica_regression.py"
 
