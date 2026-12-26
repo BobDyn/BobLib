@@ -12,10 +12,20 @@ import zipfile
 from pathlib import Path
 
 import build_lite_direct_worker
+import fmpy
 from lite_dae_outputs import DIL, REACTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "Tools/lite/runtime"
+
+
+def mpi_link_flags():
+    """Return the MPI library only when the installed SUNDIALS was built with MPI."""
+    macros = subprocess.check_output(
+        ["cc", "-dM", "-E", "-include", "sundials/sundials_config.h", "-x", "c", "/dev/null"],
+        text=True,
+    )
+    return ["-lmpi"] if "#define SUNDIALS_MPI_ENABLED 1" in macros.splitlines() else []
 
 
 def sha(path):
@@ -297,7 +307,7 @@ def build(
             "-fPIC",
             "-pthread",
             "-Wl,-z,defs",
-            "-I/usr/include/omc/FMI2",
+            "-I" + str(Path(fmpy.__file__).with_name("c-code")),
             "-I" + str(output),
             str(SRC / "lite_direct_fmi.c"),
             str(SRC / "lite_worker_client.c"),
@@ -356,7 +366,7 @@ def build(
             "-lsundials_sunmatrixdense",
             "-lsundials_sunlinsoldense",
             "-lsundials_core",
-            "-lmpi",
+            *mpi_link_flags(),
             "-o",
             str(resources / "stepper.so"),
         ],
