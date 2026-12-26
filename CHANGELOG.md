@@ -19,6 +19,11 @@ validation and build provenance. SS/GGV analysis remains excluded.
   the arm angle and the rack travel. Velocities, bias terms and Jacobian columns
   are combinations of these. Before, each direction and each new rate needed its
   own evaluation. A full set of corner kinematics takes a third of the time.
+- A co-simulation FMU checks for events with only the equations that its event
+  functions depend on. OpenModelica evaluates every equation of the model after
+  each solver step. The event functions of a car need its drivetrain and rear
+  wheels, which is 174 of the 929 equations of the Lite FMU. The checks give the
+  same values. A 20 ms step of the Lite FMU takes about a third less time.
 
 ### Fixed
 

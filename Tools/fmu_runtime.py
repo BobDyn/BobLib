@@ -8,6 +8,7 @@ exporters use it: ``Tests/modelica_fmu_export.py`` for a model of your own and
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import shutil
 from dataclasses import dataclass
@@ -414,6 +415,19 @@ static unsigned long long boblibEventState(ModelInstance *comp)
 """
 
 
+# How often CVODE evaluated the model since the FMU started. Unlike a time, it does
+# not depend on the machine, so a test can hold the vehicle FMUs to a budget.
+SOLVER_WORK = """/* BobLib export: see SOLVER_WORK in BobLib's Tools/fmu_runtime.py. */
+FMI2_Export void boblibSolverWork(fmi2Component c, long *equations, long *eventChecks)
+{
+  const CALL_STATISTICS *calls = &((ModelInstance *)c)->fmuData->simulationInfo->callStatistics;
+  *equations = calls->functionODE;
+  *eventChecks = calls->functionZeroCrossingsEquations;
+}
+
+"""
+
+
 def event_edits() -> tuple[SourceEdit, ...]:
     """Edits that find state events inside a communication step."""
     cvode = "simulation/solver/cvode_solver.c"
@@ -543,6 +557,7 @@ def event_edits() -> tuple[SourceEdit, ...]:
             interface,
             "fmi2Status internalEventIteration(fmi2Component c, fmi2EventInfo *eventInfo)\n{\n",
             START_EVENT
+            + SOLVER_WORK
             + "fmi2Status internalEventIteration(fmi2Component c, fmi2EventInfo *eventInfo)\n{\n",
         ),
         SourceEdit(
@@ -889,6 +904,417 @@ def embed_native_headers(root: Path, sources: Path) -> dict[str, str]:
     return hashes
 
 
+# After each CVODE step, OpenModelica evaluates every equation of the model to
+# check for events. The event functions of a car depend on its drivetrain and rear
+# wheels, not on its tires, aero or equations of motion. In the Lite FMU that is
+# about 170 of 930 equations. event_check_equations keeps only the equations that
+# the event functions depend on, in the same order. The values that they give are
+# the same, so an event is found exactly as before.
+#
+# A test sets boblib_check_events. Each event check then also proves the choice of
+# equations, without trust in the reader below for what an equation writes:
+# 1. Once, move all variables a little and evaluate all equations. A variable that
+#    stays where it was moved to has no equation here, such as a state.
+# 2. Make each other variable wrong: far off, or 1% if a kept equation gives it,
+#    because an implicit equation starts from its last solution. NaN is no use
+#    here: a nonlinear solver fails on it before there is a value to compare.
+# 3. Evaluate the kept equations, and then all equations from the original values.
+# The step fails when an event function or a value behind it differs. The values
+# matter: an event function gives only 1 or -1, so it can agree by chance. They may
+# differ by the tolerance of the implicit equations.
+EVENT_CHECK = r"""/* BobLib export: see EVENT_CHECK in BobLib's Tools/fmu_runtime.py. */
+int boblib_check_events = 0;
+long boblib_event_checks = 0;
+
+static void boblibNeededEquations(DATA *data, threadData_t *threadData)
+{
+@NEEDED@}
+
+static void boblibAllEquations(DATA *data, threadData_t *threadData)
+{
+@ALL@}
+
+static double boblibMoved(double value)
+{
+  return 1.01 * value + 1e-3;
+}
+
+static void boblibCheckEvents(DATA *data, threadData_t *threadData)
+{
+  static const int used[] = {@USED@-1};      /* the kept equations or the events use them */
+  static const int results[] = {@RESULTS@-1};  /* the kept equations give them */
+  static const int skippedBooleans[] = {@BOOLEANS@-1};
+  static char *hasEquation = NULL;
+  const long nEvents = data->modelData->nZeroCrossings;
+  const long nReals = data->modelData->nVariablesReal;
+  const long nBooleans = data->modelData->nVariablesBoolean;
+  modelica_real *reals = data->localData[0]->realVars;
+  modelica_boolean *booleans = data->localData[0]->booleanVars;
+  double *needed = (double*) malloc(2 * (nEvents + nReals) * sizeof(double)
+                                    + nBooleans * sizeof(modelica_boolean));
+  double *all = needed + nEvents;
+  modelica_real *realsBefore = all + nEvents;
+  modelica_real *realsNeeded = realsBefore + nReals;
+  modelica_boolean *booleansBefore = (modelica_boolean*) (realsNeeded + nReals);
+  long i;
+  int k, wrong = -1, same;
+  if (!needed)
+    throwStreamPrint(threadData, "BobLib: no memory for the event check test.");
+  memcpy(realsBefore, reals, nReals * sizeof(modelica_real));
+  memcpy(booleansBefore, booleans, nBooleans * sizeof(modelica_boolean));
+  if (!hasEquation)
+  {
+    hasEquation = (char*) calloc(nReals + 1, 1);
+    for (i = data->modelData->nStates; i < nReals; i++)
+      reals[i] = boblibMoved(realsBefore[i]);
+    boblibAllEquations(data, threadData);
+    for (i = data->modelData->nStates; i < nReals; i++)
+      hasEquation[i] = reals[i] != boblibMoved(realsBefore[i]);
+    memcpy(reals, realsBefore, nReals * sizeof(modelica_real));
+    memcpy(booleans, booleansBefore, nBooleans * sizeof(modelica_boolean));
+  }
+  for (i = 0; i < nReals; i++)
+    if (hasEquation[i])
+      reals[i] = 1.5 * realsBefore[i] + 1;
+  for (k = 0; results[k] >= 0; k++)
+  {
+    i = data->simulationInfo->realVarsIndex[results[k]];
+    if (hasEquation[i])
+      reals[i] = boblibMoved(realsBefore[i]);
+  }
+  for (k = 0; skippedBooleans[k] >= 0; k++)
+    booleans[data->simulationInfo->booleanVarsIndex[skippedBooleans[k]]] ^= 1;
+  boblibNeededEquations(data, threadData);
+  @NAME@_function_ZeroCrossings(data, threadData, needed);
+  memcpy(realsNeeded, reals, nReals * sizeof(modelica_real));
+  memcpy(reals, realsBefore, nReals * sizeof(modelica_real));
+  memcpy(booleans, booleansBefore, nBooleans * sizeof(modelica_boolean));
+  boblibAllEquations(data, threadData);
+  @NAME@_function_ZeroCrossings(data, threadData, all);
+  for (k = 0; used[k] >= 0 && wrong < 0; k++)
+  {
+    i = data->simulationInfo->realVarsIndex[used[k]];
+    /* A NaN fails this too. */
+    if (!(fabs(realsNeeded[i] - reals[i]) <= 1e-6 * fmax(1.0, fabs(reals[i]))))
+      wrong = used[k];
+  }
+  same = 0 == memcmp(needed, all, nEvents * sizeof(double));
+  free(needed);
+  boblib_event_checks++;
+  if (!same || wrong >= 0)
+    throwStreamPrint(threadData, "BobLib: the event check skips an equation that it needs"
+                     " (real variable %d is wrong).", wrong);
+}
+
+"""
+
+# Comments, strings and the space around them do not change what C does.
+NOT_CODE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
+# A space that separates two words, or two operators such as in "a - -b".
+NEEDED_SPACE = re.compile(r"(?<=\w) (?=\w)|(?<=([-+&])) (?=\1)")
+
+
+def plain_code(text: str) -> str:
+    """The C code without comments, strings and the space that it does not need."""
+    text = NOT_CODE.sub(lambda match: '""' if match[0].startswith('"') else " ", text)
+    text = re.sub(r"\s+", " ", text)
+    kept = {match.start() for match in NEEDED_SPACE.finditer(text)}
+    return "".join(c for k, c in enumerate(text) if c != " " or k in kept)
+
+
+# The patterns below read plain_code.
+_VARIABLE = (
+    r"\(data->localData\[0\]->(?P<kind>\w+)Vars\[data->simulationInfo->(?P=kind)VarsIndex\[(?P<index>\d+)\]\]\)"
+)
+VARIABLE = re.compile(_VARIABLE)
+VARIABLE_ARRAY = re.compile(
+    r"\b(?P<type>real|integer|boolean)_array_create\(&(?P<array>tmp\d+),\(\(modelica_(?P=type)\*\)"
+    r"&\(" + _VARIABLE + r"\)\),\d+(?P<sizes>(?:,\(_index_t\)\d+)+)\);"
+)
+OPERATOR = re.compile(r"<<=|>>=|[-+*/%&|^]=|[=!<>]=|\+\+|--|=")
+COMPARISONS = {"==", "!=", "<=", ">="}
+# What an assignment can change apart from a model variable and a local name:
+# what the solver of a system starts from, its Jacobian and the error state.
+OTHER_TARGET = re.compile(
+    r"(?:threadData->lastEquationSolved"
+    r"|data->simulationInfo->(?:needToReThrow|callStatistics\.\w+|nonlinearSystemData\[\d+\]\.nlsxOld\[\d+\])"
+    r"|jacobian->(?:tmp|result)Vars\[\d+\])"
+)
+SYSTEM_CALL = re.compile(r"\bsolve_(linear|nonlinear)_system\(data,threadData,(\d+)")
+SYSTEM_FUNCTION = re.compile(
+    r"^\s*(linear|nonLinear)SystemData\[(\d+)\]\.(\w+) = ([A-Za-z_]\w*);", re.MULTILINE
+)
+# These set up a system or give its unknowns. They do not take part in a solution.
+SYSTEM_SETUP = re.compile(r"initial|free|getIterationVars")
+# Calls that may get the whole model: the solvers above, and a comparison that
+# uses only its arguments and the relations of the last event.
+MODEL_CALLS = {"solve_linear_system", "solve_nonlinear_system", "relationhysteresis"}
+
+
+class UnknownCode(Exception):
+    """Generated C whose use of the model variables this export does not know."""
+
+
+def _caller(text: str, position: int) -> str:
+    """The function that has the text at ``position`` as an argument, or ''."""
+    depth = 0
+    for k in range(position - 1, -1, -1):
+        if text[k] == ")":
+            depth += 1
+        elif text[k] == "(":
+            if depth == 0:
+                name = re.search(r"\w+$", text[:k])
+                return name[0] if name else ""
+            depth -= 1
+        elif text[k] == ";" and depth == 0:
+            break
+    return ""
+
+
+def _target_start(text: str, end: int) -> int:
+    """The start of the C expression that ends at ``end``, such as ``a->b[c(d)]``."""
+    k = end
+    while k > 0:
+        if text[k - 1] in ")]":
+            depth = 0
+            while k > 0:
+                k -= 1
+                depth += (text[k] in ")]") - (text[k] in "([")
+                if depth == 0:
+                    break
+        elif re.match(r"\w", text[k - 1]):
+            while k > 0 and re.match(r"\w", text[k - 1]):
+                k -= 1
+        else:
+            break
+        if text[:k].endswith("->"):
+            k -= 2
+        elif text[:k].endswith("."):
+            k -= 1
+        elif not re.match(r"[\[(]", text[k]):
+            break  # The first name of the expression.
+    return k
+
+
+class _ModelCode:
+    """The C functions of a model and the variables that each one uses.
+
+    A variable is its type and its index, for example ("real", 12).
+    """
+
+    def __init__(self, sources: Path, name: str) -> None:
+        self.bodies: dict[str, str] = {}
+        self.repeated: set[str] = set()
+        self.systems: dict[tuple[str, str], list[str]] = {}
+        self.own: dict[str, tuple[set, set]] = {}
+        for path in sorted(sources.glob(f"{name}*.c")):
+            text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+            self._read_functions(text)
+            for kind, system, field, function in SYSTEM_FUNCTION.findall(text):
+                if not SYSTEM_SETUP.match(field):
+                    self.systems.setdefault((kind.lower(), system), []).append(function)
+
+    def _read_functions(self, text: str) -> None:
+        function = heading = ""
+        body: list[str] = []
+        for line in text.splitlines(keepends=True):
+            if line == "{\n":
+                match = re.search(r"(\w+)\(", heading)
+                function, body = (match[1] if match else ""), []
+            elif line.startswith("}") and function:
+                if function in self.bodies:
+                    self.repeated.add(function)
+                self.bodies[function] = plain_code("".join(body))
+                function = ""
+            elif function:
+                body.append(line)
+            if line.strip() and not line[0].isspace():
+                heading = line
+
+    def _own_variables(self, function: str) -> tuple[set, set]:
+        """The variables that the text of ``function`` reads and writes."""
+        if function in self.own:
+            return self.own[function]
+        body = self.bodies[function]
+        without_arrays = VARIABLE_ARRAY.sub("", body)
+        reads: set[tuple[str, int]] = set()
+        writes: set[tuple[str, int]] = set()
+        for match in VARIABLE_ARRAY.finditer(body):
+            size = math.prod(int(n) for n in re.findall(r"\)(\d+)", match["sizes"]))
+            first = int(match["index"])
+            elements = {(match["kind"], first + k) for k in range(size)}
+            reads |= elements
+            # A function gets an input array by value. Take any other use as an output.
+            uses = re.finditer(rf"&?\b{match['array']}\b", without_arrays)
+            if not all(self._only_reads(without_arrays, use) for use in uses):
+                writes |= elements
+        body = without_arrays
+        assigned = self._assigned(function, body)
+        for match in VARIABLE.finditer(body):
+            variable = (match["kind"], int(match["index"]))
+            operator = assigned.get(match.start())
+            if operator:
+                writes.add(variable)
+            if operator != "=":
+                reads.add(variable)
+            if re.search(r"(?<!&)&\(*$", body[: match.start()]):
+                # A Modelica function gives its second and later outputs this way.
+                if not _caller(body, match.start()).startswith("omc_"):
+                    raise UnknownCode(f"{function} takes the address of a variable")
+                writes.add(variable)
+        rest = VARIABLE.sub("", body)
+        if re.search(r"localData(?!\[0\]->timeValue\b|\[[1-9]\]->)|simulationInfo(?!->)", rest):
+            raise UnknownCode(f"{function} uses the model variables in an unknown way")
+        for match in re.finditer(r"\bdata\b(?!->)", rest):
+            caller = _caller(rest, match.start())
+            if caller and caller not in MODEL_CALLS and caller not in self.bodies:
+                raise UnknownCode(f"{function} gives the model to {caller}")
+        self.own[function] = reads, writes
+        return reads, writes
+
+    @staticmethod
+    def _assigned(function: str, body: str) -> dict[int, str]:
+        """Where ``body`` assigns a model variable, and with which operator."""
+        assigned = {}
+        for match in OPERATOR.finditer(body):
+            if match[0] in COMPARISONS:
+                continue
+            if match[0] in ("++", "--") and not re.search(r"[\w)\]]$", body[: match.start()]):
+                if re.match(r"\(*\w+(?!\w|->|\.)", body[match.end() :]):
+                    continue  # It counts a local name.
+                raise UnknownCode(f"{function} assigns something unknown")
+            start = _target_start(body, match.start())
+            target = body[start : match.start()]
+            variable = re.fullmatch(r"\(*(" + _VARIABLE + r")\)*", target)
+            if not variable:
+                # In "if (c) (v) = 1;", the condition looks like a part of the target.
+                variable = re.search("(" + _VARIABLE + r")$", target)
+            if variable:
+                assigned[start + variable.start(1)] = match[0]
+            elif "->" in target and not OTHER_TARGET.fullmatch(target):
+                raise UnknownCode(f"{function} assigns something unknown")
+        return assigned
+
+    @staticmethod
+    def _only_reads(text: str, use: re.Match) -> bool:
+        if re.search(r"(?:^|[;{}])\w+_array $", text[: use.start()]):
+            return True  # its declaration
+        caller = _caller(text, use.start())
+        if caller == "index_alloc_real_array":
+            return not re.search(r"index_alloc_real_array\($", text[: use.start()])
+        return not use[0].startswith("&") and (
+            caller.startswith(("omc_", "mul_")) or caller.endswith("_wrap_vars")
+        )
+
+    def variables(self, function: str) -> tuple[set, set]:
+        """The variables that ``function`` and all that it calls read and write."""
+        reads: set[tuple[str, int]] = set()
+        writes: set[tuple[str, int]] = set()
+        seen: set[str] = set()
+        todo = [function]
+        while todo:
+            name = todo.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            if name not in self.bodies or name in self.repeated:
+                raise UnknownCode(f"{name} has no single definition")
+            body = self.bodies[name]
+            own_reads, own_writes = self._own_variables(name)
+            reads |= own_reads
+            writes |= own_writes
+            for kind, system in SYSTEM_CALL.findall(body):
+                functions = self.systems.get((kind, system))
+                if not functions:
+                    raise UnknownCode(f"{name} solves an unknown system")
+                todo += [f for f in functions if f != "NULL"]
+            # Any mention counts: a call, or an entry in a table of functions.
+            todo += set(re.findall(r"\w+", body)) & self.bodies.keys()
+        return reads, writes
+
+
+def event_check_equations(sources: Path, name: str) -> tuple[int, int]:
+    """Keep only the equations that the event functions of ``name`` depend on.
+
+    Returns the number of equations that stay and the number before. When the
+    generated C holds something unknown, all equations stay, because a missing one
+    could hide an event.
+    """
+    path = sources / f"{name}_05evt.c"
+    text = path.read_bytes().decode("utf-8")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    text = text.replace("\r\n", "\n")
+    signature = f"int {name}_function_ZeroCrossingsEquations(DATA *data, threadData_t *threadData)\n{{\n"
+    count = "data->simulationInfo->callStatistics.functionZeroCrossingsEquations++;"
+    if text.count(signature) != 1:
+        raise RuntimeError(f"{path} no longer matches the code this export edits. "
+                           "Check whether this OpenModelica version still needs the edit.")
+    start = text.index(signature)
+    end = text.index("\n}\n", start) + 3
+    equation = re.compile(rf"\b{name}_eqFunction_\d+\b")
+    equations = equation.findall(text[start:end])
+    if not equations:
+        return 0, 0
+    size = len(equations)
+    known = (
+        f"{signature}{count} static void (*const eqFunctions[{size}])(DATA*, threadData_t*) = "
+        f"{{{', '.join(equations)}}}; for (int id = 0; id < {size}; id++) "
+        "{ eqFunctions[id](data, threadData); } return 0; }"
+    )
+    try:
+        # The new function does no more than this, so the old one must not either.
+        if plain_code(text[start:end]) != plain_code(known) or len(set(equations)) != size:
+            raise UnknownCode("the event check has an unknown form")
+        model = _ModelCode(sources, name)
+        used = {e: model.variables(e) for e in equations}
+        needed_variables = set(model.variables(f"{name}_function_ZeroCrossings")[0])
+    except UnknownCode as unknown:
+        print(f"{name}: the event check keeps all {len(equations)} equations, because {unknown}.")
+        return len(equations), len(equations)
+    # An equation can use a value of an earlier or, for a kept value, a later one.
+    needed: set[str] = set()
+    grew = True
+    while grew:
+        grew = False
+        for e in reversed(equations):
+            if e not in needed and used[e][1] & needed_variables:
+                needed.add(e)
+                needed_variables |= used[e][0]
+                grew = True
+    kept = [e for e in equations if e in needed]
+    results = set().union(*(used[e][1] for e in kept))
+    skipped = set().union(*(used[e][1] for e in equations if e not in needed)) - needed_variables - results
+
+    def calls(names: list[str]) -> str:
+        return "".join(f"  {e}(data, threadData);\n" for e in names)
+
+    def indexes(variables: set, kind: str) -> str:
+        return "".join(f"{index}, " for k, index in sorted(variables) if k == kind)
+
+    check = EVENT_CHECK
+    for mark, code in {
+        "@NEEDED@": calls(kept),
+        "@ALL@": calls(equations),
+        "@USED@": indexes(needed_variables | results, "real"),
+        "@RESULTS@": indexes(results, "real"),
+        "@BOOLEANS@": indexes(skipped, "boolean"),
+        "@NAME@": name,
+    }.items():
+        check = check.replace(mark, code)
+    declaration = f"int {name}_function_ZeroCrossings(DATA *data, threadData_t *threadData, double *gout);\n\n"
+    text = (
+        text[:start] + declaration + check + signature
+        + f"  {count}\n"
+        "  if (boblib_check_events)\n"
+        "    boblibCheckEvents(data, threadData);\n"
+        "  boblibNeededEquations(data, threadData);\n"
+        "  return 0;\n}\n" + text[end:]
+    )
+    path.write_bytes(text.replace("\n", newline).encode("utf-8"))
+    return len(kept), len(equations)
+
+
+
 def source_edits(sources: Path) -> tuple[SourceEdit, ...]:
     """Every edit that applies to the FMU sources in ``sources``."""
     edits = instance_edits() + solver_edits() + tolerance_edits() + event_edits() + input_ramp_edits()
@@ -927,6 +1353,7 @@ def prepare_sources(sources: Path, name: str, package_root: Path) -> dict[str, s
     initializer = sources / f"{name}_init_fmu.c"
     initializer.write_text(split_initializer(initializer.read_text(encoding="utf-8"), name), encoding="utf-8")
     apply_edits(sources, source_edits(sources))
+    event_check_equations(sources, name)
     # Optimizing hundreds of thousands of assignments that run once takes
     # clang many minutes and gains nothing.
     with (sources / "CMakeLists.txt").open("a", encoding="utf-8") as stream:
