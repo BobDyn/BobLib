@@ -1008,19 +1008,39 @@ static void boblibCheckEvents(DATA *data, threadData_t *threadData)
 
 """
 
-# A model variable in the generated C, with the name that OpenModelica adds.
+# Comments, strings and the space around them do not change what C does.
+NOT_CODE = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
+# A space that separates two words, or two operators such as in "a - -b".
+NEEDED_SPACE = re.compile(r"(?<=\w) (?=\w)|(?<=([-+&])) (?=\1)")
+
+
+def plain_code(text: str) -> str:
+    """The C code without comments, strings and the space that it does not need."""
+    text = NOT_CODE.sub(lambda match: '""' if match[0].startswith('"') else " ", text)
+    text = re.sub(r"\s+", " ", text)
+    kept = {match.start() for match in NEEDED_SPACE.finditer(text)}
+    return "".join(c for k, c in enumerate(text) if c != " " or k in kept)
+
+
+# The patterns below read plain_code.
 _VARIABLE = (
-    r"\(data->localData\[0\]->(?P<kind>\w+)Vars\[data->simulationInfo->(?P=kind)VarsIndex"
-    r"\[(?P<index>\d+)\]\](?: /\*.*?\*/)?\)"
+    r"\(data->localData\[0\]->(?P<kind>\w+)Vars\[data->simulationInfo->(?P=kind)VarsIndex\[(?P<index>\d+)\]\]\)"
 )
 VARIABLE = re.compile(_VARIABLE)
-WRITTEN_VARIABLE = re.compile(r"^\s*" + _VARIABLE + r" = ", re.MULTILINE)
 VARIABLE_ARRAY = re.compile(
-    r"\b(?P<kind>real|integer|boolean)_array_create\(&(?P<array>tmp\d+), \(\(modelica_(?P=kind)\*\)"
-    r"&\(\(data->localData\[0\]->(?P=kind)Vars\[data->simulationInfo->(?P=kind)VarsIndex\[(?P<index>\d+)\]\]"
-    r" /\*.*?\*/\)\)\), \d+(?P<sizes>(?:, \(_index_t\)\d+)+)\);"
+    r"\b(?P<type>real|integer|boolean)_array_create\(&(?P<array>tmp\d+),\(\(modelica_(?P=type)\*\)"
+    r"&\(" + _VARIABLE + r"\)\),\d+(?P<sizes>(?:,\(_index_t\)\d+)+)\);"
 )
-SYSTEM_CALL = re.compile(r"\bsolve_(linear|nonlinear)_system\(data, threadData, (\d+)")
+OPERATOR = re.compile(r"<<=|>>=|[-+*/%&|^]=|[=!<>]=|\+\+|--|=")
+COMPARISONS = {"==", "!=", "<=", ">="}
+# What an assignment can change apart from a model variable and a local name:
+# what the solver of a system starts from, its Jacobian and the error state.
+OTHER_TARGET = re.compile(
+    r"(?:threadData->lastEquationSolved"
+    r"|data->simulationInfo->(?:needToReThrow|callStatistics\.\w+|nonlinearSystemData\[\d+\]\.nlsxOld\[\d+\])"
+    r"|jacobian->(?:tmp|result)Vars\[\d+\])"
+)
+SYSTEM_CALL = re.compile(r"\bsolve_(linear|nonlinear)_system\(data,threadData,(\d+)")
 SYSTEM_FUNCTION = re.compile(
     r"^\s*(linear|nonLinear)SystemData\[(\d+)\]\.(\w+) = ([A-Za-z_]\w*);", re.MULTILINE
 )
@@ -1051,6 +1071,31 @@ def _caller(text: str, position: int) -> str:
     return ""
 
 
+def _target_start(text: str, end: int) -> int:
+    """The start of the C expression that ends at ``end``, such as ``a->b[c(d)]``."""
+    k = end
+    while k > 0:
+        if text[k - 1] in ")]":
+            depth = 0
+            while k > 0:
+                k -= 1
+                depth += (text[k] in ")]") - (text[k] in "([")
+                if depth == 0:
+                    break
+        elif re.match(r"\w", text[k - 1]):
+            while k > 0 and re.match(r"\w", text[k - 1]):
+                k -= 1
+        else:
+            break
+        if text[:k].endswith("->"):
+            k -= 2
+        elif text[:k].endswith("."):
+            k -= 1
+        elif not re.match(r"[\[(]", text[k]):
+            break  # The first name of the expression.
+    return k
+
+
 class _ModelCode:
     """The C functions of a model and the variables that each one uses.
 
@@ -1079,7 +1124,7 @@ class _ModelCode:
             elif line.startswith("}") and function:
                 if function in self.bodies:
                     self.repeated.add(function)
-                self.bodies[function] = "".join(body)
+                self.bodies[function] = plain_code("".join(body))
                 function = ""
             elif function:
                 body.append(line)
@@ -1104,19 +1149,21 @@ class _ModelCode:
             if not all(self._only_reads(without_arrays, use) for use in uses):
                 writes |= elements
         body = without_arrays
-        for match in WRITTEN_VARIABLE.finditer(body):
-            writes.add((match["kind"], int(match["index"])))
-        body = WRITTEN_VARIABLE.sub("", body)
+        assigned = self._assigned(function, body)
         for match in VARIABLE.finditer(body):
             variable = (match["kind"], int(match["index"]))
-            reads.add(variable)
-            if body[: match.start()].rstrip("(").endswith("&"):
+            operator = assigned.get(match.start())
+            if operator:
+                writes.add(variable)
+            if operator != "=":
+                reads.add(variable)
+            if re.search(r"(?<!&)&\(*$", body[: match.start()]):
                 # A Modelica function gives its second and later outputs this way.
                 if not _caller(body, match.start()).startswith("omc_"):
                     raise UnknownCode(f"{function} takes the address of a variable")
                 writes.add(variable)
-        rest = VARIABLE.sub("", body).replace("data->localData[0]->timeValue", "")
-        if "localData[0]" in rest:
+        rest = VARIABLE.sub("", body)
+        if re.search(r"localData(?!\[0\]->timeValue\b|\[[1-9]\]->)|simulationInfo(?!->)", rest):
             raise UnknownCode(f"{function} uses the model variables in an unknown way")
         for match in re.finditer(r"\bdata\b(?!->)", rest):
             caller = _caller(rest, match.start())
@@ -1126,8 +1173,31 @@ class _ModelCode:
         return reads, writes
 
     @staticmethod
+    def _assigned(function: str, body: str) -> dict[int, str]:
+        """Where ``body`` assigns a model variable, and with which operator."""
+        assigned = {}
+        for match in OPERATOR.finditer(body):
+            if match[0] in COMPARISONS:
+                continue
+            if match[0] in ("++", "--") and not re.search(r"[\w)\]]$", body[: match.start()]):
+                if re.match(r"\(*\w+(?!\w|->|\.)", body[match.end() :]):
+                    continue  # It counts a local name.
+                raise UnknownCode(f"{function} assigns something unknown")
+            start = _target_start(body, match.start())
+            target = body[start : match.start()]
+            variable = re.fullmatch(r"\(*(" + _VARIABLE + r")\)*", target)
+            if not variable:
+                # In "if (c) (v) = 1;", the condition looks like a part of the target.
+                variable = re.search("(" + _VARIABLE + r")$", target)
+            if variable:
+                assigned[start + variable.start(1)] = match[0]
+            elif "->" in target and not OTHER_TARGET.fullmatch(target):
+                raise UnknownCode(f"{function} assigns something unknown")
+        return assigned
+
+    @staticmethod
     def _only_reads(text: str, use: re.Match) -> bool:
-        if re.fullmatch(r"\s*\w+_array ", text[: use.start()].rsplit("\n", 1)[-1]):
+        if re.search(r"(?:^|[;{}])\w+_array $", text[: use.start()]):
             return True  # its declaration
         caller = _caller(text, use.start())
         if caller == "index_alloc_real_array":
@@ -1175,6 +1245,7 @@ def event_check_equations(sources: Path, name: str) -> tuple[int, int]:
     newline = "\r\n" if "\r\n" in text else "\n"
     text = text.replace("\r\n", "\n")
     signature = f"int {name}_function_ZeroCrossingsEquations(DATA *data, threadData_t *threadData)\n{{\n"
+    count = "data->simulationInfo->callStatistics.functionZeroCrossingsEquations++;"
     if text.count(signature) != 1:
         raise RuntimeError(f"{path} no longer matches the code this export edits. "
                            "Check whether this OpenModelica version still needs the edit.")
@@ -1184,11 +1255,17 @@ def event_check_equations(sources: Path, name: str) -> tuple[int, int]:
     equations = equation.findall(text[start:end])
     if not equations:
         return 0, 0
+    size = len(equations)
+    known = (
+        f"{signature}{count} static void (*const eqFunctions[{size}])(DATA*, threadData_t*) = "
+        f"{{{', '.join(equations)}}}; for (int id = 0; id < {size}; id++) "
+        "{ eqFunctions[id](data, threadData); } return 0; }"
+    )
     try:
-        model = _ModelCode(sources, name)
-        others = set(re.findall(r"\w+", equation.sub("", text[start + len(signature):end]))) & set(model.bodies)
-        if others or len(set(equations)) != len(equations):
+        # The new function does no more than this, so the old one must not either.
+        if plain_code(text[start:end]) != plain_code(known) or len(set(equations)) != size:
             raise UnknownCode("the event check has an unknown form")
+        model = _ModelCode(sources, name)
         used = {e: model.variables(e) for e in equations}
         needed_variables = set(model.variables(f"{name}_function_ZeroCrossings")[0])
     except UnknownCode as unknown:
@@ -1227,7 +1304,7 @@ def event_check_equations(sources: Path, name: str) -> tuple[int, int]:
     declaration = f"int {name}_function_ZeroCrossings(DATA *data, threadData_t *threadData, double *gout);\n\n"
     text = (
         text[:start] + declaration + check + signature
-        + "  data->simulationInfo->callStatistics.functionZeroCrossingsEquations++;\n"
+        + f"  {count}\n"
         "  if (boblib_check_events)\n"
         "    boblibCheckEvents(data, threadData);\n"
         "  boblibNeededEquations(data, threadData);\n"

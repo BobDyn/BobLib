@@ -143,7 +143,8 @@ def write_model(
         "int Car_function_ZeroCrossingsEquations(DATA *data, threadData_t *threadData)\n{\n"
         "  data->simulationInfo->callStatistics.functionZeroCrossingsEquations++;\n\n"
         f"  static void (*const eqFunctions[{len(equations)}])(DATA*, threadData_t*) = {{\n{table}\n  }};\n"
-        "  return 0;\n}\n\n"
+        f"  \n  for (int id = 0; id < {len(equations)}; id++) {{\n    eqFunctions[id](data, threadData);\n  }}\n"
+        "  \n  return 0;\n}\n\n"
         "int Car_function_ZeroCrossings(DATA *data, threadData_t *threadData, double *gout)\n{\n"
         f"{event}  return 0;\n}}\n"
     )
@@ -163,6 +164,33 @@ def test_the_event_check_keeps_only_what_the_events_need(tmp_path: Path) -> None
     assert "used[] = {0, 1, 3, -1};" in path.read_text()
     assert "results[] = {1, 3, -1};" in path.read_text()
     assert "callStatistics.functionZeroCrossingsEquations++;" in path.read_text()
+
+
+@pytest.mark.parametrize(
+    "assignment",
+    [
+        f"  {variable(3)}={variable(1)};\n",
+        f"  {variable(3)}\n    =\n  {variable(1)};\n",
+        f"  {variable(3)} /* = */ = {variable(1)};\n",
+        f"  {variable(3)} += {variable(1)};\n",
+        f"  ({variable(3)}) = {variable(1)};\n",
+        f"  tmp1 = {variable(3)} = {variable(1)};\n",
+        f"  tmp1 = 1.0; {variable(3)} = {variable(1)};\n",
+        f"  if ({variable(1)} == 0.0) {variable(3)} = {variable(1)};\n",
+        f"  if (tmp1) {{ {variable(3)} = {variable(1)}; }}\n",
+    ],
+)
+def test_the_event_check_finds_an_assignment_in_any_layout(tmp_path: Path, assignment: str) -> None:
+    path = write_model(tmp_path, {**CAR, 3: assignment})
+    assert runtime.event_check_equations(tmp_path, "Car") == (2, 4)
+    assert event_equations(path) == [1, 3]
+
+
+def test_a_comparison_is_not_an_assignment(tmp_path: Path) -> None:
+    compares = f"  {variable(9)} = {variable(3)} == {variable(0)} || {variable(3)}<={variable(0)};\n"
+    path = write_model(tmp_path, {**CAR, 9: compares})
+    assert runtime.event_check_equations(tmp_path, "Car") == (2, 5)
+    assert event_equations(path) == [1, 3]
 
 
 def test_the_event_check_follows_a_system_into_its_functions(tmp_path: Path) -> None:
@@ -223,7 +251,14 @@ def test_an_array_that_an_equation_only_reads_is_not_a_result(tmp_path: Path) ->
     ("body", "reason"),
     [
         ("  modelica_real *all = data->localData[0]->realVars;\n", "in an unknown way"),
+        ("  modelica_real *all = data->localData[ 0 ] -> realVars;\n", "in an unknown way"),
+        ("  SIMULATION_DATA **times = data->localData;\n", "in an unknown way"),
+        ("  SIMULATION_INFO *info = data->simulationInfo;\n", "in an unknown way"),
+        ("  other->realVars[3] = 1.0;\n", "assigns something unknown"),
+        ("  data->simulationInfo->realParameter[3] = 1.0;\n", "assigns something unknown"),
+        ("  ++data->simulationInfo->integerVarsPre[3];\n", "assigns something unknown"),
         (f"  runtime_fill(&{variable(3)});\n", "takes the address"),
+        (f"  runtime_fill(& ({variable(3)}));\n", "takes the address"),
         ("  delayImpl(data, threadData, 0);\n", "gives the model to delayImpl"),
         ("  solve_linear_system(data, threadData, 5, &aux_x[0]);\n", "solves an unknown system"),
     ],
@@ -236,6 +271,35 @@ def test_unknown_code_keeps_every_equation(
     assert runtime.event_check_equations(tmp_path, "Car") == (4, 4)
     assert path.read_text() == before
     assert reason in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("  return 0;\n", "  runtime_fill(data, threadData);\n  return 0;\n"),
+        ("  static void", "  data->simulationInfo->needToReThrow = 0;\n  static void"),
+        ("    eqFunctions[id](data, threadData);\n", "    if (id != 2) eqFunctions[id](data, threadData);\n"),
+        ("id < 4", "id < 3"),
+        ("id = 0", "id = 1"),
+    ],
+)
+def test_an_event_check_that_does_more_or_less_is_kept(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], old: str, new: str
+) -> None:
+    path = write_model(tmp_path, CAR)
+    changed = path.read_text().replace(old, new, 1)
+    assert changed != path.read_text()
+    path.write_text(changed)
+    assert runtime.event_check_equations(tmp_path, "Car") == (4, 4)
+    assert path.read_text() == changed
+    assert "the event check has an unknown form" in capsys.readouterr().out
+
+
+def test_the_layout_of_the_event_check_does_not_matter(tmp_path: Path) -> None:
+    path = write_model(tmp_path, CAR)
+    path.write_text(path.read_text().replace("for (int id = 0; id < 4; id++) {", "for(int id=0;id<4;id++)\n  {"))
+    assert runtime.event_check_equations(tmp_path, "Car") == (2, 4)
+    assert event_equations(path) == [1, 3]
 
 
 def test_unknown_event_check_is_rejected(tmp_path: Path) -> None:
