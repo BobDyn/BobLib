@@ -27,3 +27,6 @@ dependencies = [
 [tool.uv]
 # Not an installable package: uv only builds the environment.
 package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["Tools", "Tools/native", "Tools/lite"]

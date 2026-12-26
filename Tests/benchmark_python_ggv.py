@@ -14,6 +14,9 @@ implied. Standstill and cold-start reachability require separate models/checks.
 """
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import hashlib
 import json
@@ -29,8 +32,8 @@ from benchmark_python_operating_points import (
     check_layout,
     locked,
     update_mode,
-    yaw_rates,
 )
+from operating_point_layout import acceleration_targets
 from scipy.optimize import minimize, root
 
 LOADS = ['Fz_FL', 'Fz_FR', 'Fz_RL', 'Fz_RR']
@@ -42,16 +45,6 @@ def commands(z):
     return dict(acceleratorPedalCommand=float(max(z[49], 0.)),
                 brakePedalCommand=float(max(-z[49], 0.)),
                 steeringAngleCommand=float(z[50]))
-
-
-def acceleration_targets(state, speed, ax, yaw_rate):
-    """Constant-curvature, constant-sideslip instantaneous kinematic derivatives."""
-    growth = ax/speed
-    qdot = yaw_rates(state[2:5], yaw_rate)
-    qddot = ((yaw_rates(state[2:5]+1e-5*qdot, yaw_rate)
-              - yaw_rates(state[2:5]-1e-5*qdot, yaw_rate))/2e-5 + growth*qdot)
-    acceleration = np.cross([0., 0., yaw_rate], state[11:14])+growth*state[11:14]
-    return qdot, qddot, acceleration
 
 
 def path_accelerations(state, derivative):

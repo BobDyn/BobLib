@@ -4,6 +4,9 @@ Compare the BobDIL 120 Hz path with the same linear input trajectory split
 into 240 Hz calls. Neither session is reset after initialization.
 """
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import ctypes as ct
 import time
@@ -12,8 +15,9 @@ from tempfile import TemporaryDirectory
 
 import lite_dae_outputs as channels
 import numpy as np
-from check_lite_bobdil_fmu import COMMANDS, OUTPUTS, PLUGIN, host
+from check_lite_bobdil_fmu import PLUGIN
 from fmpy import extract, read_model_description
+from lite.bobdil import COMMANDS, OUTPUTS, host
 
 
 def targets():

@@ -1,5 +1,8 @@
 """Compare FMU ramp traces with the assembled multibody vehicle from source."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import csv
 import json

@@ -1,5 +1,8 @@
 """Retest unresolved parameters under paired, nondefault calibration settings."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 import re

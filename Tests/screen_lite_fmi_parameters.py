@@ -1,5 +1,8 @@
 """Measure one-at-a-time output sensitivity of each fixed Lite driver parameter."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 import re
@@ -11,9 +14,9 @@ from pathlib import Path
 
 import numpy as np
 from build_lite_direct_fmu import sha
-from check_lite_bobdil_fmu import COMMANDS
 from fmpy import extract, read_model_description
 from fmpy.fmi2 import FMU2Slave
+from lite.bobdil import COMMANDS
 
 
 def perturb(field):
