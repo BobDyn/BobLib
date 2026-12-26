@@ -22,7 +22,7 @@ def test_sequence_preserves_time_and_reports_every_acceptance(sequence_executabl
                  'steadyStateSpeedTolerance=1')
     result = subprocess.run([str(work / 'vehicle'), '-override=' + overrides,
                              '-stopTime=10', '-r=sequence.csv', '-noEventEmit'],
-                            cwd=work, text=True, capture_output=True, timeout=300)
+                            cwd=work, text=True, capture_output=True, timeout=180)
     output = result.stdout + result.stderr
     (work / 'sequence.log').write_text(output)
     assert result.returncode == 0, output
