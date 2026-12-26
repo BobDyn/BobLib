@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+LITE = Path(__file__).resolve().parent / "lite"
 DEFAULT_EXPORTER = ROOT / "Tools/export_dae_system.py"
 
 # One radian per second near zero speed for the spinning elements. The solver
@@ -97,12 +98,12 @@ def translate(work, exporter, low_speed_relaxation=False):
         previous = work / name
     for i, (name, script, args) in enumerate(stages, 1):
         print(f"Building direct vehicle ({i}/{len(stages)}) {name}", flush=True)
-        subprocess.run([sys.executable, ROOT / "Tests" / (script + ".py"), *args], check=True)
+        subprocess.run([sys.executable, LITE / (script + ".py"), *args], check=True)
     return previous
 
 
 def build(output, config, exporter=None, *, low_speed_relaxation=False):
-    sys.path.insert(0, str(ROOT / "Tests"))
+    sys.path.insert(0, str(LITE))
     from build_lite_direct_fmu import build as package_direct
 
     exporter = (exporter or DEFAULT_EXPORTER).resolve()

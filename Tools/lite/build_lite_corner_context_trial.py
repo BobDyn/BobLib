@@ -8,12 +8,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def build(package, header, output):
     package, header, output = package.resolve(), header.resolve(), output.resolve()
-    prototype = ROOT / "development/prototypes/cache_corner_context_queries.py"
+    prototype = ROOT / "Tools/lite/runtime/cache_corner_context_queries.py"
     spec = importlib.util.spec_from_file_location("context_queries", prototype)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

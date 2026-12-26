@@ -6,6 +6,9 @@ capacity check must still accept the solved root. No friction state is patched.
 
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 import time

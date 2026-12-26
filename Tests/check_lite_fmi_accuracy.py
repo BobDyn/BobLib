@@ -1,5 +1,8 @@
 """Replay linear driver ramps through FMI against the continuous vehicle reference."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import csv
 import json
