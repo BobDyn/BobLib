@@ -15,12 +15,12 @@ folders. It skips virtual environments.
 
 The OpenModelica suites (`make test`, `make test-additional`,
 `make modelica-components`) run in parallel with pytest-xdist, one worker per
-physical core by default. Each case compiles in its own temporary directory, so workers do not
-share build files. Set `PYTEST_WORKERS=4` to pick the count (`logical` uses every
-CPU thread, which is what CI does), or `PYTEST_WORKERS=0` to run serially, for
-example when benchmarking runtime budgets. A module whose module-scoped fixture
-builds something expensive marks itself `pytest.mark.xdist_group(...)` so one
-worker builds it once. CI also splits the component job across four runners with
+physical core by default. Each case compiles in its own temporary directory.
+CI uses two workers per runner so concurrent vehicle builds leave enough CPU
+time for simulations. Locally, `PYTEST_WORKERS=logical` uses every CPU thread,
+a number sets the worker count and `PYTEST_WORKERS=0` runs serially for timing
+measurements. Modules with expensive fixtures use `pytest.mark.xdist_group(...)`
+to share a single build. CI also splits the component job across four runners with
 `--boblib-shard N/4`, planned by recorded test time (below). A file with an
 `xdist_group` always stays on one shard, even if it sets `BOBLIB_SHARD_BY_TEST`.
 
