@@ -132,6 +132,7 @@
   "Tests/test_spatial_shaft.py": 7.0,
   "Tests/test_spatial_vehicle.py": 782.0,
   "Tests/test_standard_vcu_sampling.py": 19.0,
+  "Tests/test_steady_sequence.py": 306.6,
   "Tests/test_steering_toggle.py": 6.0,
   "Tests/test_vcu_launch.py": 5.0,
   "Tests/test_vehicle_record_modifiers.py": 9.0,

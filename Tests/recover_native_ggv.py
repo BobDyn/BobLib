@@ -5,6 +5,9 @@ root, event and physical checks, plus a native local-boundary audit.
 """
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import importlib.util
 import json
@@ -17,8 +20,8 @@ from pathlib import Path
 
 import numpy as np
 from benchmark_native_ggv import active_bound, control_bounds
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
 from native_ggv_boundary import audited_peak
+from native_trim import NativeTrim, solve_with_modes
 
 
 def recover(package, prior, speed, angle, *, expected_mode=None):

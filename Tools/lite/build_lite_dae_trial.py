@@ -10,7 +10,7 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def specialize_alignment(package):
@@ -68,7 +68,7 @@ def build(
     # The header rewrites below match the text of these frozen copies.
     for header in ("BobLibCornerGeometry.h", "BobLibLiteKinematics.h"):
         shutil.copy2(
-            ROOT / "development/prototypes/lite_direct_headers" / header,
+            ROOT / "Tools/lite/runtime/lite_direct_headers" / header,
             source / "BobLib/Resources/Include" / header,
         )
     specialize_alignment(source / "BobLib")
@@ -154,7 +154,7 @@ def build(
             ("specialize_fixed_rear_kinematics.py", "BobLibLiteKinematics.h"),
             ("cache_body_projection.py", "BobLibMovingBodies.h"),
         ):
-            shutil.copy2(ROOT / "development/prototypes" / script, source / script)
+            shutil.copy2(ROOT / "Tools/lite/runtime" / script, source / script)
             spec = importlib.util.spec_from_file_location("geometry_transform", source / script)
             transform = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(transform)
@@ -165,7 +165,7 @@ def build(
     for name in ("dae_bridge.c", "dae_system.py"):
         shutil.copy2(exporter.parent / "native" / name, source / "Tools/native" / name)
     for name in ("PortActuation.mo", "PortVehicle.mo"):
-        shutil.copy2(ROOT / "development/prototypes" / name, source / name)
+        shutil.copy2(ROOT / "Tools/lite/runtime" / name, source / name)
     if low_speed_relaxation:
         vehicle = source / "PortVehicle.mo"
         text = vehicle.read_text()

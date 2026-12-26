@@ -1,4 +1,10 @@
-# Compact vehicle tooling
+# Lite vehicle tooling
+
+[Build selection](../build_lite.py) chooses the compact model or the
+[direct FMU pipeline](../build_lite_direct.py). The direct pipeline stages
+the [vehicle wrapper](runtime/PortVehicle.mo), generates solver code, then
+[packages the archive](build_lite_direct_fmu.py). The [driver bindings](bobdil.py)
+map the exported channels to the BobDIL plugin.
 
 ## Which Lite FMU to use
 
@@ -11,7 +17,7 @@ There are two compact vehicle FMUs. Use the first one unless you need BobDIL.
 | Solver | CVODE with the shared runtime of `Tools/fmu_runtime.py` | A separate CVODE driver in an x86-64 worker process |
 | Platforms | Every platform that can compile the exported sources, arm64 included | Linux x86-64 |
 | Build | `make build-lite`, or `Tools/export_fmu.py --implementation compact` for another layout | `make build-lite LITE_DIRECT_FMU=1` |
-| Check | `test_lite_fmu_reproduces_the_assembled_vehicle` in CI | The checks in this folder |
+| Check | `test_lite_fmu_reproduces_the_assembled_vehicle` in CI | [Driver check](../../Tests/check_lite_bobdil_fmu.py) |
 
 The Lite FMU has the same bodies, tires, driveline and controls as the
 assembled `VehicleFMI`. Only the formulation differs, so the two must agree to
@@ -73,7 +79,7 @@ Use Modelica 4.1.0, VehicleInterfaces 2.0.2, OpenModelica, Clang, CMake and the
 Python dependencies from `uv sync`. Use new artifact directories.
 
 ```sh
-omc msl_setup.mos
+omc Tools/msl_setup.mos
 python -m pytest Tests/test_build_lite.py Tests/test_fitted_actuation_prototype.py Tests/test_lite_geometry_cache.py Tests/test_lite_dynamics.py Tests/test_fmu_export.py
 python Tools/export_fmu.py --implementation compact --output /path/to/new-fmu --jobs 2
 ```

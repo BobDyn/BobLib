@@ -1,5 +1,8 @@
 """Run a frozen continuous Modelica executable with matched DAE screen inputs."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import csv
 import hashlib

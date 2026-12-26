@@ -9,56 +9,24 @@ and nonzero yaw acceleration need different quasi-steady constraints.
 """
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import hashlib
 import json
 import shutil
-import sys
 import time
 from ctypes import POINTER, c_double
 from pathlib import Path
 
 import numpy as np
 from fmpy import extract, instantiate_fmu, simulate_fmu
+from operating_point_layout import OUTPUTS, SHAFTS, check_state_layout, yaw_rates
+from python_system import System
 from scipy.optimize import least_squares, root
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Tools'))
-from python_system import System
-
-OUTPUTS = ['velX', 'velY', 'accX', 'accY', 'yawVel', 'Fz_FL', 'Fz_FR', 'Fz_RL', 'Fz_RR',
-           'driveline.differential.T_lock', 'driveline.differential.capacity',
-           'driveline.differential.dw']
-SHAFTS = [f'der(driveline.{side}Halfshaft.compliance.phi_rel)' for side in ('left', 'right')]
 LOCKED = 'driveline.differential.locked'
-
-
-def yaw_rates(q, rate):
-    """XYZ intrinsic angle rates for rotation about the fixed world Z axis."""
-    a, b, _ = q
-    return np.array([-np.cos(a)*np.tan(b), np.sin(a), np.cos(a)/np.cos(b)])*rate
-
-
-def check_state_layout(state_names):
-    """Reject any state ordering different from this experimental formulation."""
-    expected = ['battery.battery.SOC_state', 'battery.battery.v_rc']
-    for field in ('phi', 'phi_d', 'r_rel_a', 'v_rel_a'):
-        expected += [f'chassis.cgFreeMotion.{field}[{i}]' for i in (1, 2, 3)]
-    for axle in ('fr', 'rr'):
-        for side in ('left', 'right'):
-            prefix = f'chassis.{axle}AxleDW.{side}'
-            expected += [prefix+'Tire.slipModel.u', prefix+'Tire.slipModel.v',
-                         prefix+'Tire.wheelModel.hubAxis.phi', prefix+'Tire.wheelModel.hubAxis.w',
-                         prefix+'WishboneUprightLoop.lowerJoint_i.phi',
-                         prefix+'WishboneUprightLoop.lowerJoint_i.w']
-    expected += ['chassis.spaceFrame.torsionalRevolute.phi', 'chassis.spaceFrame.torsionalRevolute.w',
-                 'driveline.differential.clutch.phi_rel', 'driveline.differential.clutch.w_rel',
-                 'driveline.leftHalfshaft.spatialRotor.phi', 'driveline.leftHalfshaft.spatialRotor.w',
-                 'driveline.leftHalfshaft.transport.articulationAngle',
-                 'driveline.rightHalfshaft.transport.articulationAngle',
-                 'driverEnvironment.steeringPosition.phi', 'driverEnvironment.steeringPosition.w',
-                 'motor.motor.tau_act']
-    if tuple(expected) != tuple(state_names):
-        raise ValueError('Unsupported state layout; derive and audit new trim constraints')
 
 
 def check_layout(system):

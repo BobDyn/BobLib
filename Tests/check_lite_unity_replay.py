@@ -1,5 +1,8 @@
 """Evaluate BobDIL delivery deadlines and telemetry against the native plugin."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 from pathlib import Path

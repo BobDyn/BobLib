@@ -48,7 +48,7 @@ def build(package, screen, output, extra_outputs=(), config=None):
     nx, nz = report["states"], report["algebraics"]
     count = 3 + 2 * nx + nz + len(names)
     output.mkdir(parents=True, exist_ok=False)
-    source = Path(__file__).resolve().parents[1] / "development/prototypes/lite_direct_worker.c"
+    source = Path(__file__).resolve().parents[2] / "Tools/lite/runtime/lite_direct_worker.c"
     shutil.copy2(source, output / source.name)
     header = f"#define NX {nx}\n#define NZ {nz}\n#define OUTPUT_COUNT {len(names)}\n#define RESPONSE_COUNT {count}\n"
     header += (

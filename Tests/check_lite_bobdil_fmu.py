@@ -1,5 +1,8 @@
 """Replay the extracted archive through the BobDIL Linux plugin at 120 Hz."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import ctypes as ct
 import json
@@ -9,37 +12,14 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 
-import lite_dae_outputs as channels
 import numpy as np
-from build_lite_direct_fmu import DIL, REACTIONS, sha
+from build_lite_direct_fmu import sha
 from fmpy import extract, read_model_description
+from lite.bobdil import COMMANDS, OUTPUTS, host
 from lite_reference import CASES
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = Path(os.environ.get("BOBDIL_PLUGIN", ROOT.parent / "BobDIL/build/native/libbobdil_fmi.so"))
-COMMANDS = ["acceleratorPedalCommand", "brakePedalCommand", "steeringAngleCommand"]
-OUTPUTS = list(dict.fromkeys(DIL + REACTIONS + list(channels.RAW_NAMES)))
-
-
-def host(plugin):
-    lib = ct.CDLL(str(plugin))
-    void, string, real = ct.c_void_p, ct.c_char_p, ct.c_double
-    lib.bd_open.argtypes = [string, string, string, string, ct.c_int]
-    lib.bd_open.restype = void
-    lib.bd_initialize.argtypes = [void, real, real]
-    lib.bd_close.argtypes = [void]
-    lib.bd_close.restype = None
-    lib.bd_step.argtypes = [void, real]
-    lib.bd_error.argtypes = [void]
-    lib.bd_error.restype = string
-    for fn in (lib.bd_get_real, lib.bd_set_real):
-        fn.argtypes = [
-            void,
-            np.ctypeslib.ndpointer(np.uint32, 1, flags="C_CONTIGUOUS"),
-            np.ctypeslib.ndpointer(np.float64, 1, flags="C_CONTIGUOUS"),
-            ct.c_int,
-        ]
-    return lib
 
 
 def ramp_endpoints(targets, ticks):
