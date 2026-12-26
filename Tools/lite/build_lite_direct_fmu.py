@@ -12,25 +12,10 @@ import zipfile
 from pathlib import Path
 
 import build_lite_direct_worker
+from lite_dae_outputs import DIL, REACTIONS
 
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "development/prototypes"
-REACTIONS = [
-    "transmission.transmissionMount.t[2]",
-    "driveline.chassisFrame.t[2]",
-    "driveline.leftHalfshaft.mount.t[2]",
-    "driveline.rightHalfshaft.mount.t[2]",
-]
-DIL = (
-    [f"chassis.chassisFrame.r_0[{i}]" for i in range(1, 4)]
-    + [f"chassis.chassisFrame.R.T[{i},{j}]" for i in (1, 3) for j in range(1, 4)]
-    + [f"chassis.core.velocity[{i}]" for i in range(1, 4)]
-    + ["yawVel", "handwheelTorque"]
-    + [f"chassis.tire{i}.wheelModel.hubAxis.w" for i in range(1, 5)]
-    + [f"chassis.tire{i}.cpFrame.R.T[1,{j}]" for i in range(1, 5) for j in range(1, 4)]
-    + ["handwheelAngle", "motor.w"]
-    + [f"chassis.chassisReferencePosition[{i}]" for i in range(1, 4)]
-)
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "Tools/lite/runtime"
 
 
 def sha(path):

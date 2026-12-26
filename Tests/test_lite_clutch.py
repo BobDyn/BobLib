@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-SRC = Path(__file__).resolve().parents[1] / "development/prototypes"
+SRC = Path(__file__).resolve().parents[1] / "Tools/lite/runtime"
 STUB = """
 #include <math.h>
 #include <string.h>
@@ -143,13 +143,15 @@ enum { NX = 3, NZ = 1, NR = 4, NU = 3, CLUTCH_STATE = 0, TORQUE_INDEX = 0, STATI
 #define CVODE_COMMAND_JACOBIAN 0
 """
 OMC_INCLUDE = Path("/usr/include/omc/sundials")
-OMC_LIBRARIES = Path("/usr/lib/x86_64-linux-gnu/omc")
+OMC_LIBRARY_DIRS = (Path("/usr/lib/x86_64-linux-gnu/omc"), Path("/usr/lib/omc"))
 
 
 @pytest.fixture(scope="module")
 def driver(tmp_path_factory):
     compiler = shutil.which("clang") or shutil.which("cc")
-    if compiler is None or not (OMC_LIBRARIES / "libsundials_cvode.so").exists():
+    libraries = next((folder for folder in OMC_LIBRARY_DIRS
+                      if any((folder / f"libsundials_cvode.{ext}").is_file() for ext in ("so", "a"))), None)
+    if compiler is None or libraries is None:
         pytest.skip("OpenModelica's SUNDIALS is required")
     folder = tmp_path_factory.mktemp("driver")
     (folder / "plant.c").write_text(PLANT.replace("DRIVER", str(SRC / "lite_direct_cvode.c")))
@@ -158,7 +160,7 @@ def driver(tmp_path_factory):
     names = ("cvode", "nvecserial", "sunmatrixdense", "sunlinsoldense")
     subprocess.run(
         [compiler, "-shared", "-fPIC", "-w", f"-I{folder}", f"-I{OMC_INCLUDE}", f"-I{SRC}",
-         str(folder / "plant.c"), f"-L{OMC_LIBRARIES}", f"-Wl,-rpath,{OMC_LIBRARIES}",
+         str(folder / "plant.c"), f"-L{libraries}", f"-Wl,-rpath,{libraries}",
          *(f"-lsundials_{name}" for name in names), "-lm", "-o", str(library)],
         check=True,
     )

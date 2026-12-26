@@ -1,13 +1,16 @@
 """Compare dependency trials with full native equations at locked/sliding roots."""
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import importlib.util
 import json
 from pathlib import Path
 
 import numpy as np
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
+from native_trim import NativeTrim, solve_with_modes
 
 
 def verify(package, output, samples=200):

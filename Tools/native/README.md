@@ -4,6 +4,14 @@ This directory is the home for adapters around OpenModelica-generated native
 binaries and equation libraries. Modelica physics belongs in `BobLib/`; build and
 export entry points remain in the parent `Tools/` directory.
 
+| Task | Source |
+| --- | --- |
+| Inspect residual dependencies | [Dependency analysis](dae_dependencies.py) and [trial evaluations](dae_trials.py) |
+| Evaluate a generated DAE | [Python runtime](dae_system.py) and [C bridge](dae_bridge.c) |
+| Solve a steady operating point | [State layout](operating_point_layout.py) and [trim solver](native_trim.py) |
+| Generate yaw moment data | [Yaw fixture export](../export_native_ymd.py) and [YMD runner](native_ymd.py) |
+| Trace an acceleration limit | [GGV boundary equations](native_ggv_boundary.py) |
+
 ## Layout and ownership
 
 Keep runtime-specific C bridges and their Python launch/load adapters together
@@ -27,7 +35,3 @@ python3 Tools/verify_fmu.py --help
 The [export guide](../README.md) covers fixed-architecture native executables,
 editable calibration and comparison with FMUs. Keep an executable with the
 runtime files listed in its manifest.
-
-The solver-cache and direct-DAE adapters are ongoing development work. Their
-implementations are not part of this housekeeping change, and this directory
-does not enable an accelerator in BobSim or alter the installed OpenModelica runtime.

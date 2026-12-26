@@ -10,7 +10,7 @@ Mount, rack and output frame reactions remain part of the mechanical boundary.
 `Chassis.Interfaces.DynamicBase` defines the shared VehicleInterfaces boundary and
 experiment measurements without prescribing mechanical coordinates. The public
 rotor-effects setting is unchanged. Its internal assembly binding is now named
-`axleRotorEffects`. The AGENTS.md change documents this contract only.
+`axleRotorEffects`.
 
 The C headers under `BobLib/Resources/Include` ship with the Modelica source.
 Geometry contexts own a copy of their initialization calibration. Exact caches use
@@ -28,7 +28,7 @@ and a Python environment installed with `uv sync` (from `uv.lock`).
 Run from the checkout root. Build directories must be new and outside BobLib/.
 
 ```sh
-omc msl_setup.mos
+omc Tools/msl_setup.mos
 python -m pytest Tests/test_native_corner_cache.py Tests/test_assembled_moving_bodies.py Tests/test_projected_mechanics.py Tests/test_minimal_coordinate_corner.py Tests/test_moving_coordinate_corner.py
 python Tests/build_coordinate_runtime.py /path/to/new-assembled --implementation assembled
 python Tests/build_coordinate_runtime.py /path/to/new-independent

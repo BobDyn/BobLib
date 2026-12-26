@@ -1,6 +1,6 @@
 """Reuse bicubic values and partials across directional corner queries."""
-from pathlib import Path
 import argparse
+from pathlib import Path
 
 
 def transform(source):

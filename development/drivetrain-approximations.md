@@ -29,7 +29,7 @@ not selected by any existing vehicle default and has no real-time qualification.
 ## Checks
 
 ```sh
-omc msl_setup.mos
+omc Tools/msl_setup.mos
 python -m pytest Tests/test_reduced_driveline.py Tests/test_differential_architectures.py
 ```
 

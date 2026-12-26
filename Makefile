@@ -23,6 +23,10 @@ PYTHON_TESTS := \
 	Tests/test_modelica_fmu_source_edits.py \
 	Tests/test_fmu_export.py \
 	Tests/test_native_artifact.py \
+	Tests/test_export_layout.py \
+	Tests/test_native_ggv_boundary.py \
+	Tests/test_native_trim_modes.py \
+	Tests/test_native_ymd.py \
 	Tests/test_modelica_fmu_export_timeout.py \
 	Tests/test_modelica_test_library.py \
 	Tests/test_shard_plan.py \
@@ -102,7 +106,7 @@ test-python:
 	$(PYTEST) $(PYTEST_FLAGS) $(PYTHON_TESTS)
 
 modelica-deps:
-	omc msl_setup.mos
+	omc Tools/msl_setup.mos
 
 modelica-smoke: modelica-deps
 	$(PYTHON) Tests/modelica_translation_checks.py --package-root $(PACKAGE_ROOT) $(MODELICA_SMOKE_FLAGS)
