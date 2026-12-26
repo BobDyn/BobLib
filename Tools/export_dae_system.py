@@ -35,7 +35,10 @@ def bridge_makefile(generated, *, lto=False, jobs=2):
         flags += f' -fno-semantic-interposition -flto={jobs}'
         # Last optimization flag wins over the compiler makefile's -Os.
         link += f' -O2 -ffp-contract=off -fno-semantic-interposition -flto={jobs}'
-    return ('include model.makefile\n'
+    # OpenModelica may select Clang. The optional -flto=N syntax requires GCC. Set it
+    # here because later Lite build stages run this makefile again.
+    compiler = 'CC = gcc\n' if lto else ''
+    return ('include model.makefile\n' + compiler
             + f'{targets}: CFLAGS += {flags}\n'
             + 'bridge.so: $(MAINOBJ) $(OFILES) bridge.o\n'
             + link + ' -Wl,-z,defs\n')
@@ -99,11 +102,9 @@ def export_system(name, output, *, source='', load_files=(), jobs=2, timeout=900
     shutil.copy2(ROOT / 'Tools/native/dae_bridge.c', work / 'bridge.c')
     (work / 'bridge.makefile').write_text(bridge_makefile(
         (work / 'model.makefile').read_text(), lto=lto, jobs=jobs))
-    # OpenModelica may select Clang. The optional -flto=N syntax requires GCC.
-    compiler = ['CC=gcc'] if lto else []
     build_log = work / 'build.log'
     with build_log.open('w') as log:
-        result = subprocess.run(['make', '-f', 'bridge.makefile', f'-j{jobs}', *compiler, 'bridge.so'],
+        result = subprocess.run(['make', '-f', 'bridge.makefile', f'-j{jobs}', 'bridge.so'],
                                 cwd=work, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
     if result.returncode:
         tail = build_log.read_text(errors='replace')[-3000:]

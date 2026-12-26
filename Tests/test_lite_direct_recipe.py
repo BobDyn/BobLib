@@ -1,5 +1,6 @@
 """Check calibration boundaries before compiling an experimental driver FMU."""
 
+import shutil
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -162,3 +163,25 @@ def test_alignment_only_specialized_in_export(tmp_path):
     assert "TunableFixedRotation toHub(" in (package / wheel).read_text()
     with pytest.raises(ValueError, match="Unsupported wheel transform"):
         specialize_alignment(staged)
+
+
+@pytest.mark.parametrize("lto", [True, False])
+def test_every_make_run_of_an_lto_bridge_uses_gcc(lto):
+    from export_dae_system import bridge_makefile
+
+    generated = "CC=clang\nmodel$(DLLEXT):\n\t$(CC) -shared -o model$(DLLEXT) $(OFILES)\n"
+    lines = bridge_makefile(generated, lto=lto).splitlines()
+    # It must follow the include, because the included file sets CC as well.
+    assert ("CC = gcc" in lines[1:]) is lto
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="C compiler required")
+@pytest.mark.parametrize("enabled, flags", [(1, ["-lmpi"]), (0, [])])
+def test_mpi_is_linked_only_when_sundials_was_built_with_it(tmp_path, monkeypatch, enabled, flags):
+    from build_lite_direct_fmu import mpi_link_flags
+
+    config = tmp_path / "sundials/sundials_config.h"
+    config.parent.mkdir()
+    config.write_text(f"#define SUNDIALS_MPI_ENABLED {enabled}\n")
+    monkeypatch.setenv("CPATH", str(tmp_path))
+    assert mpi_link_flags() == flags

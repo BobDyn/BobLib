@@ -22,6 +22,9 @@ validation and build provenance. SS/GGV analysis remains excluded.
 
 ### Fixed
 
+- `Tools/build_lite.py --direct-fmu` builds on Ubuntu, with the OpenModelica
+  packages. Each stage compiles the bridge with GCC, the FMI headers come from
+  FMPy, and MPI is linked only when SUNDIALS uses it.
 - The LiteDirect clutch no longer locks at zero slip when the torque to hold it
   is above its static capacity. It slides on in the direction of that torque, as
   the MSL `Clutch` does. The driver also chooses the clutch state at zero slip
