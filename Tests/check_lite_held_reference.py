@@ -1,5 +1,8 @@
 """Compare the BobDIL command history against the continuously integrated vehicle."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import csv
 import json
@@ -11,7 +14,8 @@ from pathlib import Path
 import lite_dae_outputs as channels
 import numpy as np
 from build_lite_direct_fmu import REACTIONS, sha
-from check_lite_bobdil_fmu import COMMANDS, ramp_endpoints
+from check_lite_bobdil_fmu import ramp_endpoints
+from lite.bobdil import COMMANDS
 from lite_reference import event_aligned_reference
 
 

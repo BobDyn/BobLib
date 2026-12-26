@@ -1,5 +1,5 @@
 """A mode change must preserve the operating point's chosen coordinate references."""
-import benchmark_native_operating_points as native
+import native_trim as native
 import numpy as np
 
 

@@ -1,5 +1,8 @@
 """Probe physical output changes for selected fixed vehicle parameters."""
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import json
 import tempfile

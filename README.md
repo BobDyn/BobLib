@@ -21,28 +21,28 @@ Open `BobLib/package.mo` in your Modelica environment. Start with
 Current checks target Modelica Standard Library **4.1.0**, VehicleInterfaces
 **2.0.2**, and OpenModelica **1.27.1** in CI.
 
-## Entry points
+## Vehicle model
 
-| Model | Purpose |
-|---|---|
-| `BobLib.Experiments.Standards.VehicleSim` | Full-vehicle maneuver simulations |
-| `BobLib.Experiments.Standards.VehicleFMI` | Driver-input FMI boundary |
-| `BobLib.Experiments.Standards.FourPostSim` | Four-post suspension studies |
-| `BobLib.Experiments.Standards.KnCSteerable` / `KnCLocked` | Axle kinematics and compliance |
+Open [package.mo](BobLib/package.mo) in a Modelica editor.
+[PartialVehicle](BobLib/Experiments/Standards/BaseClasses/PartialVehicle.mo)
+connects the subsystems. The experiment selects the chassis and driver interface.
 
-See [export tools](Tools/README.md) for reusable native binaries, FMUs, and cross-runtime
-verification. The ownership and layout for native runtime adapters are documented
-in [Tools/native/](Tools/native/README.md).
+| Task | Source |
+| --- | --- |
+| Change the chassis formulation | [Full MBD](BobLib/Chassis/DoubleWishbone.mo), [Lite (Compact)](BobLib/Chassis/Compact.mo) and [shared interface](BobLib/Chassis/Interfaces/DynamicBase.mo) |
+| Edit suspension, tire or wheel mechanics | [Axles](BobLib/Chassis/Suspension/), [MF52](BobLib/Chassis/Suspension/Tires/MF52/) and [wheels](BobLib/Chassis/Suspension/Tires/Wheels/) |
+| Follow torque and reaction paths | [Motors](BobLib/ElectricDrives/), [drivelines](BobLib/Drivelines/) and [brakes](BobLib/Brakes/) |
+| Change calibration | [Subsystem records](BobLib/Records/VehicleRecord/) and [complete vehicles](BobLib/Records/VehicleDefn/) |
+| Select an experiment | [Maneuver](BobLib/Experiments/Standards/VehicleSim.mo), [driver input](BobLib/Experiments/Standards/VehicleFMI.mo), [four-post](BobLib/Experiments/Standards/FourPostSim.mo) and [KnC](BobLib/Experiments/Standards/KnCSteerable.mo) |
 
-## Repository map
+## Builds and verification
 
-| Directory | Purpose |
-|---|---|
-| [BobLib/](BobLib/) | Modelica package and its UsersGuide |
-| [Tools/](Tools/README.md) | Export/build entry points and native wrappers |
-| [Tests/](Tests/) | BobLibTest fixtures, regression tests, and benchmarks |
-| [docs/](docs/README.md) | Development, migration, and release notes |
-| [development/](development/) | Compiler reproductions and visual design drafts |
+| Task | Source |
+| --- | --- |
+| Export a vehicle | [Native executable](Tools/build_native.py), [FMU](Tools/export_fmu.py) and [Lite build options](Tools/lite/README.md) |
+| Evaluate equations or operating points | [DAE export](Tools/export_dae_system.py), [runtime adapters](Tools/native/README.md) and [native YMD](Tools/native/native_ymd.py) |
+| Check a change | [Modelica fixtures](Tests/BobLibTest/), [Python tests](Tests/) and [development guide](docs/development.md) |
+| Locate a design note or compiler reproduction | [Development files](development/) and [migration notes](docs/migration.md) |
 
 Generated binaries and simulation outputs belong under the ignored `build/`
 directory or an external output directory. Run `make help` for development

@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 
 import numpy as np
-from benchmark_native_operating_points import solve_with_modes
+from native_trim import solve_with_modes
 from scipy.sparse import bmat, csc_matrix, diags, vstack
 from scipy.sparse.linalg import splu
 

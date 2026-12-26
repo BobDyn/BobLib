@@ -38,7 +38,7 @@ def main():
         directory = args.output / f"v{speed:g}"
         command = [
             sys.executable,
-            str(Path(__file__).with_name("native_ymd.py")),
+            str(Path(__file__).resolve().parents[1] / "Tools/native/native_ymd.py"),
             str(args.package),
             str(directory),
             "--speed",

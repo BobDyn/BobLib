@@ -5,6 +5,9 @@ solve does not establish a tire-force maximum; those endpoints remain unresolved
 """
 from __future__ import annotations
 
+import tool_paths  # noqa: F401
+
+# isort: split
 import argparse
 import importlib.util
 import json
@@ -16,8 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from benchmark_native_operating_points import NativeTrim, solve_with_modes
 from native_ggv_boundary import audited_peak
+from native_trim import NativeTrim, solve_with_modes
 from scipy.sparse import bmat, csc_matrix, diags
 from scipy.sparse.linalg import splu
 

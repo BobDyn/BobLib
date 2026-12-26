@@ -14,8 +14,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from benchmark_native_operating_points import NativeTrim
 from native_ggv_boundary import correct
+from native_trim import NativeTrim
 from scipy.sparse import bmat, csc_matrix, diags
 from scipy.sparse.linalg import splu
 
