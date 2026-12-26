@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", help="PR merge-base commit, required for Modelica selection")
     parser.add_argument("--plan", type=Path, help="Write the plan for pytest and CI artifacts")
     args = parser.parse_args(argv)
-    plan = make_plan(["makefile"] if args.full else sys.stdin.read().splitlines(), args.root, args.base)
+    plan = make_plan(["Makefile"] if args.full else sys.stdin.read().splitlines(), args.root, args.base)
     if args.plan:
         args.plan.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Selection: {plan['mode']}: {plan['reason']}; {len(plan['affected_models'])} affected classes",
