@@ -5,6 +5,9 @@ import subprocess
 import pytest
 from test_vehicle_termination import vehicle_executable as build_vehicle
 
+# All three cases reuse the same compiled vehicle on one xdist worker.
+pytestmark = pytest.mark.xdist_group("steady_sequence")
+
 
 @pytest.fixture(scope="module")
 def sequence_executable(tmp_path_factory):

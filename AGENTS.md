@@ -1,8 +1,8 @@
 # BobLib
 
 Use Modelica Standard Library 4.1.0 and VehicleInterfaces (VI) 2.0.2.
-See [Development](docs/development.md), [Migration](docs/migration.md)
-and [Release readiness](docs/release-readiness.md) for current scope.
+See [Development](development/README.md), [Migration](development/migration.md)
+and [Release readiness](development/release-readiness.md) for current scope.
 
 ## Library boundaries
 
