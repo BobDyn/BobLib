@@ -1,5 +1,10 @@
 # BobLib
 
+Before starting work, pulling or pushing, run `python3 .github/scripts/bobdyn_migrate.py`
+from the repository root. Repeat after switching branches. On failure, stop work, preserve
+local changes and follow [checkout recovery](.github/checkout.md). Never merge
+a superseded branch into a fresh checkout.
+
 Use Modelica Standard Library 4.1.0 and VehicleInterfaces (VI) 2.0.2.
 See [Development](development/README.md), [Migration](development/migration.md)
 and [Release readiness](development/release-readiness.md) for current scope.
