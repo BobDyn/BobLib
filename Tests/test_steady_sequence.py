@@ -20,7 +20,8 @@ def test_sequence_preserves_time_and_reports_every_acceptance(sequence_executabl
                  'driver.useMode=3,initialVel=15,driver.steerStart=0.01,'
                  'driver.linearitySlopeSamplePeriod=0.02,steadyStateHoldDuration=0.1,'
                  'steadyStateSpeedTolerance=1')
-    result = subprocess.run([str(work / 'vehicle'), '-override=' + overrides,
+    # Use CVODE for the repeated zero targets to reduce integration time.
+    result = subprocess.run([str(work / 'vehicle'), '-s=cvode', '-override=' + overrides,
                              '-stopTime=10', '-r=sequence.csv', '-noEventEmit'],
                             cwd=work, text=True, capture_output=True, timeout=180)
     output = result.stdout + result.stderr

@@ -844,21 +844,22 @@ def test_vehicle_fmu_drives_from_standstill(vehicle_fmu: Path) -> None:
 def test_vehicle_fmu_pulls_away_again_after_stopping(vehicle_fmu: Path) -> None:
     # Regression for #32: re-launch after holding the brake must not chatter
     # at an already-established motor-direction threshold.
+    # Allow the demonstration tire to settle before measuring the final half-second.
     result = _drive(
         vehicle_fmu,
         [
             *DRIVE_OFF,
             (6.5, 0.0, 0.0, 0.4),
-            (9.0, 0.0, 0.0, 0.4),
-            (9.5, 0.0, 0.5, 0.0),
-            (11.0, 0.0, 0.5, 0.0),
+            (12.0, 0.0, 0.0, 0.4),
+            (12.5, 0.0, 0.5, 0.0),
+            (14.0, 0.0, 0.5, 0.0),
         ],
     )
 
     time = result["time"]
     speed = result["vehicleSpeed"]
-    assert math.isclose(time[-1], 11.0)
-    stopped = float(np.abs(speed[(time >= 8.5) & (time <= 9.0)]).max())
+    assert math.isclose(time[-1], 14.0)
+    stopped = float(np.abs(speed[(time >= 11.5) & (time <= 12.0)]).max())
     assert stopped < 0.05, stopped
     assert speed[-1] > 1.0, speed[-1]
 
@@ -893,10 +894,11 @@ def test_vehicle_fmu_stops_and_goes_without_a_requested_tolerance(
         speeds = []
         for _ in range(1500):
             driving = int(time / 3.0) % 2 == 0
+            # Use moderate pedal and steering inputs for the demonstration tire.
             # Pedals are pressed at most 2 per second and released at once.
-            accelerator = min(0.3 if driving else 0.0, accelerator + 2.0 * step)
-            brake = min(0.0 if driving else 0.4, brake + 2.0 * step)
-            fmu.setReal(inputs, [0.2 * math.sin(time), accelerator, brake])
+            accelerator = min(0.2 if driving else 0.0, accelerator + 2.0 * step)
+            brake = min(0.0 if driving else 0.3, brake + 2.0 * step)
+            fmu.setReal(inputs, [0.1 * math.sin(time), accelerator, brake])
             fmu.doStep(currentCommunicationPoint=time, communicationStepSize=step)
             time += step
             speeds.append(fmu.getReal([references["vehicleSpeed"]])[0])

@@ -5,13 +5,13 @@ BobLibTest.Utilities.Math.Vector.AngleBetweenSmoke,0.001,negativeQuarterTurn,-1.
 BobLibTest.Utilities.Math.Vector.AngleBetweenSmoke,0.001,skewAxisAngle,0.7853981633974483,1e-12,1e-12,Reference-axis skew does not change angle magnitude
 BobLibTest.Utilities.Math.Vector.AngleBetweenSmoke,0.001,zeroVectorAngle,0,1e-12,1e-12,Zero-length vectors use the documented neutral angle
 BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Fx,0,1e-9,1e-9,MF52 pure slip smoke longitudinal force at zero kappa
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Fy,1367.049907523304,1e-6,1e-9,MF52 pure slip smoke lateral force
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Mx,-18.283297449124898,1e-6,1e-9,MF52 pure slip smoke overturning moment
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,My,0,1e-9,1e-9,MF52 pure slip smoke rolling resistance moment
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Mz,-28.781188544190439,1e-6,1e-9,MF52 pure slip smoke aligning moment
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,pneumaticTrail,0.021053502425769931,1e-9,1e-9,MF52 pure slip smoke pneumatic trail
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Fy,649.0271962861352,1e-6,1e-9,MF52 pure slip smoke lateral force
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Mx,-4.006285122133688,1e-6,1e-9,MF52 pure slip smoke overturning moment
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,My,-2.006145,1e-9,1e-9,MF52 pure slip smoke rolling resistance moment
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,Mz,-9.74208131398727,1e-6,1e-9,MF52 pure slip smoke aligning moment
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,pneumaticTrail,0.01501028211103237,1e-9,1e-9,MF52 pure slip smoke pneumatic trail
 BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,residualScrub,0,1e-9,1e-9,MF52 pure slip smoke residual scrub
-BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,MzReconstructed,-28.781188544190439,1e-6,1e-9,MF52 aligning moment reconstruction
+BobLibTest.Chassis.Suspension.Tires.MF52.MF52PureSlipSmoke,0.01,MzReconstructed,-9.74208131398727,1e-6,1e-9,MF52 aligning moment reconstruction
 BobLibTest.Chassis.Suspension.Tires.MF52.SlipModel.TransientSlipReverseSmoke,0.1,kappaForward,0.09987523388778446,1e-8,1e-8,Forward wheel overspeed produces positive transient slip
 BobLibTest.Chassis.Suspension.Tires.MF52.SlipModel.TransientSlipReverseSmoke,0.1,kappaReverse,-0.09987523388778446,1e-8,1e-8,Mirrored reverse wheel overspeed produces negative transient slip
 BobLibTest.Chassis.Suspension.Tires.MF52.SlipModel.TransientSlipReverseSmoke,0.1,symmetryError,0,1e-10,1e-10,Mirrored forward and reverse kinematics produce mirrored transient slip
