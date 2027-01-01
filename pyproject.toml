@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 dependencies = [
     # fmpy drives the FMUs in make modelica-fmu. It installs CMake, which then
     # comes first on PATH, so the FMU export builds with the cmake pinned here.
-    "cmake==4.5.1",
+    "cmake==4.5.2",
     "fmpy==0.3.32",
     "pytest==9.2.0",
     "pytest-xdist==3.9.0",
