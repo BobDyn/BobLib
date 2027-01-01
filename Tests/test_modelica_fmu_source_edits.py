@@ -193,13 +193,19 @@ def test_a_comparison_is_not_an_assignment(tmp_path: Path) -> None:
     assert event_equations(path) == [1, 3]
 
 
-def test_the_event_check_follows_a_system_into_its_functions(tmp_path: Path) -> None:
-    # v1 is the unknown of a nonlinear system. Its residual calls equation 2, which
-    # needs v5 from equation 5.
+SOLVE = "solve_nonlinear_system(data, threadData, 7)"
+RESIDUAL = "  nonLinearSystemData[7].residualFunc = residualFunc1;\n"
+
+
+def write_system(root: Path, old: str = "", new: str = "") -> Path:
+    """Write a model in which v1 is the unknown of a nonlinear system.
+
+    Its residual calls equation 2, which needs v5 from equation 5.
+    """
     equations = {
         5: assign(5, 0),
         4: assign(4, 0),
-        1: "  retValue = solve_nonlinear_system(data, threadData, 7);\n"
+        1: f"  retValue = {SOLVE};\n"
         f"  {variable(1)} = data->simulationInfo->nonlinearSystemData[7].nlsx[0];\n",
         3: assign(3, 1),
     }
@@ -212,12 +218,86 @@ def test_the_event_check_follows_a_system_into_its_functions(tmp_path: Path) -> 
         f"  res[0] = {variable(2)};\n}}\n\n"
         "void Car_initialNonLinearSystem(int nNonLinearSystems, NONLINEAR_SYSTEM_DATA* nonLinearSystemData)\n{\n"
         "  nonLinearSystemData[7].size = 1;\n"
-        "  nonLinearSystemData[7].residualFunc = residualFunc1;\n"
-        "  nonLinearSystemData[7].strictTearingFunctionCall = NULL;\n}\n"
+        f"{RESIDUAL}"
+        "  nonLinearSystemData[7].strictTearingFunctionCall = NULL;\n"
+        "  nonLinearSystemData[7].initializeStaticNLSData = initializeStaticDataNLS1;\n"
+        "  nonLinearSystemData[7].eqn_simcode_indices = malloc(1 * sizeof(int));\n"
+        "  memcpy(nonLinearSystemData[7].eqn_simcode_indices, tmp_eqn_indices_7, 1 * sizeof(int));\n}\n"
     )
-    path = write_model(tmp_path, equations, more=more)
+    path = write_model(root, equations, more=more)
+    if old:
+        code = (root / "Car.c").read_text()
+        assert code.count(old) == 1
+        (root / "Car.c").write_text(code.replace(old, new))
+    return path
+
+
+@pytest.mark.parametrize(
+    "residual",
+    [
+        RESIDUAL,
+        "nonLinearSystemData[7].residualFunc=residualFunc1;",
+        "  nonLinearSystemData[7].residualFunc =\n    residualFunc1;\n",
+        "  nonLinearSystemData[ 7 ] . residualFunc = /* f */ residualFunc1 ;\n",
+        "  nonLinearSystemData[7].residualFunc = &residualFunc1;\n",
+    ],
+)
+def test_the_event_check_follows_a_system_into_its_functions(tmp_path: Path, residual: str) -> None:
+    path = write_system(tmp_path, RESIDUAL, residual)
     assert runtime.event_check_equations(tmp_path, "Car") == (3, 4)
     assert event_equations(path) == [5, 1, 3]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        (RESIDUAL, "  nonLinearSystemData[7].residualFunc = (residual_t) residualFunc1;\n", "sets up a system"),
+        (RESIDUAL, "  nonLinearSystemData[7].residualFunc = residuals[1];\n", "sets up a system"),
+        (RESIDUAL, "  nonLinearSystemData[k].residualFunc = residualFunc1;\n", "sets up a system"),
+        (RESIDUAL, "  nonLinearSystemData->residualFunc = residualFunc1;\n", "sets up a system"),
+        (RESIDUAL, "  nonLinearSystemData[7].residualFunc = NULL;\n", "solves an unknown system"),
+        (RESIDUAL, "", "solves an unknown system"),
+        (RESIDUAL, RESIDUAL.replace("7", "8"), "solves an unknown system"),
+        (SOLVE, "solve_nonlinear_system(data, threadData, id)", "solves an unknown system"),
+        (SOLVE, "solve_nonlinear_system(data, threadData, 7 + id)", "solves an unknown system"),
+        (SOLVE, "solve_nonlinear_system(data, other, 7)", "solves an unknown system"),
+        ("  Car_eqFunction_2(data, threadData);\n", "  runtime_residual(userData);\n", "gives the model to"),
+    ],
+)
+def test_a_system_that_is_not_clear_keeps_every_equation(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], old: str, new: str, reason: str
+) -> None:
+    path = write_system(tmp_path, old, new)
+    before = path.read_text()
+    assert runtime.event_check_equations(tmp_path, "Car") == (4, 4)
+    assert path.read_text() == before
+    assert reason in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("matrix", "kept"), [("setLinearMatrixA1", 3), ("NULL", 4)])
+def test_a_linear_system_needs_its_matrix_and_its_right_hand_side(tmp_path: Path, matrix: str, kept: int) -> None:
+    # v1 is the unknown. Its right-hand side needs v5 from equation 5.
+    equations = {
+        5: assign(5, 0),
+        4: assign(4, 0),
+        1: f"  solve_linear_system(data, threadData, 2, &aux_x[0]);\n  {variable(1)} = aux_x[0];\n",
+        3: assign(3, 1),
+    }
+    signature = "(DATA* data, threadData_t* threadData, LINEAR_SYSTEM_DATA* linearSystemData)\n{\n"
+    more = (
+        f"void setLinearMatrixA1{signature}"
+        "  linearSystemData->setAElement(0, 0, 1.0, 0, linearSystemData, threadData);\n}\n\n"
+        f"void setLinearVectorb1{signature}"
+        f"  linearSystemData->setBElement(0, {variable(5)}, linearSystemData, threadData);\n}}\n\n"
+        "void Car_initialLinearSystem(int nLinearSystems, LINEAR_SYSTEM_DATA* linearSystemData)\n{\n"
+        "  linearSystemData[2].method = 0;   /* No symbolic Jacobian available */\n"
+        f"  linearSystemData[2].setA = {matrix};  //setLinearMatrixA1;\n"
+        "  linearSystemData[2].setb = setLinearVectorb1;\n}\n"
+    )
+    path = write_model(tmp_path, equations, more=more)
+    assert runtime.event_check_equations(tmp_path, "Car") == (kept, 4)
+    if kept == 3:
+        assert event_equations(path) == [5, 1, 3]
 
 
 @pytest.mark.parametrize(

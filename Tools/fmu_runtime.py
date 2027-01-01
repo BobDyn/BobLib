@@ -1040,12 +1040,14 @@ OTHER_TARGET = re.compile(
     r"|data->simulationInfo->(?:needToReThrow|callStatistics\.\w+|nonlinearSystemData\[\d+\]\.nlsxOld\[\d+\])"
     r"|jacobian->(?:tmp|result)Vars\[\d+\])"
 )
-SYSTEM_CALL = re.compile(r"\bsolve_(linear|nonlinear)_system\(data,threadData,(\d+)")
-SYSTEM_FUNCTION = re.compile(
-    r"^\s*(linear|nonLinear)SystemData\[(\d+)\]\.(\w+) = ([A-Za-z_]\w*);", re.MULTILINE
-)
+SOLVER = re.compile(r"\bsolve_(?:linear|nonlinear)_system\b")
+SYSTEM_CALL = re.compile(r"solve_(linear|nonlinear)_system\(data,threadData,(\d+)[,)]")
+# The model has a table of its systems. Each entry has fields such as residualFunc.
+SYSTEM = re.compile(r"(?<!->)\b(linear|nonLinear)SystemData(?=\[|->\w+=)")
+SYSTEM_FIELD = re.compile(r"\[(\d+)\]\.(\w+)")
+SYSTEM_VALUE = re.compile(r"=(?:-?\d+|&?([A-Za-z_]\w*));")
 # These set up a system or give its unknowns. They do not take part in a solution.
-SYSTEM_SETUP = re.compile(r"initial|free|getIterationVars")
+SYSTEM_SETUP = re.compile(r"initial|free|getIterationVars|eqn_simcode_indices")
 # Calls that may get the whole model: the solvers above, and a comparison that
 # uses only its arguments and the relations of the last event.
 MODEL_CALLS = {"solve_linear_system", "solve_nonlinear_system", "relationhysteresis"}
@@ -1105,14 +1107,40 @@ class _ModelCode:
     def __init__(self, sources: Path, name: str) -> None:
         self.bodies: dict[str, str] = {}
         self.repeated: set[str] = set()
-        self.systems: dict[tuple[str, str], list[str]] = {}
+        self.systems: dict[tuple[str, str], dict[str, set[str]]] = {}
         self.own: dict[str, tuple[set, set]] = {}
         for path in sorted(sources.glob(f"{name}*.c")):
             text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
             self._read_functions(text)
-            for kind, system, field, function in SYSTEM_FUNCTION.findall(text):
-                if not SYSTEM_SETUP.match(field):
-                    self.systems.setdefault((kind.lower(), system), []).append(function)
+            if "SystemData" in text:
+                self._read_systems(plain_code(text))
+
+    def _read_systems(self, code: str) -> None:
+        for match in SYSTEM.finditer(code):
+            field = SYSTEM_FIELD.match(code, match.end())
+            if field and SYSTEM_SETUP.match(field[2]):
+                continue
+            value = SYSTEM_VALUE.match(code, field.end()) if field else None
+            if not field or not value:
+                raise UnknownCode("the model sets up a system in an unknown way")
+            if value[1] and value[1] != "NULL":
+                functions = self.systems.setdefault((match[1].lower(), field[1]), {})
+                functions.setdefault(field[2], set()).add(value[1])
+
+    def _system_functions(self, function: str) -> set[str]:
+        """What solves the systems that ``function`` solves."""
+        body = self.bodies[function]
+        found: set[str] = set()
+        for match in SOLVER.finditer(body):
+            call = SYSTEM_CALL.match(body, match.start())
+            functions = self.systems.get((call[1], call[2]), {}) if call else {}
+            # A linear system without a residual has a matrix and a right-hand side.
+            if "residualFunc" not in functions and not (
+                call and call[1] == "linear" and {"setA", "setb"} <= functions.keys()
+            ):
+                raise UnknownCode(f"{function} solves an unknown system")
+            found = found.union(*functions.values())
+        return found
 
     def _read_functions(self, text: str) -> None:
         function = heading = ""
@@ -1165,7 +1193,7 @@ class _ModelCode:
         rest = VARIABLE.sub("", body)
         if re.search(r"localData(?!\[0\]->timeValue\b|\[[1-9]\]->)|simulationInfo(?!->)", rest):
             raise UnknownCode(f"{function} uses the model variables in an unknown way")
-        for match in re.finditer(r"\bdata\b(?!->)", rest):
+        for match in re.finditer(r"\b(?:data|userData)\b(?!->)", rest):
             caller = _caller(rest, match.start())
             if caller and caller not in MODEL_CALLS and caller not in self.bodies:
                 raise UnknownCode(f"{function} gives the model to {caller}")
@@ -1223,11 +1251,7 @@ class _ModelCode:
             own_reads, own_writes = self._own_variables(name)
             reads |= own_reads
             writes |= own_writes
-            for kind, system in SYSTEM_CALL.findall(body):
-                functions = self.systems.get((kind, system))
-                if not functions:
-                    raise UnknownCode(f"{name} solves an unknown system")
-                todo += [f for f in functions if f != "NULL"]
+            todo += self._system_functions(name)
             # Any mention counts: a call, or an entry in a table of functions.
             todo += set(re.findall(r"\w+", body)) & self.bodies.keys()
         return reads, writes
