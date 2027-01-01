@@ -344,6 +344,16 @@ class _Probe:
     def integer(self, name: str) -> int:
         return self.slave.getInteger([self.refs[name]])[0]
 
+    def solver_work(self) -> tuple[int, int]:
+        """How often the solver evaluated the model, and how often it checked for events."""
+        equations, event_checks = ctypes.c_long(), ctypes.c_long()
+        self.slave.dll.boblibSolverWork(
+            ctypes.c_void_p(self.slave.component),
+            ctypes.byref(equations),
+            ctypes.byref(event_checks),
+        )
+        return equations.value, event_checks.value
+
 
 @pytest.mark.parametrize("tolerance", [1e-4, 1e-6])
 def test_a_stiff_model_has_no_events_that_do_not_exist(
@@ -751,6 +761,63 @@ def test_lite_fmu_survives_a_corner_that_cannot_close(
         car.start(1e-6)
         car.step(0.02, steeringAngleCommand=0.0)
         assert abs(car.real("yawVel")) < 1e-3, car.real("yawVel")
+
+
+def _slalom(car: _Probe, seconds: float) -> None:
+    """Drive off and steer left and right, with held inputs as a controller gives them."""
+    for k in range(round(seconds / 0.02)):
+        time = 0.02 * k
+        car.step(
+            0.02 * (k + 1),
+            steeringAngleCommand=0.6 * math.sin(4.0 * time),
+            acceleratorPedalCommand=0.4 if time < 0.7 * seconds else 0.0,
+            brakePedalCommand=0.0 if time < 0.7 * seconds else 0.4,
+        )
+
+
+@pytest.mark.parametrize("fixture", ["vehicle_fmu", "lite_fmu"])
+def test_the_event_check_skips_nothing_that_an_event_needs(
+    fixture: str, request: pytest.FixtureRequest
+) -> None:
+    # In this mode the FMU makes the values of all skipped equations invalid, and
+    # compares each event check with a check of all equations. A difference in an
+    # event function or in a value behind it fails the step.
+    with _Probe(request.getfixturevalue(fixture), 1e-6) as car:
+        switch = ctypes.c_int.in_dll(car.slave.dll, "boblib_check_events")
+        checks = ctypes.c_long.in_dll(car.slave.dll, "boblib_event_checks")
+        switch.value, before = 1, checks.value
+        try:
+            _slalom(car, 2.0)
+        finally:
+            switch.value = 0
+        assert checks.value - before > 1000
+
+
+# Evaluations of the Lite FMU in 4 s of slalom, with 10% to spare. They count the
+# solver's work, so they do not depend on the machine. When a change needs more,
+# find out why before you raise them: lhre runs this FMU in real time.
+LITE_EQUATIONS = 64_000
+LITE_EVENT_CHECKS = 37_000
+
+
+def test_lite_fmu_stays_within_its_solver_budget(lite_fmu: Path) -> None:
+    with _Probe(lite_fmu, 1e-6) as car:
+        _slalom(car, 4.0)
+        equations, event_checks = car.solver_work()
+    assert equations <= LITE_EQUATIONS, (equations, event_checks)
+    assert event_checks <= LITE_EVENT_CHECKS, (equations, event_checks)
+    # Most of the car has no part in its events.
+    with zipfile.ZipFile(lite_fmu) as archive:
+        name = fmu_export.LITE_FMU_NAME
+        code = archive.read(f"sources/{name}_05evt.c").decode("utf-8")
+    kept, every = (
+        code[start : code.index("\n}\n", start)].count("_eqFunction_")
+        for start in (
+            code.index("static void boblibNeededEquations("),
+            code.index("static void boblibAllEquations("),
+        )
+    )
+    assert 0 < kept < 0.25 * every, (kept, every)
 
 
 def test_vehicle_fmu_drives_from_standstill(vehicle_fmu: Path) -> None:
